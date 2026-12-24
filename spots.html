@@ -63,23 +63,20 @@
   <h1>⭐ Mes spots</h1>
   <p class="subtitle">Affûts, terriers, coins secrets · stockés localement sur cet appareil</p>
 
+  <div class="backup-banner" id="backupBanner"></div>
+
   <div class="controls">
     <button id="addHereBtn">📍 Ajouter ma position</button>
     <button id="addManualBtn" class="btn-secondary">➕ Ajouter un spot</button>
     <button id="toggleMapBtn" class="btn-secondary">🙈 Masquer la carte</button>
-    <button id="exportBtn" class="btn-secondary">⬇️ Exporter</button>
-    <label class="btn-secondary" style="cursor:pointer;">
-      ⬆️ Importer
-      <input type="file" id="importInput" accept="application/json" style="display:none;" />
-    </label>
     <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
 
   <div id="status"></div>
   <div id="map"></div>
   <div id="spotList" class="spot-list"></div>
 
-  <!-- Modale d'ajout / édition -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal">
       <h3 id="modalTitle">Ajouter un spot</h3>
@@ -146,12 +143,11 @@
 
     function initMap() {
       if (map) return;
-      map = L.map("map").setView([46.6, 2.5], 6); // France par défaut
+      map = L.map("map").setView([46.6, 2.5], 6);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19, attribution: "© OpenStreetMap"
       }).addTo(map);
 
-      // Clic sur la carte = pré-remplir le formulaire d'ajout
       map.on("click", (e) => {
         openModal(null, e.latlng.lat, e.latlng.lng);
       });
@@ -302,7 +298,6 @@
       renderSpotList();
     });
 
-    // --- Boutons ---
     document.getElementById("addHereBtn").addEventListener("click", () => {
       if (!navigator.geolocation) {
         setStatus("Géolocalisation non supportée.", true);
@@ -333,41 +328,17 @@
       }
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      if (SHARED.getSpots().length === 0) {
-        setStatus("Aucun spot à exporter.");
-        return;
-      }
-      SHARED.exportSpots();
-      setStatus("Export téléchargé.");
-    });
-
-    document.getElementById("importInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const res = await SHARED.importSpots(file);
-        setStatus(`Import : ${res.added} spot(s) ajouté(s) (total ${res.total}).`);
-        refreshMarkers();
-        renderSpotList();
-      } catch (err) {
-        setStatus("Erreur d'import : " + err.message, true);
-      }
-      e.target.value = "";
-    });
-
     // --- Init ---
     initMap();
     refreshMarkers();
     renderSpotList();
+    SHARED.initBackupBanner();
 
-    // Si l'URL contient lat/lng, centrer la carte dessus
     const urlCoords = SHARED.getUrlCoords();
     if (urlCoords) {
       map.setView([urlCoords.latitude, urlCoords.longitude], 13);
       map._hasFitted = true;
       openModal(null, urlCoords.latitude, urlCoords.longitude);
-      // Nettoie l'URL pour éviter de rouvrir la modale au rechargement
       window.history.replaceState({}, "", window.location.pathname);
     }
   </script>
