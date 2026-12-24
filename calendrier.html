@@ -271,17 +271,13 @@
       setStatus("Chargement du calendrier…");
 
       try {
-        // On interroge /v1/observations pour récupérer un échantillon large
-        // et calculer les mois côté client (plus fiable que /histogram qui bloque avec les filtres géo)
         const params = new URLSearchParams({
           lat: latitude.toFixed(4),
           lng: longitude.toFixed(4),
           radius: radius,
-          per_page: 200,
+          per_page: 100,
           order_by: "observed_on",
-          locale: "fr",
-          quality_grade: "research",
-          date_field: "observed"
+          locale: "fr"
         });
 
         if (selectedTaxon) {
@@ -304,7 +300,6 @@
           return;
         }
 
-        // Comptage par mois (1 à 12)
         const counts = new Array(12).fill(0);
         results.forEach(obs => {
           if (!obs.observed_on) return;
