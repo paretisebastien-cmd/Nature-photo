@@ -17,11 +17,26 @@
     .hub-card h2 { font-size: 1.2rem; margin-bottom: 6px; }
     .hub-card p { font-size: 0.92rem; color: #4a6a4a; }
     .hub-icon { font-size: 2rem; margin-bottom: 8px; }
+    .soon {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      background: #e0ece0;
+      color: #3a5a3a;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
   <h1>🌿 Nature & Photo</h1>
-  <p class="subtitle">Vos outils de terrain : faune, plantes, météo photo.</p>
+  <p class="subtitle">Vos outils de terrain : faune, plantes, spots, météo photo.</p>
 
   <div class="hub-grid">
     <a class="hub-card" href="naturalist.html">
@@ -29,11 +44,30 @@
       <h2>Naturalist</h2>
       <p>Faune et plantes observées autour de vous (10 jours ou toutes périodes), avec carte et recherche par espèce.</p>
     </a>
+
+    <a class="hub-card" href="spots.html">
+      <div class="hub-icon">⭐</div>
+      <h2>Mes spots</h2>
+      <p>Vos affûts, terriers, coins secrets : carte, notes personnelles, export/import JSON.</p>
+    </a>
+
     <a class="hub-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/">
       <div class="hub-icon">🌤️</div>
       <h2>PhotoMétéo</h2>
       <p>Météo du spot, heures bleue et dorée, lune, vent : les conditions avant de partir.</p>
     </a>
+
+    <div class="hub-card soon">
+      <div class="hub-icon">📓</div>
+      <h2>Journal de sortie <span class="badge">bientôt</span></h2>
+      <p>Notez vos sorties, espèces vues, météo auto, retrouvez-les plus tard.</p>
+    </div>
+
+    <div class="hub-card soon">
+      <div class="hub-icon">📅</div>
+      <h2>Calendrier des espèces <span class="badge">bientôt</span></h2>
+      <p>Pour une espèce, les mois où elle est observée autour de vous.</p>
+    </div>
   </div>
 </body>
 </html>
