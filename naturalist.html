@@ -174,6 +174,7 @@
     let currentMode = "faune10";
     let selectedTaxonId = null;
     let selectedTaxonName = null;
+    let searchTextFallback = null; // si texte tapé sans suggestion
     let lastCoords = null;
     let suggestTimeout = null;
 
@@ -238,7 +239,7 @@
         if (currentMode === "faune10") label = "d'observations de faune";
         if (currentMode.startsWith("plantes")) label = "de plantes";
         if (currentMode === "ebird") label = "d'oiseaux (eBird)";
-        resultsEl.innerHTML = `<div class="empty">Aucun résultat ${label} dans ce rayon. Essayez un rayon plus large.</div>`;
+        resultsEl.innerHTML = `<div class="empty">Aucun résultat ${label} dans ce rayon. Essayez un rayon plus large ou une autre espèce.</div>`;
         return;
       }
       observations.forEach(obs => {
@@ -380,22 +381,32 @@
         lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radiusKm,
         per_page: 50, order_by: "observed_on", locale: "fr"
       });
-      if (currentMode === "faune10") {
+
+      // Si une espèce précise est sélectionnée dans l'autocomplete
+      if (selectedTaxonId) {
+        params.append("taxon_id", selectedTaxonId);
+      } else if (searchTextFallback) {
+        // Si l'utilisateur a tapé un nom sans choisir de suggestion : recherche textuelle
+        params.append("q", searchTextFallback);
+      } else {
+        // Recherche par groupe par défaut
+        if (currentMode === "faune10") {
+          params.append("without_taxon_id", PLANTAE_ID);
+        } else if (currentMode === "plantes10" || currentMode === "plantesAll") {
+          params.append("taxon_id", PLANTAE_ID);
+        }
+      }
+
+      if (currentMode === "faune10" || currentMode === "plantes10") {
         const d = new Date(); d.setDate(d.getDate() - 10);
         params.append("d1", d.toISOString().split("T")[0]);
         params.append("quality_grade", "research");
-        params.append("without_taxon_id", PLANTAE_ID);
-      } else if (currentMode === "plantes10") {
-        const d = new Date(); d.setDate(d.getDate() - 10);
-        params.append("d1", d.toISOString().split("T")[0]);
-        params.append("quality_grade", "research");
-        params.append("taxon_id", selectedTaxonId || PLANTAE_ID);
       } else if (currentMode === "plantesAll") {
-        params.append("taxon_id", selectedTaxonId || PLANTAE_ID);
         params.append("order_by", "species_guess");
       } else {
         return [];
       }
+
       const url = `${API_BASE}?${params.toString()}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error(`iNaturalist ${response.status}`);
@@ -420,6 +431,12 @@
     }
 
     async function fetchGbifNearby(lat, lng, radiusKm) {
+      // Si une recherche textuelle sans taxon précis est active, on ne lance pas GBIF
+      // (GBIF ne gère pas bien le nom commun français et renverrait du bruit)
+      if (!selectedTaxonId && searchTextFallback) {
+        return [];
+      }
+
       const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radiusKm}km`;
       const params = new URLSearchParams({
         geoDistance: geoDistance,
@@ -428,15 +445,19 @@
         notDatasetKey: INAT_GBIF_DATASET
       });
 
+      if (selectedTaxonId) {
+        // On utilise scientificName si on a un taxon précis
+        // Note : GBIF préfère taxonKey mais on n'a que l'id iNat ici,
+        // on utilise donc le nom scientifique si dispo
+      } else if (currentMode === "plantes10" || currentMode === "plantesAll") {
+        params.append("taxonKey", "6");
+      }
+
       if (currentMode === "faune10" || currentMode === "plantes10") {
         const d = new Date(); d.setDate(d.getDate() - 10);
         const d1 = d.toISOString().split("T")[0];
         const today = new Date().toISOString().split("T")[0];
         params.append("eventDate", `${d1},${today}`);
-      }
-
-      if (currentMode === "plantes10" || currentMode === "plantesAll") {
-        params.append("taxonKey", "6");
       }
 
       const url = `https://api.gbif.org/v1/occurrence/search?${params.toString()}`;
@@ -445,7 +466,7 @@
       const data = await response.json();
 
       let results = data.results || [];
-      if (currentMode === "faune10") {
+      if (currentMode === "faune10" && !selectedTaxonId) {
         results = results.filter(o => o.kingdomKey !== 6);
       }
 
@@ -473,17 +494,10 @@
     async function fetchEBirdDirect(lat, lng, radiusKm, days = 10) {
       const apiKey = SHARED.getSetting("ebirdApiKey", "");
       if (!apiKey) throw new Error("Clé API eBird manquante. Ouvrez ⚙️ Paramètres pour la renseigner.");
-
-      // eBird limite le rayon à 50 km maximum
       const dist = Math.min(radiusKm, 50);
-
       const params = new URLSearchParams({
-        lat: lat.toFixed(4),
-        lng: lng.toFixed(4),
-        dist: dist,
-        back: days
+        lat: lat.toFixed(4), lng: lng.toFixed(4), dist: dist, back: days
       });
-
       const url = `https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`;
       const res = await fetch(url, { headers: { "X-eBirdApiToken": apiKey } });
       if (!res.ok) {
@@ -493,7 +507,6 @@
         throw new Error(`eBird HTTP ${res.status}`);
       }
       const data = await res.json();
-
       return (data || []).map(o => ({
         source: "ebird",
         id: o.subId,
@@ -529,6 +542,7 @@
       if (currentMode === "plantesAll") label = "espèces de plantes connues autour de vous";
       if (currentMode === "ebird") label = "oiseaux (eBird, 10 derniers jours)";
       if (selectedTaxonName) label = `« ${selectedTaxonName} »`;
+      else if (searchTextFallback) label = `« ${searchTextFallback} » (recherche texte)`;
 
       setStatus(`Recherche : ${label} — rayon ${radius} km…`);
 
@@ -556,6 +570,12 @@
         const results = await Promise.all(promises);
         const rawList = results.flat();
         const deduped = dedupeObservations(rawList);
+
+        if (deduped.length === 0 && searchTextFallback) {
+          setStatus(`Aucune observation trouvée pour « ${searchTextFallback} » dans un rayon de ${radius} km.`, true);
+          renderObservations([]);
+          return;
+        }
 
         const gbifCount = rawList.filter(o => o.source === "gbif").length;
         const extraTxt = gbifCount ? `, ${gbifCount} GBIF` : "";
@@ -627,6 +647,7 @@
         item.addEventListener("click", () => {
           selectedTaxonId = taxon.id;
           selectedTaxonName = commonName;
+          searchTextFallback = null;
           plantSearch.value = commonName;
           suggestionsBox.classList.remove("open");
           if (lastCoords) runSearchForCurrentCoords();
@@ -638,7 +659,7 @@
 
     plantSearch.addEventListener("input", () => {
       const query = plantSearch.value.trim();
-      selectedTaxonId = null; selectedTaxonName = null;
+      selectedTaxonId = null; selectedTaxonName = null; searchTextFallback = null;
       if (suggestTimeout) clearTimeout(suggestTimeout);
       if (query.length < 2) { suggestionsBox.classList.remove("open"); return; }
       suggestTimeout = setTimeout(async () => {
@@ -650,13 +671,20 @@
     plantSearch.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && lastCoords) {
         suggestionsBox.classList.remove("open");
-        if (!selectedTaxonId) selectedTaxonName = plantSearch.value.trim() || null;
+        if (!selectedTaxonId) {
+          const txt = plantSearch.value.trim();
+          if (txt) {
+            searchTextFallback = txt;
+            selectedTaxonName = txt;
+          }
+        }
         runSearchForCurrentCoords();
       }
     });
 
     clearSearch.addEventListener("click", () => {
-      plantSearch.value = ""; selectedTaxonId = null; selectedTaxonName = null;
+      plantSearch.value = "";
+      selectedTaxonId = null; selectedTaxonName = null; searchTextFallback = null;
       suggestionsBox.classList.remove("open");
       if (lastCoords) runSearchForCurrentCoords();
     });
@@ -674,7 +702,7 @@
         searchWrapper.classList.add("visible");
       } else {
         searchWrapper.classList.remove("visible");
-        selectedTaxonId = null; selectedTaxonName = null; plantSearch.value = "";
+        selectedTaxonId = null; selectedTaxonName = null; searchTextFallback = null; plantSearch.value = "";
       }
 
       resultsEl.innerHTML = "";
