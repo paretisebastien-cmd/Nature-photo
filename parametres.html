@@ -15,7 +15,7 @@
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.88rem; color: #4a6a4a; margin-bottom: 4px; }
-    .field input[type="email"], .field input[type="number"] {
+    .field input[type="email"], .field input[type="number"], .field input[type="text"] {
       width: 100%; max-width: 340px; padding: 9px 12px; border-radius: 8px;
       border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff;
     }
@@ -108,6 +108,25 @@
   </div>
 
   <div class="section">
+    <h2>🐦 Clé API eBird (Oiseaux)</h2>
+    <p>Pour activer l'onglet Oiseaux, renseignez votre clé API eBird gratuite.</p>
+
+    <div class="field">
+      <label for="ebirdApiKey">Clé API eBird</label>
+      <input type="text" id="ebirdApiKey" placeholder="Votre clé eBird" autocomplete="off" />
+    </div>
+
+    <div class="btn-row">
+      <button id="saveEbirdBtn">Enregistrer la clé</button>
+    </div>
+
+    <div class="info-box">
+      Obtenez votre clé sur <strong>ebird.org/api/keygen</strong> (compte gratuit).
+      La clé est stockée uniquement dans votre navigateur (localStorage).
+    </div>
+  </div>
+
+  <div class="section">
     <h2>🗑️ Zone sensible</h2>
     <p>Efface définitivement les spots et les réglages stockés sur cet appareil.</p>
     <div class="btn-row">
@@ -123,7 +142,6 @@
       statusEl.className = isError ? "error" : "";
     }
 
-    // --- Affichage des stats ---
     function refreshStats() {
       const spots = SHARED.getSpots();
       const last = SHARED.getSetting("lastBackupDate", null);
@@ -136,7 +154,6 @@
         last ? `Dernière sauvegarde : ${lastTxt}` : "Aucune sauvegarde effectuée pour le moment.";
     }
 
-    // --- Chargement des réglages ---
     function loadSettings() {
       document.getElementById("intervalDays").value =
         SHARED.getSetting("backupIntervalDays", 7);
@@ -144,9 +161,10 @@
         SHARED.getSetting("autoDownloadBackup", false);
       document.getElementById("backupEmail").value =
         SHARED.getSetting("backupEmail", "");
+      document.getElementById("ebirdApiKey").value =
+        SHARED.getSetting("ebirdApiKey", "");
     }
 
-    // --- Événements ---
     document.getElementById("exportBtn").addEventListener("click", () => {
       SHARED.exportBackup();
       setStatus("Export téléchargé.");
@@ -208,13 +226,21 @@
         setStatus("Renseignez d'abord votre adresse e-mail.", true);
         return;
       }
-      // 1. Télécharge le JSON
       SHARED.exportBackup();
-      // 2. Ouvre le brouillon mailto
       const mailto = SHARED.buildMailtoBackup();
       if (mailto) window.location.href = mailto;
       setStatus("Fichier téléchargé et brouillon d'e-mail ouvert. Joignez le fichier si besoin.");
       refreshStats();
+    });
+
+    document.getElementById("saveEbirdBtn").addEventListener("click", () => {
+      const key = document.getElementById("ebirdApiKey").value.trim();
+      SHARED.setSetting("ebirdApiKey", key);
+      setStatus(key ? "Clé eBird enregistrée." : "Clé eBird effacée.");
+    });
+
+    document.getElementById("ebirdApiKey").addEventListener("change", (e) => {
+      SHARED.setSetting("ebirdApiKey", e.target.value.trim());
     });
 
     document.getElementById("clearAllBtn").addEventListener("click", () => {
@@ -227,7 +253,6 @@
       SHARED.initBackupBanner();
     });
 
-    // --- Init ---
     loadSettings();
     refreshStats();
     SHARED.initBackupBanner();
