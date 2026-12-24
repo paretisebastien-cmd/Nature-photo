@@ -17,8 +17,6 @@
     .obs-item:last-child { border-bottom: none; }
     .obs-item .key { font-family: monospace; font-size: 0.75rem; color: #6a8a6a; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-    .tag-inat { background: #e0f0e0; color: #2d6a2d; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; }
-    .tag-gbif { background: #e0e8f0; color: #2d4a6a; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; }
     .tag-dup { background: #fdecec; color: #8b1a1a; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; }
   </style>
 </head>
@@ -59,11 +57,22 @@
       statusEl.className = isError ? "error" : "";
     }
 
+    // Nettoie le nom scientifique : enlève auteur/année, parenthèses, espaces multiples
+    function cleanSciName(name) {
+      if (!name) return "";
+      return name
+        .replace(/\([^)]*\)/g, "")
+        .replace(/\b[A-Z][a-z]+,\s*\d{4}\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
     function makeKey(obs) {
       const lat = (obs.latitude ?? obs.geojson?.coordinates?.[1] ?? 0);
       const lng = (obs.longitude ?? obs.geojson?.coordinates?.[0] ?? 0);
       const date = obs.observed_on || obs.eventDate?.split("T")[0] || "";
-      const sciName = (obs.taxon?.name || obs.scientificName || "").toLowerCase().trim();
+      const sciName = cleanSciName(obs.taxon?.name || obs.scientificName || "");
       return `${lat.toFixed(3)}_${lng.toFixed(3)}_${date}_${sciName}`;
     }
 
@@ -92,13 +101,14 @@
     }
 
     async function fetchGbif(lat, lng, radius) {
-      // Format officiel GBIF : "latitude,longitude,distanceEnKm"
       const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radius}km`;
+      const INAT_DATASET = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
 
       const params = new URLSearchParams({
         geoDistance: geoDistance,
         hasCoordinate: "true",
-        limit: 50
+        limit: 50,
+        notDatasetKey: INAT_DATASET
       });
 
       const url = `https://api.gbif.org/v1/occurrence/search?${params}`;
@@ -155,7 +165,7 @@
 
             statsEl.innerHTML = `
               <div class="stat-row"><span>Observations iNaturalist</span><strong>${inat.length}</strong></div>
-              <div class="stat-row"><span>Observations GBIF</span><strong>${gbif.length}</strong></div>
+              <div class="stat-row"><span>Observations GBIF (hors iNaturalist)</span><strong>${gbif.length}</strong></div>
               <div class="stat-row"><span>Total brut</span><strong>${all.length}</strong></div>
               <div class="stat-row"><span>Observations uniques (dédupliquées)</span><strong>${unique}</strong></div>
               <div class="stat-row"><span>Groupes de doublons détectés</span><strong>${dups.length}</strong></div>
