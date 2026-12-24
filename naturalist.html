@@ -128,6 +128,12 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="shared.js"></script>
   <script>
+    // Vérification de secours si shared.js n'a pas chargé
+    if (typeof SHARED === "undefined") {
+      alert("Erreur : le fichier shared.js n'est pas chargé ou contient une erreur de syntaxe.");
+      throw new Error("SHARED undefined");
+    }
+
     const API_BASE = "https://api.inaturalist.org/v1/observations";
     const AUTOCOMPLETE_API = "https://api.inaturalist.org/v1/taxa/autocomplete";
     const PLANTAE_ID = "47126";
@@ -465,8 +471,54 @@
       }));
     }
 
+    // eBird intégré directement avec gestion d'erreur claire
+    async function fetchEBirdDirect(lat, lng, radiusKm, days = 10) {
+      const apiKey = SHARED.getSetting("ebirdApiKey", "");
+      if (!apiKey) throw new Error("Clé API eBird manquante. Ouvrez ⚙️ Paramètres pour la renseigner.");
+
+      const params = new URLSearchParams({
+        lat: lat.toFixed(4),
+        lng: lng.toFixed(4),
+        dist: radiusKm,
+        back: days
+      });
+
+      const url = `https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`;
+      const res = await fetch(url, { headers: { "X-eBirdApiToken": apiKey } });
+      if (!res.ok) {
+        if (res.status === 403 || res.status === 401) {
+          throw new Error("Clé API eBird refusée (vérifiez la clé dans Paramètres).");
+        }
+        throw new Error(`eBird HTTP ${res.status}`);
+      }
+      const data = await res.json();
+
+      return (data || []).map(o => ({
+        source: "ebird",
+        id: o.subId,
+        taxon: {
+          name: o.sciName || "",
+          preferred_common_name: o.comName || o.sciName || "",
+          iconic_taxon_name: "Aves",
+          taxon_names: []
+        },
+        observed_on: o.obsDt ? o.obsDt.split(" ")[0] : null,
+        place_guess: o.locName || "",
+        latitude: o.lat,
+        longitude: o.lng,
+        photo: null,
+        photoLarge: null,
+        user: { login: o.userDisplayName || "eBird" },
+        quality_grade: "ebird",
+        description: o.howMany ? `Nombre : ${o.howMany}` : ""
+      }));
+    }
+
     async function runSearchForCurrentCoords() {
-      if (!lastCoords) return;
+      if (!lastCoords) {
+        setStatus("Position inconnue : cliquez d'abord sur « Me localiser ».", true);
+        return;
+      }
       const { latitude, longitude } = lastCoords;
       const radius = parseInt(radiusSelect.value, 10);
 
@@ -480,39 +532,35 @@
       setStatus(`Recherche : ${label} — rayon ${radius} km…`);
 
       try {
-        let promises = [];
-
         if (currentMode === "ebird") {
           if (!ebirdToggle.checked) {
-            setStatus("Cochez « eBird » pour lancer la recherche.", true);
+            setStatus("Cochez la case « eBird » pour lancer la recherche.", true);
             return;
           }
-          promises.push(SHARED.fetchEBirdNearby(latitude, longitude, radius, 10));
-        } else {
-          promises.push(fetchInatNearby(latitude, longitude, radius));
-          if (gbifToggle.checked) {
-            promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
-              console.warn("GBIF indisponible :", err.message);
-              return [];
-            }));
-          }
+          const ebirdList = await fetchEBirdDirect(latitude, longitude, radius, 10);
+          const deduped = dedupeObservations(ebirdList);
+          setStatus(`${deduped.length} oiseau(x) trouvé(s) via eBird (${ebirdList.length} bruts) — rayon ${radius} km.`);
+          renderObservations(deduped);
+          return;
         }
 
+        const promises = [fetchInatNearby(latitude, longitude, radius)];
+        if (gbifToggle.checked) {
+          promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
+            console.warn("GBIF indisponible :", err.message);
+            return [];
+          }));
+        }
         const results = await Promise.all(promises);
         const rawList = results.flat();
         const deduped = dedupeObservations(rawList);
 
         const gbifCount = rawList.filter(o => o.source === "gbif").length;
-        const ebirdCount = rawList.filter(o => o.source === "ebird").length;
-        const extra = [];
-        if (gbifCount) extra.push(`${gbifCount} GBIF`);
-        if (ebirdCount) extra.push(`${ebirdCount} eBird`);
-        const extraTxt = extra.length ? `, ${extra.join(", ")}` : "";
-
+        const extraTxt = gbifCount ? `, ${gbifCount} GBIF` : "";
         setStatus(`${deduped.length} résultat(s) uniques (${rawList.length} bruts${extraTxt}) — ${label} — rayon ${radius} km.`);
         renderObservations(deduped);
       } catch (err) {
-        setStatus("Erreur lors de la récupération des données : " + err.message, true);
+        setStatus("Erreur : " + err.message, true);
       }
     }
 
@@ -649,17 +697,11 @@
       if (lastCoords && currentMode === "ebird") runSearchForCurrentCoords();
     });
 
-    (async function init() {
+    // Démarrage
+    setStatus("Cliquez sur « Me localiser » pour chercher autour de vous.");
+    if (typeof SHARED.initBackupBanner === "function") {
       SHARED.initBackupBanner();
-      const urlCoords = SHARED.getUrlCoords();
-      if (urlCoords) {
-        lastCoords = urlCoords;
-        setStatus(`Position reçue (${urlCoords.latitude.toFixed(3)}, ${urlCoords.longitude.toFixed(3)}). Recherche…`);
-        await runSearchForCurrentCoords();
-      } else {
-        setStatus("Cliquez sur « Me localiser » pour chercher les observations autour de vous.");
-      }
-    })();
+    }
   </script>
 </body>
 </html>
