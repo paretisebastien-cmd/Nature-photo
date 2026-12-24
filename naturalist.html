@@ -106,6 +106,8 @@
   <h1>🐾 Naturalist</h1>
   <p class="subtitle">Faune & plantes autour de vous · iNaturalist</p>
 
+  <div class="backup-banner" id="backupBanner"></div>
+
   <div class="tabs">
     <button class="tab active" id="tabFaune">🐾 Faune (10 j)</button>
     <button class="tab" id="tabPlantesRecent">🌱 Plantes (10 j)</button>
@@ -129,6 +131,7 @@
       <option value="50">Rayon 50 km</option>
     </select>
     <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
 
   <div id="status"></div>
@@ -288,7 +291,6 @@
       const lat = geo ? geo[1] : obs.location?.split(",")[0];
       const lng = geo ? geo[0] : obs.location?.split(",")[1];
 
-      // Lien vers PhotoMétéo sur ce lieu
       if (lat && lng) {
         modalMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, parseFloat(lat), parseFloat(lng));
         modalMeteoLink.style.display = "inline-block";
@@ -296,7 +298,6 @@
         modalMeteoLink.style.display = "none";
       }
 
-      // Bouton ⭐ Ajouter à mes spots
       if (lat && lng) {
         modalSpotLink.style.display = "inline-block";
         modalSpotLink.textContent = "⭐ Ajouter à mes spots";
@@ -515,8 +516,8 @@
     tabPlantesAll.addEventListener("click", () => setActiveTab(tabPlantesAll, "plantesAll"));
     locateBtn.addEventListener("click", handleLocate);
 
-    // --- Démarrage : lire les coordonnées passées dans l'URL ---
     (async function init() {
+      SHARED.initBackupBanner();
       const urlCoords = SHARED.getUrlCoords();
       if (urlCoords) {
         lastCoords = urlCoords;
