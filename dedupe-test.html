@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test déduplication — iNaturalist vs GBIF</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .box { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .box h2 { font-size: 1.05rem; margin-bottom: 8px; color: #2d6a2d; }
+    .stats { display: grid; gap: 8px; margin: 12px 0; }
+    .stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row strong { color: #2d6a2d; }
+    .obs-list { max-height: 300px; overflow-y: auto; margin-top: 8px; }
+    .obs-item { padding: 6px 0; border-bottom: 1px solid #f0f4f0; font-size: 0.85rem; }
+    .obs-item:last-child { border-bottom: none; }
+    .obs-item .key { font-family: monospace; font-size: 0.75rem; color: #6a8a6a; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .tag-inat { background: #e0f0e0; color: #2d6a2d; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; }
+    .tag-gbif { background: #e0e8f0; color: #2d4a6a; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; }
+    .tag-dup { background: #fdecec; color: #8b1a1a; padding: 1px 6px; border-radius: 6px; font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test de déduplication</h1>
+  <p class="subtitle">iNaturalist vs GBIF — vérifier les doublons avant intégration</p>
+
+  <div class="controls">
+    <button id="testBtn">📍 Tester sur ma position</button>
+    <select id="radiusSelect">
+      <option value="5">Rayon 5 km</option>
+      <option value="10" selected>Rayon 10 km</option>
+      <option value="25">Rayon 25 km</option>
+    </select>
+    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+  </div>
+
+  <div id="status"></div>
+
+  <div class="box" id="resultBox" style="display:none;">
+    <h2>📊 Résultats</h2>
+    <div class="stats" id="stats"></div>
+    <h2 style="margin-top:12px;">🔍 Détail des observations</h2>
+    <div class="obs-list" id="obsList"></div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const statusEl = document.getElementById("status");
+    const resultBox = document.getElementById("resultBox");
+    const statsEl = document.getElementById("stats");
+    const obsListEl = document.getElementById("obsList");
+    const testBtn = document.getElementById("testBtn");
+    const radiusSelect = document.getElementById("radiusSelect");
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function makeKey(obs) {
+      const lat = (obs.latitude ?? obs.geojson?.coordinates?.[1] ?? 0);
+      const lng = (obs.longitude ?? obs.geojson?.coordinates?.[0] ?? 0);
+      const date = obs.observed_on || obs.eventDate?.split("T")[0] || "";
+      const sciName = (obs.taxon?.name || obs.scientificName || "").toLowerCase().trim();
+      return `${lat.toFixed(3)}_${lng.toFixed(3)}_${date}_${sciName}`;
+    }
+
+    async function fetchInat(lat, lng, radius) {
+      const params = new URLSearchParams({
+        lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radius,
+        per_page: 50, order_by: "observed_on", locale: "fr",
+        quality_grade: "research"
+      });
+      const url = `https://api.inaturalist.org/v1/observations?${params}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("iNaturalist " + res.status);
+      const data = await res.json();
+      return (data.results || []).map(o => ({
+        source: "inat",
+        id: o.id,
+        latitude: o.geojson?.coordinates?.[1] ?? null,
+        longitude: o.geojson?.coordinates?.[0] ?? null,
+        observed_on: o.observed_on,
+        taxon: o.taxon
+      }));
+    }
+
+    async function fetchGbif(lat, lng, radius) {
+      const params = new URLSearchParams({
+        decimalLatitude: lat.toFixed(4),
+        decimalLongitude: lng.toFixed(4),
+        geoDistance: radius * 1000,
+        hasCoordinate: "true",
+        limit: 50
+      });
+      const url = `https://api.gbif.org/v1/occurrence/search?${params}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("GBIF " + res.status);
+      const data = await res.json();
+      return (data.results || []).map(o => ({
+        source: "gbif",
+        id: o.key,
+        latitude: o.decimalLatitude,
+        longitude: o.decimalLongitude,
+        observed_on: o.eventDate?.split("T")[0],
+        taxon: { name: o.scientificName || o.species || "" },
+        datasetKey: o.datasetKey
+      }));
+    }
+
+    function analyze(list) {
+      const map = new Map();
+      list.forEach(obs => {
+        const key = makeKey(obs);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(obs);
+      });
+      const dups = [];
+      map.forEach((group, key) => {
+        if (group.length > 1) dups.push({ key, group });
+      });
+      return { unique: map.size, dups };
+    }
+
+    testBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setStatus("Géolocalisation non supportée.", true);
+        return;
+      }
+      testBtn.disabled = true;
+      setStatus("Localisation…");
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const radius = parseInt(radiusSelect.value, 10);
+          setStatus(`Position (${lat.toFixed(3)}, ${lng.toFixed(3)}). Requêtes en cours…`);
+          try {
+            const [inat, gbif] = await Promise.all([
+              fetchInat(lat, lng, radius),
+              fetchGbif(lat, lng, radius)
+            ]);
+            const all = [...inat, ...gbif];
+            const { unique, dups } = analyze(all);
+
+            statsEl.innerHTML = `
+              <div class="stat-row"><span>Observations iNaturalist</span><strong>${inat.length}</strong></div>
+              <div class="stat-row"><span>Observations GBIF</span><strong>${gbif.length}</strong></div>
+              <div class="stat-row"><span>Total brut</span><strong>${all.length}</strong></div>
+              <div class="stat-row"><span>Observations uniques (dédupliquées)</span><strong>${unique}</strong></div>
+              <div class="stat-row"><span>Groupes de doublons détectés</span><strong>${dups.length}</strong></div>
+            `;
+
+            obsListEl.innerHTML = "";
+            if (dups.length > 0) {
+              dups.forEach(d => {
+                const div = document.createElement("div");
+                div.className = "obs-item";
+                div.innerHTML = `<span class="tag-dup">DOUBLON</span> ${SHARED.escapeHtml(d.group[0].taxon?.name || "")} — ${d.group[0].observed_on || ""}
+                  <div class="key">${d.key}</div>`;
+                obsListEl.appendChild(div);
+              });
+            } else {
+              obsListEl.innerHTML = '<div class="empty">Aucun doublon détecté.</div>';
+            }
+
+            resultBox.style.display = "block";
+            setStatus("Test terminé.");
+          } catch (err) {
+            setStatus("Erreur : " + err.message, true);
+          } finally {
+            testBtn.disabled = false;
+          }
+        },
+        (err) => {
+          setStatus("Position impossible : " + err.message, true);
+          testBtn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+  </script>
+</body>
+</html>
