@@ -8,48 +8,35 @@
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-    #journalMap {
-      width: 100%;
-      height: 260px;
-      border-radius: 12px;
-      border: 1px solid #d0dfd0;
-      margin-bottom: 16px;
-      background: #e0e8e0;
-      display: none;
-    }
-    #journalMap.visible { display: block; }
-    .entry-list { display: grid; gap: 12px; }
+    .entry-list { display: grid; gap: 10px; }
     .entry-card {
-      background: #fff; border-radius: 12px; padding: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      background: #fff; border-radius: 10px; padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     }
-    .entry-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .entry-card:hover, .entry-card:active {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+    .entry-main { flex: 1; min-width: 0; }
     .entry-date { font-weight: 600; font-size: 1rem; color: #1a2e1a; }
     .entry-place { font-size: 0.85rem; color: #4a6a4a; margin-top: 2px; }
     .entry-species {
-      display: inline-block; margin-top: 8px; background: #e0f0e0; color: #2d6a2d;
-      font-size: 0.82rem; font-weight: 500; padding: 2px 8px; border-radius: 10px;
+      display: inline-block; margin-top: 6px; background: #e0f0e0; color: #2d6a2d;
+      font-size: 0.8rem; font-weight: 500; padding: 2px 8px; border-radius: 10px;
     }
     .entry-weather {
-      margin-top: 8px; font-size: 0.82rem; color: #3a5a3a;
-      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
-      padding: 6px 10px;
+      margin-top: 6px; font-size: 0.8rem; color: #3a5a3a;
     }
-    .entry-notes {
-      margin-top: 8px; font-size: 0.9rem; color: #1a2e1a; white-space: pre-line;
+    .entry-notes-preview {
+      margin-top: 6px; font-size: 0.85rem; color: #3a5a3a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .entry-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-    .entry-actions a, .entry-actions button {
-      font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; text-decoration: none; cursor: pointer;
+    .entry-arrow {
+      font-size: 1.2rem; color: #6a8a6a; flex-shrink: 0; align-self: center;
     }
-    .btn-edit { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; }
-    .btn-edit:hover { background: #dfe9df; }
-    .btn-delete { background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; }
-    .btn-delete:hover { background: #f9dada; }
-    .btn-go { background: #2d6a2d; color: #fff; border: none; }
-    .btn-go:hover { background: #1f4f1f; }
-    .btn-map { background: #eef6ee; color: #1f4f1f; border: 1px solid #c8dcc8; }
-    .btn-map:hover { background: #dfe9df; }
 
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
@@ -58,21 +45,53 @@
     }
     .modal-overlay.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 540px;
-      margin: 24px auto; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      background: #fff; border-radius: 14px; width: 100%; max-width: 640px;
+      margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      animation: fadeIn 0.15s ease;
     }
-    .modal h3 { font-size: 1.1rem; margin-bottom: 12px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 16px 16px 8px; gap: 12px;
+    }
+    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
+    .modal-header .sub { font-size: 0.9rem; color: #4a6a4a; margin-top: 2px; }
+    .close-btn {
+      background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px;
+      border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
+    }
+    .close-btn:hover { background: #d8e4d8; }
+    .modal-body { padding: 16px; display: grid; gap: 12px; }
+    .modal-meta { font-size: 0.9rem; color: #3a5a3a; display: grid; gap: 4px; }
+    .modal-desc {
+      font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line;
+      background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0;
+    }
+    #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+    .modal-actions a, .modal-actions button {
+      font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; text-decoration: none; cursor: pointer;
+    }
+    .btn-go { background: #2d6a2d; color: #fff; border: none; }
+    .btn-go:hover { background: #1f4f1f; }
+    .btn-edit { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; }
+    .btn-edit:hover { background: #dfe9df; }
+    .btn-delete { background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; }
+    .btn-delete:hover { background: #f9dada; }
+
+    /* Modale du formulaire d'ajout / édition */
+    .modal-form { padding: 16px; }
+    .modal-form h3 { font-size: 1.1rem; margin-bottom: 12px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.85rem; color: #4a6a4a; margin-bottom: 4px; }
-    .field input, .field textarea, .field select {
+    .field input, .field textarea {
       width: 100%; padding: 9px 12px; border-radius: 8px;
       border: 1px solid #b0c4b0; font-size: 0.95rem; font-family: inherit; background: #fff;
     }
     .field textarea { min-height: 70px; resize: vertical; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    #modalMap { width: 100%; height: 180px; border-radius: 10px; border: 1px solid #d0dfd0; margin-top: 6px; display: none; }
-    #modalMap.visible { display: block; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    #formMap { width: 100%; height: 180px; border-radius: 10px; border: 1px solid #d0dfd0; margin-top: 6px; display: none; }
+    #formMap.visible { display: block; }
     .weather-preview {
       font-size: 0.82rem; color: #3a5a3a; background: #f0f8f0;
       padding: 6px 10px; border-radius: 8px; margin-top: 4px;
@@ -88,69 +107,90 @@
   <div class="controls">
     <button id="newEntryBtn">➕ Nouvelle sortie</button>
     <button id="newHereBtn" class="btn-secondary">📍 Sortie ici</button>
-    <button id="toggleMapBtn" class="btn-secondary">🗺️ Masquer la carte</button>
     <a class="btn-secondary" href="index.html">🏠 Hub</a>
     <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
     <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
 
   <div id="status"></div>
-
-  <!-- Carte globale des sorties -->
-  <div id="journalMap" class="visible"></div>
-
   <div id="entryList" class="entry-list"></div>
 
-  <!-- Modale -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <h3 id="modalTitle">Nouvelle sortie</h3>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="entryDate">Date</label>
-          <input type="date" id="entryDate" />
+  <!-- MODALE 1 : Détail d'une sortie (avec carte) -->
+  <div class="modal-overlay" id="detailOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailDate"></h2>
+          <div class="sub" id="detailPlace"></div>
         </div>
-        <div class="field">
-          <label for="entryTime">Heure (optionnel)</label>
-          <input type="time" id="entryTime" />
-        </div>
+        <button class="close-btn" id="detailClose" aria-label="Fermer">✕</button>
       </div>
-
-      <div class="field">
-        <label for="entryPlace">Lieu</label>
-        <input type="text" id="entryPlace" placeholder="Nom du lieu ou du spot" />
+      <div class="modal-body">
+        <div class="modal-meta" id="detailMeta"></div>
+        <div class="modal-desc" id="detailNotes" style="display:none;"></div>
+        <div id="modalMap"></div>
       </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="entryLat">Latitude</label>
-          <input type="number" id="entryLat" step="0.0001" />
-        </div>
-        <div class="field">
-          <label for="entryLng">Longitude</label>
-          <input type="number" id="entryLng" step="0.0001" />
-        </div>
-      </div>
-
-      <!-- Carte interactive dans la modale -->
-      <div id="modalMap"></div>
-
-      <div class="field" style="margin-top:10px;">
-        <label for="entrySpecies">Espèce principale (ou plusieurs séparées par virgules)</label>
-        <input type="text" id="entrySpecies" placeholder="Ex. Chevreuil, Grive draine" />
-      </div>
-
-      <div class="field">
-        <label for="entryNotes">Notes de sortie</label>
-        <textarea id="entryNotes" placeholder="Observations, comportement, lumière, affût…"></textarea>
-      </div>
-
-      <div class="weather-preview" id="weatherPreview" style="display:none;"></div>
-
       <div class="modal-actions">
-        <button id="modalCancel" class="btn-secondary">Annuler</button>
-        <button id="modalSave">Enregistrer</button>
+        <a id="detailMeteoLink" class="btn-go" target="_blank" rel="noopener">🌤️ PhotoMétéo</a>
+        <a id="detailNatLink" class="btn-secondary" target="_blank" rel="noopener">🐾 Faune</a>
+        <button id="detailEditBtn" class="btn-edit">✏️ Modifier</button>
+        <button id="detailDeleteBtn" class="btn-delete">🗑️ Supprimer</button>
+        <button id="detailCloseBtn2" class="btn-secondary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE 2 : Formulaire d'ajout / édition -->
+  <div class="modal-overlay" id="formOverlay">
+    <div class="modal">
+      <div class="modal-form">
+        <h3 id="formTitle">Nouvelle sortie</h3>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="entryDate">Date</label>
+            <input type="date" id="entryDate" />
+          </div>
+          <div class="field">
+            <label for="entryTime">Heure (optionnel)</label>
+            <input type="time" id="entryTime" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="entryPlace">Lieu</label>
+          <input type="text" id="entryPlace" placeholder="Nom du lieu ou du spot" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="entryLat">Latitude</label>
+            <input type="number" id="entryLat" step="0.0001" />
+          </div>
+          <div class="field">
+            <label for="entryLng">Longitude</label>
+            <input type="number" id="entryLng" step="0.0001" />
+          </div>
+        </div>
+
+        <div id="formMap"></div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="entrySpecies">Espèce principale (ou plusieurs séparées par virgules)</label>
+          <input type="text" id="entrySpecies" placeholder="Ex. Chevreuil, Grive draine" />
+        </div>
+
+        <div class="field">
+          <label for="entryNotes">Notes de sortie</label>
+          <textarea id="entryNotes" placeholder="Observations, comportement, lumière, affût…"></textarea>
+        </div>
+
+        <div class="weather-preview" id="weatherPreview" style="display:none;"></div>
+
+        <div class="modal-actions" style="padding:12px 0 0 0;">
+          <button id="formCancel" class="btn-secondary">Annuler</button>
+          <button id="formSave" class="btn-go">Enregistrer</button>
+        </div>
       </div>
     </div>
   </div>
@@ -160,11 +200,23 @@
   <script>
     const statusEl = document.getElementById("status");
     const entryListEl = document.getElementById("entryList");
-    const journalMapEl = document.getElementById("journalMap");
-    const toggleMapBtn = document.getElementById("toggleMapBtn");
 
-    const modalOverlay = document.getElementById("modalOverlay");
-    const modalTitle = document.getElementById("modalTitle");
+    // Éléments modale détail
+    const detailOverlay = document.getElementById("detailOverlay");
+    const detailDate = document.getElementById("detailDate");
+    const detailPlace = document.getElementById("detailPlace");
+    const detailMeta = document.getElementById("detailMeta");
+    const detailNotes = document.getElementById("detailNotes");
+    const detailMeteoLink = document.getElementById("detailMeteoLink");
+    const detailNatLink = document.getElementById("detailNatLink");
+    const detailEditBtn = document.getElementById("detailEditBtn");
+    const detailDeleteBtn = document.getElementById("detailDeleteBtn");
+    const detailClose = document.getElementById("detailClose");
+    const detailCloseBtn2 = document.getElementById("detailCloseBtn2");
+
+    // Éléments modale formulaire
+    const formOverlay = document.getElementById("formOverlay");
+    const formTitle = document.getElementById("formTitle");
     const entryDate = document.getElementById("entryDate");
     const entryTime = document.getElementById("entryTime");
     const entryPlace = document.getElementById("entryPlace");
@@ -173,15 +225,16 @@
     const entrySpecies = document.getElementById("entrySpecies");
     const entryNotes = document.getElementById("entryNotes");
     const weatherPreview = document.getElementById("weatherPreview");
-    const modalCancel = document.getElementById("modalCancel");
-    const modalSave = document.getElementById("modalSave");
-    const modalMapEl = document.getElementById("modalMap");
+    const formCancel = document.getElementById("formCancel");
+    const formSave = document.getElementById("formSave");
+    const formMapEl = document.getElementById("formMap");
 
     let editingId = null;
-    let mainMap = null;
-    let mainMarkers = [];
+    let currentDetailEntry = null;
     let modalMap = null;
     let modalMarker = null;
+    let formMap = null;
+    let formMarker = null;
 
     function setStatus(msg, isError = false) {
       statusEl.textContent = msg;
@@ -201,88 +254,154 @@
       return parts.join(" · ");
     }
 
-    // --- Carte globale ---
-    function initMainMap() {
-      if (mainMap) return;
-      mainMap = L.map("journalMap").setView([46.6, 2.5], 6);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: "© OpenStreetMap"
-      }).addTo(mainMap);
-    }
-
-    function refreshMainMap() {
-      initMainMap();
-      mainMarkers.forEach(m => mainMap.removeLayer(m));
-      mainMarkers = [];
-
-      const entries = SHARED.getJournal().filter(e => e.lat && e.lng);
+    // --- Rendu de la liste ---
+    function renderEntries() {
+      const entries = SHARED.getJournal();
+      entryListEl.innerHTML = "";
       if (entries.length === 0) {
-        journalMapEl.classList.remove("visible");
-        toggleMapBtn.style.display = "none";
+        entryListEl.innerHTML = '<div class="empty">Aucune sortie enregistrée. Cliquez sur « ➕ Nouvelle sortie » ou « 📍 Sortie ici ».</div>';
         return;
       }
 
-      toggleMapBtn.style.display = "inline-block";
-      if (!journalMapEl.classList.contains("hidden-by-user")) {
-        journalMapEl.classList.add("visible");
-      }
+      entries.forEach(entry => {
+        const card = document.createElement("div");
+        card.className = "entry-card";
 
-      entries.forEach(e => {
-        const m = L.marker([e.lat, e.lng]).addTo(mainMap);
-        const dateStr = e.date ? new Date(e.date + "T12:00:00").toLocaleDateString("fr-FR") : "";
-        m.bindPopup(`
-          <strong>${SHARED.escapeHtml(e.place || "Sortie")}</strong><br>
-          ${SHARED.escapeHtml(dateStr)}<br>
-          ${e.species ? "🔎 " + SHARED.escapeHtml(e.species) : ""}
-        `);
-        mainMarkers.push(m);
+        const dateStr = entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("fr-FR", {
+          weekday: "short", day: "numeric", month: "short", year: "numeric"
+        }) : "Date inconnue";
+
+        const main = document.createElement("div");
+        main.className = "entry-main";
+        main.innerHTML = `
+          <div class="entry-date">${SHARED.escapeHtml(dateStr)}${entry.time ? " à " + SHARED.escapeHtml(entry.time) : ""}</div>
+          <div class="entry-place">${SHARED.escapeHtml(entry.place || (entry.lat && entry.lng ? `${entry.lat.toFixed(3)}, ${entry.lng.toFixed(3)}` : "Lieu non précisé"))}</div>
+          ${entry.species ? `<div class="entry-species">🔎 ${SHARED.escapeHtml(entry.species)}</div>` : ""}
+          ${entry.weather ? `<div class="entry-weather">🌤️ ${SHARED.escapeHtml(formatWeather(entry.weather))}</div>` : ""}
+          ${entry.notes ? `<div class="entry-notes-preview">${SHARED.escapeHtml(entry.notes)}</div>` : ""}
+        `;
+
+        const arrow = document.createElement("div");
+        arrow.className = "entry-arrow";
+        arrow.textContent = "›";
+
+        card.appendChild(main);
+        card.appendChild(arrow);
+        card.addEventListener("click", () => openDetail(entry));
+        entryListEl.appendChild(card);
       });
+    }
 
-      if (!mainMap._hasFitted) {
-        const group = L.featureGroup(mainMarkers);
-        mainMap.fitBounds(group.getBounds().pad(0.2));
-        mainMap._hasFitted = true;
+    // --- Modale Détail ---
+    function openDetail(entry) {
+      currentDetailEntry = entry;
+      const dateStr = entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("fr-FR", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }) : "Date inconnue";
+      detailDate.textContent = dateStr + (entry.time ? " à " + entry.time : "");
+      detailPlace.textContent = entry.place || (entry.lat && entry.lng ? `${entry.lat.toFixed(4)}, ${entry.lng.toFixed(4)}` : "Lieu non précisé");
+
+      const metaLines = [];
+      if (entry.species) metaLines.push(`🔎 Espèce(s) : ${entry.species}`);
+      if (entry.weather) metaLines.push(`🌤️ Météo : ${formatWeather(entry.weather)}`);
+      if (entry.lat && entry.lng) metaLines.push(`📍 Coordonnées : ${entry.lat.toFixed(4)}, ${entry.lng.toFixed(4)}`);
+      detailMeta.innerHTML = metaLines.map(l => `<div>${SHARED.escapeHtml(l)}</div>`).join("");
+
+      if (entry.notes) {
+        detailNotes.textContent = entry.notes;
+        detailNotes.style.display = "block";
+      } else {
+        detailNotes.style.display = "none";
       }
-      setTimeout(() => mainMap.invalidateSize(), 100);
+
+      const hasCoords = entry.lat && entry.lng;
+      if (hasCoords) {
+        detailMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, entry.lat, entry.lng);
+        detailMeteoLink.style.display = "inline-block";
+        detailNatLink.href = SHARED.buildUrl(SHARED.URLS.naturalist, entry.lat, entry.lng);
+        detailNatLink.style.display = "inline-block";
+      } else {
+        detailMeteoLink.style.display = "none";
+        detailNatLink.style.display = "none";
+      }
+
+      detailOverlay.classList.add("open");
+
+      // Carte
+      const mapDiv = document.getElementById("modalMap");
+      if (hasCoords) {
+        mapDiv.style.display = "block";
+        setTimeout(() => {
+          if (!modalMap) {
+            modalMap = L.map("modalMap").setView([entry.lat, entry.lng], 13);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              maxZoom: 19, attribution: "© OpenStreetMap"
+            }).addTo(modalMap);
+          } else {
+            modalMap.setView([entry.lat, entry.lng], 13);
+          }
+          if (modalMarker) modalMarker.remove();
+          modalMarker = L.marker([entry.lat, entry.lng]).addTo(modalMap);
+          modalMarker.bindPopup(`<strong>${SHARED.escapeHtml(entry.place || "Sortie")}</strong>`).openPopup();
+          modalMap.invalidateSize();
+        }, 100);
+      } else {
+        mapDiv.style.display = "none";
+      }
     }
 
-    function focusMapOn(lat, lng) {
-      journalMapEl.classList.remove("hidden-by-user");
-      journalMapEl.classList.add("visible");
-      toggleMapBtn.textContent = "🗺️ Masquer la carte";
-      if (!mainMap) initMainMap();
-      mainMap.setView([lat, lng], 13);
-      setTimeout(() => mainMap.invalidateSize(), 100);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function closeDetail() {
+      detailOverlay.classList.remove("open");
+      currentDetailEntry = null;
     }
 
-    // --- Carte de la modale ---
-    function initModalMap(lat, lng) {
-      modalMapEl.classList.add("visible");
-      if (!modalMap) {
-        modalMap = L.map("modalMap").setView([lat, lng], 12);
+    detailClose.addEventListener("click", closeDetail);
+    detailCloseBtn2.addEventListener("click", closeDetail);
+    detailOverlay.addEventListener("click", (e) => { if (e.target === detailOverlay) closeDetail(); });
+
+    detailEditBtn.addEventListener("click", () => {
+      if (!currentDetailEntry) return;
+      const entry = currentDetailEntry;
+      closeDetail();
+      openForm(entry);
+    });
+
+    detailDeleteBtn.addEventListener("click", () => {
+      if (!currentDetailEntry) return;
+      if (confirm("Supprimer cette sortie ?")) {
+        SHARED.deleteJournalEntry(currentDetailEntry.id);
+        closeDetail();
+        renderEntries();
+        setStatus("Sortie supprimée.");
+      }
+    });
+
+    // --- Modale Formulaire ---
+    function initFormMap(lat, lng) {
+      formMapEl.classList.add("visible");
+      if (!formMap) {
+        formMap = L.map("formMap").setView([lat, lng], 12);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19, attribution: "© OpenStreetMap"
-        }).addTo(modalMap);
-
-        modalMap.on("click", (e) => {
+        }).addTo(formMap);
+        formMap.on("click", (e) => {
           entryLat.value = e.latlng.lat.toFixed(4);
           entryLng.value = e.latlng.lng.toFixed(4);
-          updateModalMarker(e.latlng.lat, e.latlng.lng);
+          updateFormMarker(e.latlng.lat, e.latlng.lng);
           refreshWeatherPreview(e.latlng.lat, e.latlng.lng);
         });
       } else {
-        modalMap.setView([lat, lng], 12);
+        formMap.setView([lat, lng], 12);
       }
-      updateModalMarker(lat, lng);
-      setTimeout(() => modalMap.invalidateSize(), 100);
+      updateFormMarker(lat, lng);
+      setTimeout(() => formMap.invalidateSize(), 100);
     }
 
-    function updateModalMarker(lat, lng) {
-      if (modalMarker) modalMarker.remove();
-      modalMarker = L.marker([lat, lng], { draggable: true }).addTo(modalMap);
-      modalMarker.on("dragend", () => {
-        const pos = modalMarker.getLatLng();
+    function updateFormMarker(lat, lng) {
+      if (formMarker) formMarker.remove();
+      formMarker = L.marker([lat, lng], { draggable: true }).addTo(formMap);
+      formMarker.on("dragend", () => {
+        const pos = formMarker.getLatLng();
         entryLat.value = pos.lat.toFixed(4);
         entryLng.value = pos.lng.toFixed(4);
         refreshWeatherPreview(pos.lat, pos.lng);
@@ -304,107 +423,9 @@
       }
     }
 
-    function renderEntries() {
-      const entries = SHARED.getJournal();
-      entryListEl.innerHTML = "";
-      if (entries.length === 0) {
-        entryListEl.innerHTML = '<div class="empty">Aucune sortie enregistrée. Cliquez sur « ➕ Nouvelle sortie » ou « 📍 Sortie ici ».</div>';
-        refreshMainMap();
-        return;
-      }
-
-      entries.forEach(entry => {
-        const card = document.createElement("div");
-        card.className = "entry-card";
-
-        const header = document.createElement("div");
-        header.className = "entry-header";
-        const dateStr = entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("fr-FR", {
-          weekday: "short", day: "numeric", month: "short", year: "numeric"
-        }) : "Date inconnue";
-        header.innerHTML = `
-          <div>
-            <div class="entry-date">${SHARED.escapeHtml(dateStr)}${entry.time ? " à " + SHARED.escapeHtml(entry.time) : ""}</div>
-            <div class="entry-place">${SHARED.escapeHtml(entry.place || (entry.lat && entry.lng ? `${entry.lat.toFixed(3)}, ${entry.lng.toFixed(3)}` : "Lieu non précisé"))}</div>
-          </div>
-        `;
-        card.appendChild(header);
-
-        if (entry.species) {
-          const sp = document.createElement("div");
-          sp.className = "entry-species";
-          sp.textContent = "🔎 " + entry.species;
-          card.appendChild(sp);
-        }
-
-        if (entry.weather && Object.keys(entry.weather).length > 0) {
-          const w = document.createElement("div");
-          w.className = "entry-weather";
-          w.textContent = "🌤️ " + formatWeather(entry.weather);
-          card.appendChild(w);
-        }
-
-        if (entry.notes) {
-          const notes = document.createElement("div");
-          notes.className = "entry-notes";
-          notes.textContent = entry.notes;
-          card.appendChild(notes);
-        }
-
-        const actions = document.createElement("div");
-        actions.className = "entry-actions";
-
-        if (entry.lat && entry.lng) {
-          const mapBtn = document.createElement("button");
-          mapBtn.className = "btn-map";
-          mapBtn.textContent = "🗺️ Voir sur la carte";
-          mapBtn.addEventListener("click", () => focusMapOn(entry.lat, entry.lng));
-          actions.appendChild(mapBtn);
-
-          const meteoLink = document.createElement("a");
-          meteoLink.className = "btn-go";
-          meteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, entry.lat, entry.lng);
-          meteoLink.target = "_blank"; meteoLink.rel = "noopener";
-          meteoLink.textContent = "🌤️ PhotoMétéo";
-          actions.appendChild(meteoLink);
-
-          const natLink = document.createElement("a");
-          natLink.className = "btn-secondary";
-          natLink.href = SHARED.buildUrl(SHARED.URLS.naturalist, entry.lat, entry.lng);
-          natLink.target = "_blank"; natLink.rel = "noopener";
-          natLink.textContent = "🐾 Faune";
-          actions.appendChild(natLink);
-        }
-
-        const editBtn = document.createElement("button");
-        editBtn.className = "btn-edit";
-        editBtn.textContent = "✏️ Modifier";
-        editBtn.addEventListener("click", () => openModal(entry));
-        actions.appendChild(editBtn);
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "btn-delete";
-        delBtn.textContent = "🗑️ Supprimer";
-        delBtn.addEventListener("click", () => {
-          if (confirm("Supprimer cette sortie ?")) {
-            SHARED.deleteJournalEntry(entry.id);
-            renderEntries();
-            refreshMainMap();
-            setStatus("Sortie supprimée.");
-          }
-        });
-        actions.appendChild(delBtn);
-
-        card.appendChild(actions);
-        entryListEl.appendChild(card);
-      });
-
-      refreshMainMap();
-    }
-
-    function openModal(entry, presetLat, presetLng) {
+    function openForm(entry, presetLat, presetLng) {
       editingId = entry ? entry.id : null;
-      modalTitle.textContent = entry ? "Modifier la sortie" : "Nouvelle sortie";
+      formTitle.textContent = entry ? "Modifier la sortie" : "Nouvelle sortie";
 
       const today = new Date().toISOString().split("T")[0];
       entryDate.value = entry?.date || today;
@@ -421,41 +442,38 @@
         weatherPreview.textContent = "🌤️ " + formatWeather(entry.weather);
       }
 
+      formOverlay.classList.add("open");
+
       const lat = parseFloat(entryLat.value);
       const lng = parseFloat(entryLng.value);
       if (!isNaN(lat) && !isNaN(lng)) {
-        modalOverlay.classList.add("open");
-        initModalMap(lat, lng);
+        initFormMap(lat, lng);
         refreshWeatherPreview(lat, lng);
       } else {
-        modalMapEl.classList.remove("visible");
-        modalOverlay.classList.add("open");
+        formMapEl.classList.remove("visible");
       }
     }
 
-    function closeModal() {
-      modalOverlay.classList.remove("open");
+    function closeForm() {
+      formOverlay.classList.remove("open");
       editingId = null;
     }
 
-    modalCancel.addEventListener("click", closeModal);
-    modalOverlay.addEventListener("click", (e) => {
-      if (e.target === modalOverlay) closeModal();
-    });
+    formCancel.addEventListener("click", closeForm);
+    formOverlay.addEventListener("click", (e) => { if (e.target === formOverlay) closeForm(); });
 
     [entryLat, entryLng].forEach(el => {
       el.addEventListener("change", () => {
         const lat = parseFloat(entryLat.value);
         const lng = parseFloat(entryLng.value);
         if (!isNaN(lat) && !isNaN(lng)) {
-          modalOverlay.classList.add("open");
-          initModalMap(lat, lng);
+          initFormMap(lat, lng);
           refreshWeatherPreview(lat, lng);
         }
       });
     });
 
-    modalSave.addEventListener("click", async () => {
+    formSave.addEventListener("click", async () => {
       const lat = entryLat.value ? parseFloat(entryLat.value) : null;
       const lng = entryLng.value ? parseFloat(entryLng.value) : null;
 
@@ -481,11 +499,11 @@
         SHARED.addJournalEntry(data);
         setStatus("Sortie enregistrée.");
       }
-      closeModal();
+      closeForm();
       renderEntries();
     });
 
-    document.getElementById("newEntryBtn").addEventListener("click", () => openModal(null));
+    document.getElementById("newEntryBtn").addEventListener("click", () => openForm(null));
 
     document.getElementById("newHereBtn").addEventListener("click", () => {
       if (!navigator.geolocation) {
@@ -496,24 +514,11 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           setStatus("");
-          openModal(null, pos.coords.latitude, pos.coords.longitude);
+          openForm(null, pos.coords.latitude, pos.coords.longitude);
         },
         (err) => setStatus("Position impossible : " + err.message, true),
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
       );
-    });
-
-    toggleMapBtn.addEventListener("click", () => {
-      if (journalMapEl.classList.contains("hidden-by-user")) {
-        journalMapEl.classList.remove("hidden-by-user");
-        journalMapEl.classList.add("visible");
-        toggleMapBtn.textContent = "🗺️ Masquer la carte";
-        if (mainMap) setTimeout(() => mainMap.invalidateSize(), 100);
-      } else {
-        journalMapEl.classList.add("hidden-by-user");
-        journalMapEl.classList.remove("visible");
-        toggleMapBtn.textContent = "🗺️ Afficher la carte";
-      }
     });
 
     renderEntries();
