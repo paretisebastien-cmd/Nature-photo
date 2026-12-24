@@ -128,7 +128,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="shared.js"></script>
   <script>
-    // Vérification de secours si shared.js n'a pas chargé
     if (typeof SHARED === "undefined") {
       alert("Erreur : le fichier shared.js n'est pas chargé ou contient une erreur de syntaxe.");
       throw new Error("SHARED undefined");
@@ -471,15 +470,17 @@
       }));
     }
 
-    // eBird intégré directement avec gestion d'erreur claire
     async function fetchEBirdDirect(lat, lng, radiusKm, days = 10) {
       const apiKey = SHARED.getSetting("ebirdApiKey", "");
       if (!apiKey) throw new Error("Clé API eBird manquante. Ouvrez ⚙️ Paramètres pour la renseigner.");
 
+      // eBird limite le rayon à 50 km maximum
+      const dist = Math.min(radiusKm, 50);
+
       const params = new URLSearchParams({
         lat: lat.toFixed(4),
         lng: lng.toFixed(4),
-        dist: radiusKm,
+        dist: dist,
         back: days
       });
 
@@ -539,7 +540,8 @@
           }
           const ebirdList = await fetchEBirdDirect(latitude, longitude, radius, 10);
           const deduped = dedupeObservations(ebirdList);
-          setStatus(`${deduped.length} oiseau(x) trouvé(s) via eBird (${ebirdList.length} bruts) — rayon ${radius} km.`);
+          const capNote = radius > 50 ? " (plafonné à 50 km par l'API eBird)" : "";
+          setStatus(`${deduped.length} oiseau(x) trouvé(s) via eBird (${ebirdList.length} bruts) — rayon ${Math.min(radius, 50)} km${capNote}.`);
           renderObservations(deduped);
           return;
         }
@@ -697,7 +699,6 @@
       if (lastCoords && currentMode === "ebird") runSearchForCurrentCoords();
     });
 
-    // Démarrage
     setStatus("Cliquez sur « Me localiser » pour chercher autour de vous.");
     if (typeof SHARED.initBackupBanner === "function") {
       SHARED.initBackupBanner();
