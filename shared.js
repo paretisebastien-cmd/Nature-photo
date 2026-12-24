@@ -1,13 +1,13 @@
-// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird
+// shared.js — utilitaires communs, stockage (spots + journal), sauvegarde, GBIF, eBird, météo
 
 const SHARED = {
   URLS: {
     hub: "https://paretisebastien-cmd.github.io/Nature-photo/",
     naturalist: "https://paretisebastien-cmd.github.io/Nature-photo/naturalist.html",
     spots: "https://paretisebastien-cmd.github.io/Nature-photo/spots.html",
+    journal: "https://paretisebastien-cmd.github.io/Nature-photo/journal.html",
     parametres: "https://paretisebastien-cmd.github.io/Nature-photo/parametres.html",
-    photometeo: "https://paretisebastien-cmd.github.io/meteo-photographe-v2/",
-    lobelia: "https://lobelia-cbn.fr/"
+    photometeo: "https://paretisebastien-cmd.github.io/meteo-photographe-v2/"
   },
 
   getUrlCoords() {
@@ -68,6 +68,41 @@ const SHARED = {
     return spots;
   },
 
+  // --- Stockage journal de sortie ---
+  JOURNAL_KEY: "nature_journal_v1",
+
+  getJournal() {
+    try {
+      const raw = localStorage.getItem(this.JOURNAL_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  },
+
+  saveJournal(entries) { localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(entries)); },
+
+  addJournalEntry(entry) {
+    const entries = this.getJournal();
+    entry.id = "sortie_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    entry.createdAt = new Date().toISOString();
+    entries.unshift(entry);
+    this.saveJournal(entries);
+    return { added: true, entries };
+  },
+
+  updateJournalEntry(id, patch) {
+    const entries = this.getJournal().map(e => e.id === id ? { ...e, ...patch } : e);
+    this.saveJournal(entries);
+    return entries;
+  },
+
+  deleteJournalEntry(id) {
+    const entries = this.getJournal().filter(e => e.id !== id);
+    this.saveJournal(entries);
+    return entries;
+  },
+
   // --- Réglages ---
   SETTINGS_KEY: "nature_settings_v1",
 
@@ -91,13 +126,14 @@ const SHARED = {
     this.saveSettings(s);
   },
 
-  // --- Sauvegarde globale ---
+  // --- Sauvegarde globale (spots + journal + réglages) ---
   buildBackupObject() {
     return {
       app: "Nature & Photo",
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       spots: this.getSpots(),
+      journal: this.getJournal(),
       settings: this.getSettings()
     };
   },
@@ -144,12 +180,35 @@ const SHARED = {
             this.saveSpots(merged);
           }
 
+          let journalAdded = 0;
+          if (Array.isArray(data.journal)) {
+            const existing = this.getJournal();
+            const existingIds = new Set(existing.map(j => j.id));
+            const merged = [...existing];
+            data.journal.forEach(j => {
+              if (j && typeof j === "object") {
+                const id = j.id || ("sortie_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8));
+                if (!existingIds.has(id)) {
+                  j.id = id;
+                  merged.push(j);
+                  journalAdded++;
+                }
+              }
+            });
+            this.saveJournal(merged);
+          }
+
           if (data.settings && typeof data.settings === "object") {
             const existing = this.getSettings();
             this.saveSettings({ ...data.settings, ...existing });
           }
 
-          resolve({ spotsAdded, totalSpots: this.getSpots().length });
+          resolve({
+            spotsAdded,
+            totalSpots: this.getSpots().length,
+            journalAdded,
+            totalJournal: this.getJournal().length
+          });
         } catch (err) { reject(err); }
       };
       reader.onerror = () => reject(new Error("Erreur de lecture"));
@@ -159,9 +218,11 @@ const SHARED = {
 
   clearAllData() {
     localStorage.removeItem(this.SPOTS_KEY);
+    localStorage.removeItem(this.JOURNAL_KEY);
     localStorage.removeItem(this.SETTINGS_KEY);
   },
 
+  // --- Bandeau de sauvegarde ---
   shouldRemindBackup() {
     const last = this.getSetting("lastBackupDate", null);
     const intervalDays = parseInt(this.getSetting("backupIntervalDays", 7), 10);
@@ -205,13 +266,15 @@ const SHARED = {
     if (!email) return null;
     const subject = `Sauvegarde Nature & Photo — ${new Date().toLocaleDateString("fr-FR")}`;
     const spots = this.getSpots();
+    const journal = this.getJournal();
     const body = [
       "Bonjour,",
       "",
-      "Veuillez trouver ci-dessous (ou en pièce jointe si votre messagerie l'a conservée) la sauvegarde de mon carnet Nature & Photo.",
+      "Veuillez trouver ci-dessous (ou en pièce jointe) la sauvegarde de mon carnet Nature & Photo.",
       "",
       `Date : ${new Date().toLocaleString("fr-FR")}`,
-      `Nombre de spots : ${spots.length}`,
+      `Spots : ${spots.length}`,
+      `Sorties : ${journal.length}`,
       "",
       "Pensez à joindre le fichier JSON qui vient d'être téléchargé par l'application.",
       "",
@@ -220,17 +283,41 @@ const SHARED = {
     return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   },
 
+  // --- Météo Open-Meteo (pour le journal) ---
+  async fetchWeatherSummary(lat, lng) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
+      `&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation` +
+      `&timezone=auto`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Météo ${res.status}`);
+    const data = await res.json();
+    const c = data.current || {};
+    const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+                  "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+    const windDir = c.wind_direction_10m !== undefined
+      ? dirs[Math.round(c.wind_direction_10m / 22.5) % 16]
+      : null;
+    return {
+      temp: c.temperature_2m,
+      clouds: c.cloud_cover,
+      wind: c.wind_speed_10m,
+      windDir,
+      gusts: c.wind_gusts_10m,
+      rain: c.precipitation
+    };
+  },
+
   // --- eBird ---
   async fetchEBirdNearby(lat, lng, radiusKm, days = 10) {
     const apiKey = this.getSetting("ebirdApiKey", "");
     if (!apiKey) throw new Error("Clé API eBird manquante (à renseigner dans Paramètres)");
 
+    const dist = Math.min(radiusKm, 50);
     const params = new URLSearchParams({
       lat: lat.toFixed(4),
       lng: lng.toFixed(4),
-      dist: radiusKm,
-      back: days,
-      maxResults: 200
+      dist: dist,
+      back: days
     });
 
     const url = `https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`;
