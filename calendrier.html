@@ -275,9 +275,8 @@
           lat: latitude.toFixed(4),
           lng: longitude.toFixed(4),
           radius: radius,
-          per_page: 100,
-          order_by: "observed_on",
-          locale: "fr"
+          interval: "month",
+          date_field: "observed"
         });
 
         if (selectedTaxon) {
@@ -288,31 +287,21 @@
           if (group?.exclude) params.append("without_taxon_id", group.exclude);
         }
 
-        const url = `${API_BASE}/observations?${params.toString()}`;
+        const url = `${API_BASE}/observations/histogram?${params.toString()}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`iNaturalist ${res.status}`);
         const data = await res.json();
-        const results = data.results || [];
 
-        if (results.length === 0) {
-          setStatus("Aucune observation trouvée dans ce rayon.");
-          resultEl.innerHTML = "";
-          return;
+        // La réponse contient results.month avec des clés 1..12
+        const monthData = (data.results && data.results.month) ? data.results.month : {};
+        const counts = [];
+        for (let m = 1; m <= 12; m++) {
+          counts.push(monthData[m] || 0);
         }
-
-        const counts = new Array(12).fill(0);
-        results.forEach(obs => {
-          if (!obs.observed_on) return;
-          const parts = obs.observed_on.split("-");
-          if (parts.length >= 2) {
-            const m = parseInt(parts[1], 10);
-            if (m >= 1 && m <= 12) counts[m - 1]++;
-          }
-        });
 
         const total = counts.reduce((a, b) => a + b, 0);
         if (total === 0) {
-          setStatus("Observations trouvées mais sans date exploitable.");
+          setStatus("Aucune observation trouvée pour ce groupe dans ce rayon.");
           resultEl.innerHTML = "";
           return;
         }
@@ -332,14 +321,14 @@
         const sciName = selectedTaxon ? (selectedTaxon.name || "") : "";
         const imgUrl = selectedTaxon?.default_photo?.square_url || "";
 
-        renderHistogram(title, sciName, imgUrl, counts, results.length, radius);
-        setStatus(`Calendrier chargé : ${title} (${results.length} observations analysées dans un rayon de ${radius} km).`);
+        renderHistogram(title, sciName, imgUrl, counts, total, radius);
+        setStatus(`Calendrier chargé : ${title} (${total} observations dans un rayon de ${radius} km).`);
       } catch (err) {
         setStatus("Erreur : " + err.message, true);
       }
     }
 
-    function renderHistogram(title, sciName, imgUrl, counts, totalObs, radius) {
+    function renderHistogram(title, sciName, imgUrl, counts, total, radius) {
       const max = Math.max(...counts);
       const peakMonths = counts
         .map((c, i) => ({ c, i }))
@@ -371,7 +360,7 @@
           <div class="chart">${barsHtml}</div>
           <div class="legend">
             Meilleurs mois autour de vous : <span class="peak-months">${peakMonths.join(", ") || "—"}</span><br>
-            Basé sur un échantillon de ${totalObs} observations iNaturalist dans un rayon de ${radius} km.
+            Basé sur ${total} observations iNaturalist dans un rayon de ${radius} km.
           </div>
         </div>
       `;
