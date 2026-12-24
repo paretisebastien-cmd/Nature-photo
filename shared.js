@@ -1,16 +1,15 @@
-// shared.js — utilitaires communs, stockage unifié, réglages, sauvegarde
+// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird
 
 const SHARED = {
-  // --- URL ---
   URLS: {
-    hub: "https://paretisebastien-cmd.github.io/Naturalist/",
-    naturalist: "https://paretisebastien-cmd.github.io/Naturalist/naturalist.html",
-    spots: "https://paretisebastien-cmd.github.io/Naturalist/spots.html",
-    parametres: "https://paretisebastien-cmd.github.io/Naturalist/parametres.html",
-    photometeo: "https://paretisebastien-cmd.github.io/meteo-photographe-v2/"
+    hub: "https://paretisebastien-cmd.github.io/Nature-photo/",
+    naturalist: "https://paretisebastien-cmd.github.io/Nature-photo/naturalist.html",
+    spots: "https://paretisebastien-cmd.github.io/Nature-photo/spots.html",
+    parametres: "https://paretisebastien-cmd.github.io/Nature-photo/parametres.html",
+    photometeo: "https://paretisebastien-cmd.github.io/meteo-photographe-v2/",
+    lobelia: "https://lobelia-cbn.fr/"
   },
 
-  // --- Utilitaires ---
   getUrlCoords() {
     const params = new URLSearchParams(window.location.search);
     const lat = parseFloat(params.get("lat"));
@@ -30,7 +29,7 @@ const SHARED = {
     return div.innerHTML;
   },
 
-  // --- Stockage : spots ---
+  // --- Stockage spots ---
   SPOTS_KEY: "nature_spots_v1",
 
   getSpots() {
@@ -42,9 +41,7 @@ const SHARED = {
     } catch (e) { return []; }
   },
 
-  saveSpots(spots) {
-    localStorage.setItem(this.SPOTS_KEY, JSON.stringify(spots));
-  },
+  saveSpots(spots) { localStorage.setItem(this.SPOTS_KEY, JSON.stringify(spots)); },
 
   addSpot(spot) {
     const spots = this.getSpots();
@@ -71,7 +68,7 @@ const SHARED = {
     return spots;
   },
 
-  // --- Stockage : réglages ---
+  // --- Réglages ---
   SETTINGS_KEY: "nature_settings_v1",
 
   getSettings() {
@@ -81,9 +78,7 @@ const SHARED = {
     } catch (e) { return {}; }
   },
 
-  saveSettings(settings) {
-    localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
-  },
+  saveSettings(settings) { localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings)); },
 
   getSetting(key, defaultValue) {
     const s = this.getSettings();
@@ -96,7 +91,7 @@ const SHARED = {
     this.saveSettings(s);
   },
 
-  // --- Sauvegarde globale (spots + réglages) ---
+  // --- Sauvegarde globale ---
   buildBackupObject() {
     return {
       app: "Nature & Photo",
@@ -118,11 +113,8 @@ const SHARED = {
     const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
   },
 
@@ -134,7 +126,6 @@ const SHARED = {
           const data = JSON.parse(e.target.result);
           if (!data || typeof data !== "object") throw new Error("Format invalide");
 
-          // Fusion des spots
           let spotsAdded = 0;
           if (Array.isArray(data.spots)) {
             const existing = this.getSpots();
@@ -146,15 +137,13 @@ const SHARED = {
                 );
                 if (!dup) {
                   if (!s.id) s.id = "spot_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-                  merged.push(s);
-                  spotsAdded++;
+                  merged.push(s); spotsAdded++;
                 }
               }
             });
             this.saveSpots(merged);
           }
 
-          // Fusion des réglages (on garde les réglages existants si conflit)
           if (data.settings && typeof data.settings === "object") {
             const existing = this.getSettings();
             this.saveSettings({ ...data.settings, ...existing });
@@ -173,7 +162,6 @@ const SHARED = {
     localStorage.removeItem(this.SETTINGS_KEY);
   },
 
-  // --- Vérification sauvegarde hebdomadaire ---
   shouldRemindBackup() {
     const last = this.getSetting("lastBackupDate", null);
     const intervalDays = parseInt(this.getSetting("backupIntervalDays", 7), 10);
@@ -182,7 +170,6 @@ const SHARED = {
     return { remind: daysSince >= intervalDays, daysSince, intervalDays };
   },
 
-  // Affiche le bandeau de rappel si nécessaire (appelé sur chaque page)
   initBackupBanner() {
     const banner = document.getElementById("backupBanner");
     if (!banner) return;
@@ -190,10 +177,7 @@ const SHARED = {
     const autoDownload = this.getSetting("autoDownloadBackup", false);
     const check = this.shouldRemindBackup();
 
-    if (!check.remind) {
-      banner.classList.remove("visible");
-      return;
-    }
+    if (!check.remind) { banner.classList.remove("visible"); return; }
 
     const daysText = check.daysSince === null
       ? "Aucune sauvegarde effectuée"
@@ -210,14 +194,12 @@ const SHARED = {
       banner.classList.remove("visible");
     });
 
-    // Téléchargement automatique si activé dans Paramètres
     if (autoDownload) {
       this.exportBackup();
       banner.classList.remove("visible");
     }
   },
 
-  // Prépare un lien mailto pour l'envoi manuel
   buildMailtoBackup() {
     const email = this.getSetting("backupEmail", "");
     if (!email) return null;
@@ -236,5 +218,44 @@ const SHARED = {
       "— Envoyé depuis Nature & Photo"
     ].join("\n");
     return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  },
+
+  // --- eBird ---
+  async fetchEBirdNearby(lat, lng, radiusKm, days = 10) {
+    const apiKey = this.getSetting("ebirdApiKey", "");
+    if (!apiKey) throw new Error("Clé API eBird manquante (à renseigner dans Paramètres)");
+
+    const params = new URLSearchParams({
+      lat: lat.toFixed(4),
+      lng: lng.toFixed(4),
+      dist: radiusKm,
+      back: days,
+      maxResults: 200
+    });
+
+    const url = `https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`;
+    const res = await fetch(url, { headers: { "X-eBirdApiToken": apiKey } });
+    if (!res.ok) throw new Error(`eBird ${res.status}`);
+    const data = await res.json();
+
+    return (data || []).map(o => ({
+      source: "ebird",
+      id: o.subId,
+      taxon: {
+        name: o.sciName || "",
+        preferred_common_name: o.comName || o.sciName || "",
+        iconic_taxon_name: "Aves",
+        taxon_names: []
+      },
+      observed_on: o.obsDt ? o.obsDt.split(" ")[0] : null,
+      place_guess: o.locName || "",
+      latitude: o.lat,
+      longitude: o.lng,
+      photo: null,
+      photoLarge: null,
+      user: { login: o.userDisplayName || "eBird" },
+      quality_grade: "ebird",
+      description: o.howMany ? `Nombre observé : ${o.howMany}` : ""
+    }));
   }
 };
