@@ -73,7 +73,7 @@
 
   <div class="search-wrapper" id="searchWrapper">
     <div class="search-input-row">
-      <input type="text" id="plantSearch" placeholder="🔍 Rechercher une espèce (optionnel)" autocomplete="off" />
+      <input type="text" id="plantSearch" placeholder="🔍 Rechercher une espèce (tapez puis sélectionnez dans la liste)" autocomplete="off" />
       <button id="clearSearch" title="Effacer">✕</button>
     </div>
     <div class="suggestions" id="suggestions"></div>
@@ -174,7 +174,7 @@
     let currentMode = "faune10";
     let selectedTaxonId = null;
     let selectedTaxonName = null;
-    let searchTextFallback = null;
+    let selectedTaxonSci = null; // nom scientifique pour eBird
     let lastCoords = null;
     let suggestTimeout = null;
 
@@ -230,17 +230,6 @@
         }
       }
       return out;
-    }
-
-    // Filtre côté client strict quand recherche texte sans suggestion
-    function filterBySearchText(observations, query) {
-      if (!query) return observations;
-      const q = query.toLowerCase();
-      return observations.filter(obs => {
-        const cn = (obs.taxon?.preferred_common_name || "").toLowerCase();
-        const sn = (obs.taxon?.name || "").toLowerCase();
-        return cn.includes(q) || sn.includes(q);
-      });
     }
 
     function renderObservations(observations) {
@@ -395,11 +384,10 @@
 
       if (selectedTaxonId) {
         params.append("taxon_id", selectedTaxonId);
-      } else if (searchTextFallback) {
-        params.append("q", searchTextFallback);
       } else {
         if (currentMode === "faune10") params.append("without_taxon_id", PLANTAE_ID);
         else if (currentMode === "plantes10" || currentMode === "plantesAll") params.append("taxon_id", PLANTAE_ID);
+        else return [];
       }
 
       if (currentMode === "faune10" || currentMode === "plantes10") {
@@ -434,16 +422,14 @@
     }
 
     async function fetchGbifNearby(lat, lng, radiusKm) {
-      // Si recherche texte sans taxon précis, on n'utilise pas GBIF (bruit)
-      if (!selectedTaxonId && searchTextFallback) return [];
-
       const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radiusKm}km`;
       const params = new URLSearchParams({
         geoDistance: geoDistance, hasCoordinate: "true", limit: 50,
         notDatasetKey: INAT_GBIF_DATASET
       });
 
-      if (!selectedTaxonId && (currentMode === "plantes10" || currentMode === "plantesAll")) {
+      // Toujours filtrer sur Plantae pour les onglets plantes
+      if (currentMode === "plantes10" || currentMode === "plantesAll") {
         params.append("taxonKey", "6");
       }
 
@@ -528,13 +514,19 @@
       const { latitude, longitude } = lastCoords;
       const radius = parseInt(radiusSelect.value, 10);
 
+      // Si un texte est tapé sans avoir cliqué dans la liste des suggestions
+      const typed = plantSearch.value.trim();
+      if (typed && !selectedTaxonId) {
+        setStatus(`⚠️ Sélectionnez une espèce dans la liste déroulante pour « ${typed} » (pour garantir un filtre précis).`, true);
+        return;
+      }
+
       let label = "observations";
       if (currentMode === "faune10") label = "observations de faune (10 derniers jours)";
       if (currentMode === "plantes10") label = "plantes (10 derniers jours)";
       if (currentMode === "plantesAll") label = "espèces de plantes connues autour de vous";
       if (currentMode === "ebird") label = "oiseaux (eBird, 10 derniers jours)";
       if (selectedTaxonName) label = `« ${selectedTaxonName} »`;
-      else if (searchTextFallback) label = `« ${searchTextFallback} » (recherche texte)`;
 
       setStatus(`Recherche : ${label} — rayon ${radius} km…`);
 
@@ -545,7 +537,12 @@
             return;
           }
           let ebirdList = await fetchEBirdDirect(latitude, longitude, radius, 10);
-          if (searchTextFallback) ebirdList = filterBySearchText(ebirdList, searchTextFallback);
+
+          // Filtrage par nom scientifique si une espèce précise est sélectionnée
+          if (selectedTaxonSci) {
+            const target = cleanSciName(selectedTaxonSci);
+            ebirdList = ebirdList.filter(o => cleanSciName(o.taxon?.name || "") === target);
+          }
 
           const deduped = dedupeObservations(ebirdList);
           const capNote = radius > 50 ? " (plafonné à 50 km par l'API eBird)" : "";
@@ -564,12 +561,19 @@
         const results = await Promise.all(promises);
         let rawList = results.flat();
 
-        if (searchTextFallback) rawList = filterBySearchText(rawList, searchTextFallback);
+        // Si un taxon précis est sélectionné, on garde tout ce qui correspond au nom scientifique
+        if (selectedTaxonSci) {
+          const target = cleanSciName(selectedTaxonSci);
+          rawList = rawList.filter(o => {
+            const sn = cleanSciName(o.taxon?.name || "");
+            return sn === target || sn.includes(target) || target.includes(sn);
+          });
+        }
 
         const deduped = dedupeObservations(rawList);
 
-        if (deduped.length === 0 && searchTextFallback) {
-          setStatus(`Aucune observation trouvée pour « ${searchTextFallback} » dans un rayon de ${radius} km.`, true);
+        if (deduped.length === 0 && selectedTaxonName) {
+          setStatus(`Aucune observation trouvée pour « ${selectedTaxonName} » dans un rayon de ${radius} km.`, true);
           renderObservations([]);
           return;
         }
@@ -615,7 +619,6 @@
       const params = new URLSearchParams({
         q: query, locale: "fr", per_page: 10
       });
-      // Filtrer par groupe selon l'onglet
       if (currentMode === "plantes10" || currentMode === "plantesAll") {
         params.append("taxon_id", PLANTAE_ID);
       } else if (currentMode === "faune10") {
@@ -653,7 +656,7 @@
         item.addEventListener("click", () => {
           selectedTaxonId = taxon.id;
           selectedTaxonName = commonName;
-          searchTextFallback = null;
+          selectedTaxonSci = taxon.name || "";
           plantSearch.value = commonName;
           suggestionsBox.classList.remove("open");
           if (lastCoords) runSearchForCurrentCoords();
@@ -665,7 +668,7 @@
 
     plantSearch.addEventListener("input", () => {
       const query = plantSearch.value.trim();
-      selectedTaxonId = null; selectedTaxonName = null; searchTextFallback = null;
+      selectedTaxonId = null; selectedTaxonName = null; selectedTaxonSci = null;
       if (suggestTimeout) clearTimeout(suggestTimeout);
       if (query.length < 2) { suggestionsBox.classList.remove("open"); return; }
       suggestTimeout = setTimeout(async () => {
@@ -675,22 +678,19 @@
     });
 
     plantSearch.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && lastCoords) {
-        suggestionsBox.classList.remove("open");
+      if (e.key === "Enter") {
         if (!selectedTaxonId) {
-          const txt = plantSearch.value.trim();
-          if (txt) {
-            searchTextFallback = txt;
-            selectedTaxonName = txt;
-          }
+          setStatus("Sélectionnez une espèce dans la liste des suggestions.", true);
+        } else if (lastCoords) {
+          suggestionsBox.classList.remove("open");
+          runSearchForCurrentCoords();
         }
-        runSearchForCurrentCoords();
       }
     });
 
     clearSearch.addEventListener("click", () => {
       plantSearch.value = "";
-      selectedTaxonId = null; selectedTaxonName = null; searchTextFallback = null;
+      selectedTaxonId = null; selectedTaxonName = null; selectedTaxonSci = null;
       suggestionsBox.classList.remove("open");
       if (lastCoords) runSearchForCurrentCoords();
     });
@@ -706,14 +706,14 @@
 
       selectedTaxonId = null;
       selectedTaxonName = null;
-      searchTextFallback = null;
+      selectedTaxonSci = null;
       plantSearch.value = "";
       suggestionsBox.classList.remove("open");
 
       searchWrapper.classList.add("visible");
-      if (mode === "ebird") plantSearch.placeholder = "🔍 Rechercher un oiseau (nom commun ou scientifique)";
-      else if (mode === "faune10") plantSearch.placeholder = "🔍 Rechercher un animal (optionnel)";
-      else plantSearch.placeholder = "🔍 Rechercher une plante…";
+      if (mode === "ebird") plantSearch.placeholder = "🔍 Rechercher un oiseau (sélectionnez dans la liste)";
+      else if (mode === "faune10") plantSearch.placeholder = "🔍 Rechercher un animal (sélectionnez dans la liste)";
+      else plantSearch.placeholder = "🔍 Rechercher une plante (sélectionnez dans la liste)";
 
       resultsEl.innerHTML = "";
       if (mode === "faune10") setStatus("Onglet Faune (10 derniers jours). Cliquez sur « Me localiser ».");
