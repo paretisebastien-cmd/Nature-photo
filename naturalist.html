@@ -180,7 +180,6 @@
       return taxon.name || "Espèce inconnue";
     }
 
-    // Nettoie le nom scientifique pour la déduplication
     function cleanSciName(name) {
       if (!name) return "";
       return name
@@ -201,7 +200,6 @@
 
     function dedupeObservations(list) {
       const seen = new Map();
-      // Priorité : iNaturalist d'abord (plus riche)
       const sorted = [...list].sort((a, b) => {
         if (a.source === "inat" && b.source !== "inat") return -1;
         if (a.source !== "inat" && b.source === "inat") return 1;
@@ -286,7 +284,6 @@
       }
       modalMeta.innerHTML = metaLines.map(line => `<div>${escapeHtml(line)}</div>`).join("");
 
-      // Liens selon la source
       if (obs.source === "inat" && obs.id) {
         modalInatLink.href = `https://www.inaturalist.org/observations/${obs.id}`;
         modalInatLink.style.display = "inline-block";
@@ -359,7 +356,6 @@
     modalCloseBtn2.addEventListener("click", closeModal);
     modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
 
-    // --- Requêtes iNaturalist ---
     async function fetchInatNearby(lat, lng, radiusKm) {
       const params = new URLSearchParams({
         lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radiusKm,
@@ -402,7 +398,6 @@
       });
     }
 
-    // --- Requêtes GBIF ---
     async function fetchGbifNearby(lat, lng, radiusKm) {
       const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radiusKm}km`;
       const params = new URLSearchParams({
@@ -412,7 +407,6 @@
         notDatasetKey: INAT_GBIF_DATASET
       });
 
-      // Filtrage par date (10 jours) si besoin
       if (currentMode === "faune10" || currentMode === "plantes10") {
         const d = new Date(); d.setDate(d.getDate() - 10);
         const d1 = d.toISOString().split("T")[0];
@@ -420,12 +414,7 @@
         params.append("eventDate", `${d1},${today}`);
       }
 
-      // Filtrage par règne / taxon
-      if (currentMode === "faune10") {
-        // GBIF : exclure Plantae (kingdomKey 6)
-        params.append("notTaxonKey", "6");
-      } else if (currentMode === "plantes10" || currentMode === "plantesAll") {
-        // GBIF : inclure Plantae (kingdomKey 6)
+      if (currentMode === "plantes10" || currentMode === "plantesAll") {
         params.append("taxonKey", "6");
       }
 
@@ -434,7 +423,12 @@
       if (!response.ok) throw new Error(`GBIF ${response.status}`);
       const data = await response.json();
 
-      return (data.results || []).map(o => ({
+      let results = data.results || [];
+      if (currentMode === "faune10") {
+        results = results.filter(o => o.kingdomKey !== 6);
+      }
+
+      return results.map(o => ({
         source: "gbif",
         id: o.key,
         taxon: {
