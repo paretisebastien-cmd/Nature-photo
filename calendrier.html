@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendrier des espèces — Nature & Photo</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .group-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .pill {
+      background: #e0ece0; color: #3a5a3a; border: 1px solid #c8dcc8;
+      padding: 6px 12px; border-radius: 20px; font-size: 0.85rem;
+      cursor: pointer; font-weight: 500;
+    }
+    .pill.active { background: #2d6a2d; color: #fff; border-color: #2d6a2d; }
+
+    .search-wrapper { position: relative; margin-bottom: 16px; }
+    .search-input-row { display: flex; gap: 6px; }
+    #speciesSearch {
+      flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0;
+      font-size: 0.95rem; background: #fff;
+    }
+    #clearSpecies {
+      background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8;
+      border-radius: 8px; width: 42px; font-size: 1rem; cursor: pointer;
+    }
+    #clearSpecies:hover { background: #dfe9df; }
+    .suggestions {
+      position: absolute; top: 100%; left: 0; right: 0; background: #fff;
+      border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px;
+      max-height: 260px; overflow-y: auto; z-index: 500;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
+    }
+    .suggestions.open { display: block; }
+    .suggestion {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+      cursor: pointer; border-bottom: 1px solid #f0f4f0;
+    }
+    .suggestion:last-child { border-bottom: none; }
+    .suggestion:hover { background: #f0f8f0; }
+    .suggestion img {
+      width: 36px; height: 36px; object-fit: cover; border-radius: 6px;
+      background: #e0e8e0; flex-shrink: 0;
+    }
+    .suggestion .s-text { flex: 1; min-width: 0; }
+    .suggestion .s-common { font-weight: 600; font-size: 0.9rem; }
+    .suggestion .s-sci { font-style: italic; font-size: 0.78rem; color: #4a6a4a; }
+
+    .card {
+      background: #fff; border-radius: 14px; padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px;
+    }
+    .species-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .species-header img {
+      width: 56px; height: 56px; object-fit: cover; border-radius: 8px;
+      background: #e0e8e0; flex-shrink: 0;
+    }
+    .species-header h2 { font-size: 1.15rem; margin-bottom: 2px; }
+    .species-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; }
+
+    .chart {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      align-items: end;
+      height: 160px;
+      margin-top: 12px;
+      padding-bottom: 24px;
+      position: relative;
+    }
+    .bar-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      height: 100%; position: relative;
+    }
+    .bar {
+      width: 100%;
+      background: #2d6a2d;
+      border-radius: 4px 4px 0 0;
+      min-height: 3px;
+      transition: height 0.3s ease;
+      position: relative;
+    }
+    .bar.peak { background: #1f4f1f; }
+    .bar.empty { background: #e0ece0; }
+    .bar-count { font-size: 0.65rem; color: #4a6a4a; margin-bottom: 2px; }
+    .month-label {
+      position: absolute; bottom: -22px;
+      font-size: 0.7rem; color: #4a6a4a; font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .legend {
+      font-size: 0.85rem; color: #3a5a3a; margin-top: 16px;
+      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .peak-months { font-weight: 600; color: #2d6a2d; }
+  </style>
+</head>
+<body>
+  <h1>📅 Calendrier des espèces</h1>
+  <p class="subtitle">Quand chercher la faune et les plantes autour de vous (mois par mois)</p>
+
+  <div class="backup-banner" id="backupBanner"></div>
+
+  <div class="controls">
+    <button id="locateBtn">📍 Me localiser</button>
+    <select id="radiusSelect">
+      <option value="10">Rayon 10 km</option>
+      <option value="25" selected>Rayon 25 km</option>
+      <option value="50">Rayon 50 km</option>
+      <option value="100">Rayon 100 km</option>
+    </select>
+    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="naturalist.html">🐾 Naturalist</a>
+  </div>
+
+  <!-- Filtres par groupe -->
+  <div class="group-pills" id="groupPills">
+    <button class="pill active" data-taxon="all">Tous</button>
+    <button class="pill" data-taxon="faune">🐾 Faune</button>
+    <button class="pill" data-taxon="plantes">🌿 Plantes</button>
+    <button class="pill" data-taxon="oiseaux">🐦 Oiseaux</button>
+    <button class="pill" data-taxon="mammiferes">🦌 Mammifères</button>
+    <button class="pill" data-taxon="papillons">🦋 Papillons</button>
+    <button class="pill" data-taxon="orchidees">🌸 Orchidées</button>
+  </div>
+
+  <div class="search-wrapper">
+    <div class="search-input-row">
+      <input type="text" id="speciesSearch" placeholder="🔍 Rechercher une espèce précise (optionnel)" autocomplete="off" />
+      <button id="clearSpecies" title="Effacer">✕</button>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <div id="status"></div>
+  <div id="result"></div>
+
+  <script src="shared.js"></script>
+  <script>
+    const API_BASE = "https://api.inaturalist.org/v1";
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const speciesSearch = document.getElementById("speciesSearch");
+    const suggestionsBox = document.getElementById("suggestions");
+    const clearSpecies = document.getElementById("clearSpecies");
+    const locateBtn = document.getElementById("locateBtn");
+    const radiusSelect = document.getElementById("radiusSelect");
+    const groupPills = document.getElementById("groupPills");
+
+    const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
+
+    // Identifiants taxonomiques iNaturalist
+    const TAXON_GROUPS = {
+      all: null,
+      faune: { exclude: "47126" },        // Tout sauf Plantae
+      plantes: { id: "47126" },           // Plantae
+      oiseaux: { id: "3" },               // Aves
+      mammiferes: { id: "40151" },        // Mammalia
+      papillons: { id: "47224" },         // Lepidoptera
+      orchidees: { id: "47218" }          // Orchidaceae
+    };
+
+    let lastCoords = null;
+    let selectedGroup = "all";
+    let selectedTaxon = null;
+    let suggestTimeout = null;
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function getCommonName(taxon) {
+      if (!taxon) return "Espèce inconnue";
+      if (taxon.preferred_common_name) return taxon.preferred_common_name;
+      if (taxon.taxon_names && taxon.taxon_names.length > 0) {
+        const frName = taxon.taxon_names.find(tn => tn.locale === "fr" && tn.is_valid);
+        if (frName) return frName.name;
+      }
+      return taxon.name || "Espèce inconnue";
+    }
+
+    // --- Sélection d'un groupe ---
+    groupPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      selectedGroup = btn.dataset.taxon;
+      selectedTaxon = null;
+      speciesSearch.value = "";
+      suggestionsBox.classList.remove("open");
+      if (lastCoords) loadHistogram();
+      else setStatus("Groupe sélectionné. Cliquez sur « Me localiser » pour voir le calendrier.");
+    });
+
+    // --- Autocomplete ---
+    async function fetchSuggestions(query) {
+      const params = new URLSearchParams({
+        q: query, locale: "fr", per_page: 10
+      });
+      const url = `${API_BASE}/taxa/autocomplete?${params.toString()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Erreur autocomplete");
+      const data = await res.json();
+      return data.results || [];
+    }
+
+    function renderSuggestions(results) {
+      suggestionsBox.innerHTML = "";
+      if (!results || results.length === 0) { suggestionsBox.classList.remove("open"); return; }
+      results.forEach(taxon => {
+        const item = document.createElement("div");
+        item.className = "suggestion";
+        const img = document.createElement("img");
+        img.alt = taxon.name || "";
+        if (taxon.default_photo?.square_url) img.src = taxon.default_photo.square_url;
+        else img.style.display = "none";
+
+        const text = document.createElement("div");
+        text.className = "s-text";
+        const commonName = getCommonName(taxon);
+        text.innerHTML = `
+          <div class="s-common">${SHARED.escapeHtml(commonName)}</div>
+          <div class="s-sci">${SHARED.escapeHtml(taxon.name || "")}</div>
+        `;
+        item.appendChild(img);
+        item.appendChild(text);
+        item.addEventListener("click", () => {
+          selectedTaxon = taxon;
+          speciesSearch.value = commonName;
+          suggestionsBox.classList.remove("open");
+          if (lastCoords) loadHistogram();
+        });
+        suggestionsBox.appendChild(item);
+      });
+      suggestionsBox.classList.add("open");
+    }
+
+    speciesSearch.addEventListener("input", () => {
+      const q = speciesSearch.value.trim();
+      selectedTaxon = null;
+      if (suggestTimeout) clearTimeout(suggestTimeout);
+      if (q.length < 2) { suggestionsBox.classList.remove("open"); return; }
+      suggestTimeout = setTimeout(async () => {
+        try { renderSuggestions(await fetchSuggestions(q)); }
+        catch { suggestionsBox.classList.remove("open"); }
+      }, 300);
+    });
+
+    clearSpecies.addEventListener("click", () => {
+      speciesSearch.value = "";
+      selectedTaxon = null;
+      suggestionsBox.classList.remove("open");
+      if (lastCoords) loadHistogram();
+      else resultEl.innerHTML = "";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) suggestionsBox.classList.remove("open");
+    });
+
+    // --- Histogramme ---
+    async function loadHistogram() {
+      if (!lastCoords) {
+        setStatus("Cliquez d'abord sur « Me localiser ».", true);
+        return;
+      }
+      const { latitude, longitude } = lastCoords;
+      const radius = parseInt(radiusSelect.value, 10);
+      setStatus("Chargement du calendrier…");
+
+      try {
+        const params = new URLSearchParams({
+          lat: latitude.toFixed(4),
+          lng: longitude.toFixed(4),
+          radius: radius,
+          interval: "month",
+          quality_grade: "research"
+        });
+
+        if (selectedTaxon) {
+          params.append("taxon_id", selectedTaxon.id);
+        } else {
+          const group = TAXON_GROUPS[selectedGroup];
+          if (group?.id) params.append("taxon_id", group.id);
+          if (group?.exclude) params.append("without_taxon_id", group.exclude);
+        }
+
+        const url = `${API_BASE}/observations/histogram?${params.toString()}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`iNaturalist ${res.status}`);
+        const data = await res.json();
+
+        const monthData = (data.results && data.results.month) ? data.results.month : {};
+        const counts = [];
+        for (let m = 1; m <= 12; m++) counts.push(monthData[m] || 0);
+
+        const total = counts.reduce((a, b) => a + b, 0);
+        if (total === 0) {
+          setStatus("Aucune observation trouvée dans ce rayon.");
+          resultEl.innerHTML = "";
+          return;
+        }
+
+        const title = selectedTaxon
+          ? getCommonName(selectedTaxon)
+          : {
+              all: "Toute la biodiversité",
+              faune: "Toute la faune",
+              plantes: "Toutes les plantes",
+              oiseaux: "Tous les oiseaux",
+              mammiferes: "Tous les mammifères",
+              papillons: "Tous les papillons",
+              orchidees: "Toutes les orchidées"
+            }[selectedGroup];
+
+        const sciName = selectedTaxon ? (selectedTaxon.name || "") : "";
+        const imgUrl = selectedTaxon?.default_photo?.square_url || "";
+
+        renderHistogram(title, sciName, imgUrl, counts, total, radius);
+        setStatus(`Calendrier chargé : ${title} (${total} observations dans un rayon de ${radius} km).`);
+      } catch (err) {
+        setStatus("Erreur : " + err.message, true);
+      }
+    }
+
+    function renderHistogram(title, sciName, imgUrl, counts, total, radius) {
+      const max = Math.max(...counts);
+      const peakMonths = counts
+        .map((c, i) => ({ c, i }))
+        .filter(x => x.c >= max * 0.7 && x.c > 0)
+        .map(x => MONTHS[x.i]);
+
+      let barsHtml = "";
+      counts.forEach((c, i) => {
+        const heightPct = max > 0 ? Math.max((c / max) * 100, c > 0 ? 6 : 2) : 2;
+        const isPeak = c >= max * 0.7 && c > 0;
+        barsHtml += `
+          <div class="bar-wrap">
+            ${c > 0 ? `<div class="bar-count">${c}</div>` : ""}
+            <div class="bar ${c === 0 ? "empty" : (isPeak ? "peak" : "")}" style="height: ${heightPct}%;"></div>
+            <div class="month-label">${MONTHS[i]}</div>
+          </div>
+        `;
+      });
+
+      resultEl.innerHTML = `
+        <div class="card">
+          <div class="species-header">
+            ${imgUrl ? `<img src="${imgUrl}" alt="">` : ""}
+            <div>
+              <h2>${SHARED.escapeHtml(title)}</h2>
+              ${sciName ? `<div class="sci">${SHARED.escapeHtml(sciName)}</div>` : ""}
+            </div>
+          </div>
+          <div class="chart">${barsHtml}</div>
+          <div class="legend">
+            Meilleurs mois autour de vous : <span class="peak-months">${peakMonths.join(", ") || "—"}</span><br>
+            Basé sur ${total} observations iNaturalist de qualité « recherche » dans un rayon de ${radius} km.
+          </div>
+        </div>
+      `;
+    }
+
+    radiusSelect.addEventListener("change", () => {
+      if (lastCoords) loadHistogram();
+    });
+
+    function handleLocate() {
+      if (!navigator.geolocation) {
+        setStatus("La géolocalisation n'est pas supportée.", true);
+        return;
+      }
+      locateBtn.disabled = true;
+      setStatus("Localisation en cours…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          lastCoords = pos.coords;
+          locateBtn.disabled = false;
+          loadHistogram();
+        },
+        (err) => {
+          let msg = "Impossible d'obtenir votre position.";
+          if (err.code === 1) msg = "Permission refusée. Autorisez l'accès dans votre navigateur.";
+          if (err.code === 2) msg = "Position indisponible. Vérifiez votre GPS.";
+          if (err.code === 3) msg = "Délai dépassé. Réessayez.";
+          setStatus(msg, true);
+          locateBtn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    locateBtn.addEventListener("click", handleLocate);
+
+    SHARED.initBackupBanner();
+    setStatus("Choisissez un groupe (Faune, Plantes…) ou une espèce, puis cliquez sur « Me localiser ».");
+  </script>
+</body>
+</html>
