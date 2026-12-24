@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes spots — Nature & Photo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    #map { width: 100%; height: 360px; border-radius: 12px; border: 1px solid #d0dfd0; margin-bottom: 16px; background: #e0e8e0; }
+    #map.hidden { display: none; }
+
+    .spot-list { display: grid; gap: 10px; }
+    .spot-card {
+      background: #fff; border-radius: 10px; padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .spot-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .spot-name { font-weight: 600; font-size: 1rem; }
+    .spot-coords { font-size: 0.78rem; color: #6a8a6a; margin-top: 2px; }
+    .spot-notes {
+      font-size: 0.9rem; color: #1a2e1a; margin-top: 8px; white-space: pre-line;
+      background: #f6faf6; padding: 8px 10px; border-radius: 6px;
+      border: 1px solid #e0ece0;
+    }
+    .spot-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .spot-actions a, .spot-actions button {
+      font-size: 0.8rem; padding: 6px 10px; border-radius: 6px;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn-edit { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; }
+    .btn-edit:hover { background: #dfe9df; }
+    .btn-delete { background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; }
+    .btn-delete:hover { background: #f9dada; }
+    .btn-go { background: #2d6a2d; color: #fff; border: none; }
+    .btn-go:hover { background: #1f4f1f; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: flex-start; justify-content: center; padding: 16px;
+      z-index: 1000; overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+      margin: 24px auto; padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal h3 { font-size: 1.1rem; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.85rem; color: #4a6a4a; margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid #b0c4b0; font-size: 0.95rem;
+      font-family: inherit; background: #fff;
+    }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>⭐ Mes spots</h1>
+  <p class="subtitle">Affûts, terriers, coins secrets · stockés localement sur cet appareil</p>
+
+  <div class="controls">
+    <button id="addHereBtn">📍 Ajouter ma position</button>
+    <button id="addManualBtn" class="btn-secondary">➕ Ajouter un spot</button>
+    <button id="toggleMapBtn" class="btn-secondary">🙈 Masquer la carte</button>
+    <button id="exportBtn" class="btn-secondary">⬇️ Exporter</button>
+    <label class="btn-secondary" style="cursor:pointer;">
+      ⬆️ Importer
+      <input type="file" id="importInput" accept="application/json" style="display:none;" />
+    </label>
+    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+  </div>
+
+  <div id="status"></div>
+  <div id="map"></div>
+  <div id="spotList" class="spot-list"></div>
+
+  <!-- Modale d'ajout / édition -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">Ajouter un spot</h3>
+      <div class="field">
+        <label for="spotName">Nom du spot</label>
+        <input type="text" id="spotName" placeholder="Ex. Affût du héron" />
+      </div>
+      <div class="field">
+        <label for="spotLat">Latitude</label>
+        <input type="number" id="spotLat" step="0.0001" />
+      </div>
+      <div class="field">
+        <label for="spotLng">Longitude</label>
+        <input type="number" id="spotLng" step="0.0001" />
+      </div>
+      <div class="field">
+        <label for="spotType">Type</label>
+        <select id="spotType">
+          <option value="affût">Affût</option>
+          <option value="terrier">Terrier</option>
+          <option value="mare">Mare</option>
+          <option value="nid">Nid</option>
+          <option value="colonie">Colonie</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="spotNotes">Notes</label>
+        <textarea id="spotNotes" placeholder="Remarques personnelles…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn-secondary">Annuler</button>
+        <button id="modalSave">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const statusEl = document.getElementById("status");
+    const mapEl = document.getElementById("map");
+    const spotListEl = document.getElementById("spotList");
+    const toggleMapBtn = document.getElementById("toggleMapBtn");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const spotName = document.getElementById("spotName");
+    const spotLat = document.getElementById("spotLat");
+    const spotLng = document.getElementById("spotLng");
+    const spotType = document.getElementById("spotType");
+    const spotNotes = document.getElementById("spotNotes");
+    const modalCancel = document.getElementById("modalCancel");
+    const modalSave = document.getElementById("modalSave");
+
+    let map = null;
+    let markers = [];
+    let editingId = null;
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function initMap() {
+      if (map) return;
+      map = L.map("map").setView([46.6, 2.5], 6); // France par défaut
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "© OpenStreetMap"
+      }).addTo(map);
+
+      // Clic sur la carte = pré-remplir le formulaire d'ajout
+      map.on("click", (e) => {
+        openModal(null, e.latlng.lat, e.latlng.lng);
+      });
+    }
+
+    function refreshMarkers() {
+      if (!map) return;
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+
+      const spots = SHARED.getSpots();
+      spots.forEach(spot => {
+        const m = L.marker([spot.lat, spot.lng]).addTo(map);
+        m.bindPopup(`<strong>${SHARED.escapeHtml(spot.name || "Sans nom")}</strong>` +
+          (spot.type ? `<br><em>${SHARED.escapeHtml(spot.type)}</em>` : ""));
+        markers.push(m);
+      });
+
+      if (spots.length > 0 && !map._hasFitted) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+        map._hasFitted = true;
+      }
+    }
+
+    function renderSpotList() {
+      const spots = SHARED.getSpots();
+      spotListEl.innerHTML = "";
+      if (spots.length === 0) {
+        spotListEl.innerHTML = '<div class="empty">Aucun spot enregistré. Cliquez sur la carte, ajoutez votre position, ou utilisez « ➕ Ajouter un spot ».</div>';
+        return;
+      }
+
+      spots.forEach(spot => {
+        const card = document.createElement("div");
+        card.className = "spot-card";
+
+        const header = document.createElement("div");
+        header.className = "spot-header";
+        header.innerHTML = `
+          <div>
+            <div class="spot-name">${SHARED.escapeHtml(spot.name || "Sans nom")}</div>
+            <div class="spot-coords">${spot.lat.toFixed(4)}, ${spot.lng.toFixed(4)}${spot.type ? " · " + SHARED.escapeHtml(spot.type) : ""}</div>
+          </div>
+        `;
+
+        card.appendChild(header);
+
+        if (spot.notes) {
+          const notes = document.createElement("div");
+          notes.className = "spot-notes";
+          notes.textContent = spot.notes;
+          card.appendChild(notes);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "spot-actions";
+
+        const meteLink = document.createElement("a");
+        meteLink.className = "btn-go";
+        meteLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, spot.lat, spot.lng);
+        meteLink.target = "_blank";
+        meteLink.rel = "noopener";
+        meteLink.textContent = "🌤️ Météo";
+        actions.appendChild(meteLink);
+
+        const natLink = document.createElement("a");
+        natLink.className = "btn-secondary";
+        natLink.href = SHARED.buildUrl(SHARED.URLS.naturalist, spot.lat, spot.lng);
+        natLink.target = "_blank";
+        natLink.rel = "noopener";
+        natLink.textContent = "🐾 Faune";
+        actions.appendChild(natLink);
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn-edit";
+        editBtn.textContent = "✏️ Modifier";
+        editBtn.addEventListener("click", () => openModal(spot));
+        actions.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "🗑️ Supprimer";
+        delBtn.addEventListener("click", () => {
+          if (confirm(`Supprimer le spot « ${spot.name || "Sans nom"} » ?`)) {
+            SHARED.deleteSpot(spot.id);
+            refreshMarkers();
+            renderSpotList();
+            setStatus("Spot supprimé.");
+          }
+        });
+        actions.appendChild(delBtn);
+
+        card.appendChild(actions);
+        spotListEl.appendChild(card);
+      });
+    }
+
+    function openModal(spot, presetLat, presetLng) {
+      editingId = spot ? spot.id : null;
+      modalTitle.textContent = spot ? "Modifier le spot" : "Ajouter un spot";
+      spotName.value = spot?.name || "";
+      spotLat.value = spot?.lat ?? (presetLat !== undefined ? presetLat.toFixed(4) : "");
+      spotLng.value = spot?.lng ?? (presetLng !== undefined ? presetLng.toFixed(4) : "");
+      spotType.value = spot?.type || "affût";
+      spotNotes.value = spot?.notes || "";
+      modalOverlay.classList.add("open");
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove("open");
+      editingId = null;
+    }
+
+    modalCancel.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    modalSave.addEventListener("click", () => {
+      const lat = parseFloat(spotLat.value);
+      const lng = parseFloat(spotLng.value);
+      if (isNaN(lat) || isNaN(lng)) {
+        alert("Latitude et longitude doivent être des nombres valides.");
+        return;
+      }
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        alert("Coordonnées hors limites.");
+        return;
+      }
+
+      const data = {
+        name: spotName.value.trim() || "Sans nom",
+        lat, lng,
+        type: spotType.value,
+        notes: spotNotes.value.trim()
+      };
+
+      if (editingId) {
+        SHARED.updateSpot(editingId, data);
+        setStatus("Spot mis à jour.");
+      } else {
+        const res = SHARED.addSpot(data);
+        setStatus(res.added ? "Spot ajouté." : "Ce spot existe déjà.");
+      }
+      closeModal();
+      refreshMarkers();
+      renderSpotList();
+    });
+
+    // --- Boutons ---
+    document.getElementById("addHereBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setStatus("Géolocalisation non supportée.", true);
+        return;
+      }
+      setStatus("Localisation en cours…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          openModal(null, pos.coords.latitude, pos.coords.longitude);
+          setStatus("");
+        },
+        (err) => {
+          setStatus("Impossible d'obtenir la position : " + err.message, true);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+    document.getElementById("addManualBtn").addEventListener("click", () => openModal(null));
+
+    toggleMapBtn.addEventListener("click", () => {
+      mapEl.classList.toggle("hidden");
+      if (mapEl.classList.contains("hidden")) {
+        toggleMapBtn.textContent = "👁️ Afficher la carte";
+      } else {
+        toggleMapBtn.textContent = "🙈 Masquer la carte";
+        if (map) setTimeout(() => map.invalidateSize(), 50);
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (SHARED.getSpots().length === 0) {
+        setStatus("Aucun spot à exporter.");
+        return;
+      }
+      SHARED.exportSpots();
+      setStatus("Export téléchargé.");
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const res = await SHARED.importSpots(file);
+        setStatus(`Import : ${res.added} spot(s) ajouté(s) (total ${res.total}).`);
+        refreshMarkers();
+        renderSpotList();
+      } catch (err) {
+        setStatus("Erreur d'import : " + err.message, true);
+      }
+      e.target.value = "";
+    });
+
+    // --- Init ---
+    initMap();
+    refreshMarkers();
+    renderSpotList();
+
+    // Si l'URL contient lat/lng, centrer la carte dessus
+    const urlCoords = SHARED.getUrlCoords();
+    if (urlCoords) {
+      map.setView([urlCoords.latitude, urlCoords.longitude], 13);
+      map._hasFitted = true;
+      openModal(null, urlCoords.latitude, urlCoords.longitude);
+      // Nettoie l'URL pour éviter de rouvrir la modale au rechargement
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  </script>
+</body>
+</html>
