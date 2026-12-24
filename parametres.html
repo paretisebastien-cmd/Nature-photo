@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paramètres — Nature & Photo</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .section {
+      background: #fff; border-radius: 12px; padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px;
+    }
+    .section h2 { font-size: 1.05rem; margin-bottom: 10px; color: #2d6a2d; }
+    .section p { font-size: 0.9rem; color: #4a6a4a; margin-bottom: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.88rem; color: #4a6a4a; margin-bottom: 4px; }
+    .field input[type="email"], .field input[type="number"] {
+      width: 100%; max-width: 340px; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff;
+    }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .checkbox-row input[type="checkbox"] {
+      width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;
+    }
+    .checkbox-row label { font-size: 0.9rem; color: #1a2e1a; cursor: pointer; }
+    .checkbox-row .hint { font-size: 0.8rem; color: #6a8a6a; display: block; margin-top: 2px; }
+    .info-box {
+      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px;
+    }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stat { background: #f0f8f0; border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; }
+    .stat strong { color: #2d6a2d; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>⚙️ Paramètres</h1>
+  <p class="subtitle">Vos données, votre sauvegarde, votre tranquillité.</p>
+
+  <div class="backup-banner" id="backupBanner"></div>
+
+  <div class="btn-row" style="margin-bottom:16px;">
+    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
+  </div>
+
+  <div id="status"></div>
+
+  <div class="section">
+    <h2>📦 Mes données</h2>
+    <div class="stats" id="dataStats"></div>
+    <div class="btn-row">
+      <button id="exportBtn">⬇️ Tout exporter</button>
+      <label class="btn-secondary" style="cursor:pointer;">
+        ⬆️ Tout importer
+        <input type="file" id="importInput" accept="application/json" style="display:none;" />
+      </label>
+    </div>
+    <div class="info-box">
+      L'export contient vos spots et vos réglages dans un seul fichier JSON.
+      L'import fusionne sans écraser ce qui existe déjà.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>⏰ Sauvegarde hebdomadaire</h2>
+    <p>Un rappel discret apparaît en haut des pages dès que le délai est dépassé.</p>
+
+    <div class="field">
+      <label for="intervalDays">Rappel tous les (jours)</label>
+      <input type="number" id="intervalDays" min="1" max="90" value="7" />
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="autoDownload" />
+      <label for="autoDownload">
+        Télécharger automatiquement la sauvegarde à l'ouverture de l'app quand le délai est dépassé
+        <span class="hint">Le navigateur peut demander une autorisation la première fois. Le fichier arrive dans vos Téléchargements.</span>
+      </label>
+    </div>
+
+    <div class="field" id="lastBackupInfo"></div>
+    <div class="btn-row">
+      <button id="backupNowBtn">💾 Sauvegarder maintenant</button>
+      <button id="resetBackupDateBtn" class="btn-secondary">Réinitialiser la date</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📧 Envoi par e-mail (manuel)</h2>
+    <p>Renseignez votre adresse : un bouton préparera un e-mail avec un résumé et téléchargera la sauvegarde à joindre.</p>
+
+    <div class="field">
+      <label for="backupEmail">Adresse e-mail</label>
+      <input type="email" id="backupEmail" placeholder="vous@exemple.fr" />
+    </div>
+
+    <div class="btn-row">
+      <button id="mailBackupBtn">📧 Préparer l'e-mail de sauvegarde</button>
+    </div>
+
+    <div class="info-box">
+      ⚠️ Un site statique ne peut pas envoyer d'e-mail tout seul en arrière-plan.
+      Le bouton télécharge le fichier JSON puis ouvre votre messagerie avec un brouillon prêt.
+      Sur mobile, pensez à joindre manuellement le fichier téléchargé.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🗑️ Zone sensible</h2>
+    <p>Efface définitivement les spots et les réglages stockés sur cet appareil.</p>
+    <div class="btn-row">
+      <button id="clearAllBtn" class="btn-danger">Effacer toutes mes données</button>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const statusEl = document.getElementById("status");
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    // --- Affichage des stats ---
+    function refreshStats() {
+      const spots = SHARED.getSpots();
+      const last = SHARED.getSetting("lastBackupDate", null);
+      const lastTxt = last ? new Date(last).toLocaleString("fr-FR") : "jamais";
+      document.getElementById("dataStats").innerHTML = `
+        <div class="stat"><strong>${spots.length}</strong> spot(s)</div>
+        <div class="stat">Dernière sauvegarde : <strong>${lastTxt}</strong></div>
+      `;
+      document.getElementById("lastBackupInfo").textContent =
+        last ? `Dernière sauvegarde : ${lastTxt}` : "Aucune sauvegarde effectuée pour le moment.";
+    }
+
+    // --- Chargement des réglages ---
+    function loadSettings() {
+      document.getElementById("intervalDays").value =
+        SHARED.getSetting("backupIntervalDays", 7);
+      document.getElementById("autoDownload").checked =
+        SHARED.getSetting("autoDownloadBackup", false);
+      document.getElementById("backupEmail").value =
+        SHARED.getSetting("backupEmail", "");
+    }
+
+    // --- Événements ---
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      SHARED.exportBackup();
+      setStatus("Export téléchargé.");
+      refreshStats();
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const res = await SHARED.importBackup(file);
+        setStatus(`Import : ${res.spotsAdded} spot(s) ajouté(s) — total ${res.totalSpots}.`);
+        refreshStats();
+      } catch (err) {
+        setStatus("Erreur d'import : " + err.message, true);
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("intervalDays").addEventListener("change", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!isNaN(v) && v >= 1) {
+        SHARED.setSetting("backupIntervalDays", v);
+        setStatus("Délai de rappel mis à jour.");
+      }
+    });
+
+    document.getElementById("autoDownload").addEventListener("change", (e) => {
+      SHARED.setSetting("autoDownloadBackup", e.target.checked);
+      setStatus(e.target.checked
+        ? "Téléchargement automatique activé."
+        : "Téléchargement automatique désactivé.");
+    });
+
+    document.getElementById("backupNowBtn").addEventListener("click", () => {
+      SHARED.exportBackup();
+      setStatus("Sauvegarde téléchargée.");
+      refreshStats();
+      SHARED.initBackupBanner();
+    });
+
+    document.getElementById("resetBackupDateBtn").addEventListener("click", () => {
+      if (confirm("Réinitialiser la date de dernière sauvegarde ?")) {
+        SHARED.setSetting("lastBackupDate", null);
+        setStatus("Date réinitialisée.");
+        refreshStats();
+        SHARED.initBackupBanner();
+      }
+    });
+
+    document.getElementById("backupEmail").addEventListener("change", (e) => {
+      SHARED.setSetting("backupEmail", e.target.value.trim());
+      setStatus("Adresse e-mail enregistrée.");
+    });
+
+    document.getElementById("mailBackupBtn").addEventListener("click", () => {
+      const email = SHARED.getSetting("backupEmail", "");
+      if (!email) {
+        setStatus("Renseignez d'abord votre adresse e-mail.", true);
+        return;
+      }
+      // 1. Télécharge le JSON
+      SHARED.exportBackup();
+      // 2. Ouvre le brouillon mailto
+      const mailto = SHARED.buildMailtoBackup();
+      if (mailto) window.location.href = mailto;
+      setStatus("Fichier téléchargé et brouillon d'e-mail ouvert. Joignez le fichier si besoin.");
+      refreshStats();
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (!confirm("Effacer TOUTES vos données locales (spots + réglages) ?")) return;
+      if (!confirm("Confirmez une dernière fois : cette action est irréversible.")) return;
+      SHARED.clearAllData();
+      setStatus("Toutes les données locales ont été effacées.");
+      loadSettings();
+      refreshStats();
+      SHARED.initBackupBanner();
+    });
+
+    // --- Init ---
+    loadSettings();
+    refreshStats();
+    SHARED.initBackupBanner();
+  </script>
+</body>
+</html>
