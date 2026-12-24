@@ -7,104 +7,59 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    .tabs {
-      display: flex; gap: 4px; margin-bottom: 16px;
-      background: #e0ece0; border-radius: 10px; padding: 4px; flex-wrap: wrap;
-    }
-    .tab {
-      flex: 1 1 auto; padding: 10px 8px; border: none; background: transparent;
-      border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #3a5a3a;
-      font-weight: 500; white-space: nowrap;
-    }
+    .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #e0ece0; border-radius: 10px; padding: 4px; flex-wrap: wrap; }
+    .tab { flex: 1 1 auto; padding: 10px 8px; border: none; background: transparent; border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #3a5a3a; font-weight: 500; white-space: nowrap; }
     .tab.active { background: #2d6a2d; color: #fff; }
 
     .search-wrapper { position: relative; margin-bottom: 12px; display: none; }
     .search-wrapper.visible { display: block; }
     .search-input-row { display: flex; gap: 6px; }
-    #plantSearch {
-      flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0;
-      font-size: 0.95rem; background: #fff;
-    }
-    #clearSearch {
-      background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8;
-      border-radius: 8px; width: 42px; font-size: 1rem; cursor: pointer;
-    }
+    #plantSearch { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
+    #clearSearch { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; border-radius: 8px; width: 42px; font-size: 1rem; cursor: pointer; }
     #clearSearch:hover { background: #dfe9df; }
-    .suggestions {
-      position: absolute; top: 100%; left: 0; right: 0; background: #fff;
-      border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px;
-      max-height: 280px; overflow-y: auto; z-index: 500;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
-    }
+    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px; max-height: 280px; overflow-y: auto; z-index: 500; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
     .suggestions.open { display: block; }
-    .suggestion {
-      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
-      cursor: pointer; border-bottom: 1px solid #f0f4f0;
-    }
+    .suggestion { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; }
     .suggestion:last-child { border-bottom: none; }
     .suggestion:hover { background: #f0f8f0; }
-    .suggestion img {
-      width: 36px; height: 36px; object-fit: cover; border-radius: 6px;
-      background: #e0e8e0; flex-shrink: 0;
-    }
+    .suggestion img { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; background: #e0e8e0; flex-shrink: 0; }
     .suggestion .s-text { flex: 1; min-width: 0; }
     .suggestion .s-common { font-weight: 600; font-size: 0.9rem; }
     .suggestion .s-sci { font-style: italic; font-size: 0.78rem; color: #4a6a4a; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
     #results { display: grid; gap: 12px; }
-    .card {
-      background: #fff; border-radius: 10px; padding: 12px; display: flex; gap: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08); align-items: flex-start; cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
+    .card { background: #fff; border-radius: 10px; padding: 12px; display: flex; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); align-items: flex-start; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; }
     .card:hover, .card:active { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
-    .card img {
-      width: 80px; height: 80px; object-fit: cover; border-radius: 8px;
-      flex-shrink: 0; background: #e0e8e0;
-    }
+    .card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #e0e8e0; }
     .card .info { flex: 1; min-width: 0; }
-    .card .common { font-weight: 600; font-size: 1rem; margin-bottom: 2px; }
+    .card .common { font-weight: 600; font-size: 1rem; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .card .sci { font-style: italic; color: #4a6a4a; font-size: 0.85rem; margin-bottom: 4px; }
     .card .meta { font-size: 0.8rem; color: #6a8a6a; }
+    .source-badge { display: inline-block; font-size: 0.65rem; font-weight: 600; padding: 1px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .badge-inat { background: #e0f0e0; color: #2d6a2d; }
+    .badge-gbif { background: #e0e8f0; color: #2d4a6a; }
 
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
-      align-items: flex-start; justify-content: center; padding: 16px;
-      z-index: 1000; overflow-y: auto;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
     .modal-overlay.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 640px;
-      margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-      animation: fadeIn 0.15s ease;
-    }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: fadeIn 0.15s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 16px 16px 8px; gap: 12px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 8px; gap: 12px; }
     .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
     .modal-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; margin-top: 2px; }
-    .close-btn {
-      background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px;
-      border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
-    }
+    .close-btn { background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
     .close-btn:hover { background: #d8e4d8; }
     .modal-photo { width: 100%; max-height: 260px; object-fit: cover; background: #e0e8e0; display: none; }
     .modal-body { padding: 16px; display: grid; gap: 12px; }
     .modal-meta { font-size: 0.9rem; color: #3a5a3a; display: grid; gap: 4px; }
-    .modal-desc {
-      font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line;
-      background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0;
-    }
+    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0; }
     #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
   </style>
 </head>
 <body>
   <h1>🐾 Naturalist</h1>
-  <p class="subtitle">Faune & plantes autour de vous · iNaturalist</p>
+  <p class="subtitle">Faune & plantes autour de vous · iNaturalist + GBIF</p>
 
   <div class="backup-banner" id="backupBanner"></div>
 
@@ -130,6 +85,9 @@
       <option value="25">Rayon 25 km</option>
       <option value="50">Rayon 50 km</option>
     </select>
+    <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:#3a5a3a;cursor:pointer;">
+      <input type="checkbox" id="gbifToggle" checked /> GBIF
+    </label>
     <a class="btn-secondary" href="index.html">🏠 Hub</a>
     <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
@@ -140,10 +98,7 @@
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <div>
-          <h2 id="modalCommon"></h2>
-          <div class="sci" id="modalSci"></div>
-        </div>
+        <div><h2 id="modalCommon"></h2><div class="sci" id="modalSci"></div></div>
         <button class="close-btn" id="modalClose" aria-label="Fermer">✕</button>
       </div>
       <img class="modal-photo" id="modalPhoto" alt="Photo" />
@@ -154,6 +109,7 @@
       </div>
       <div class="modal-actions">
         <a id="modalInatLink" class="btn-primary" target="_blank" rel="noopener">🔗 Voir sur iNaturalist</a>
+        <a id="modalGbifLink" class="btn-primary" target="_blank" rel="noopener">🔗 Voir sur GBIF</a>
         <a id="modalMeteoLink" class="btn-secondary" target="_blank" rel="noopener">🌤️ Météo sur ce lieu</a>
         <a id="modalSpotLink" class="btn-secondary" href="#">⭐ Ajouter à mes spots</a>
         <button id="modalCloseBtn2" class="btn-secondary">Fermer</button>
@@ -167,11 +123,13 @@
     const API_BASE = "https://api.inaturalist.org/v1/observations";
     const AUTOCOMPLETE_API = "https://api.inaturalist.org/v1/taxa/autocomplete";
     const PLANTAE_ID = "47126";
+    const INAT_GBIF_DATASET = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
 
     const locateBtn = document.getElementById("locateBtn");
     const radiusSelect = document.getElementById("radiusSelect");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
+    const gbifToggle = document.getElementById("gbifToggle");
 
     const tabFaune = document.getElementById("tabFaune");
     const tabPlantesRecent = document.getElementById("tabPlantesRecent");
@@ -189,6 +147,7 @@
     const modalMeta = document.getElementById("modalMeta");
     const modalDesc = document.getElementById("modalDesc");
     const modalInatLink = document.getElementById("modalInatLink");
+    const modalGbifLink = document.getElementById("modalGbifLink");
     const modalMeteoLink = document.getElementById("modalMeteoLink");
     const modalSpotLink = document.getElementById("modalSpotLink");
     const modalClose = document.getElementById("modalClose");
@@ -221,6 +180,44 @@
       return taxon.name || "Espèce inconnue";
     }
 
+    // Nettoie le nom scientifique pour la déduplication
+    function cleanSciName(name) {
+      if (!name) return "";
+      return name
+        .replace(/\([^)]*\)/g, "")
+        .replace(/\b[A-Z][a-z]+,\s*\d{4}\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function makeDedupeKey(obs) {
+      const lat = obs.latitude ?? 0;
+      const lng = obs.longitude ?? 0;
+      const date = obs.observed_on || "";
+      const sciName = cleanSciName(obs.taxon?.name || "");
+      return `${lat.toFixed(3)}_${lng.toFixed(3)}_${date}_${sciName}`;
+    }
+
+    function dedupeObservations(list) {
+      const seen = new Map();
+      // Priorité : iNaturalist d'abord (plus riche)
+      const sorted = [...list].sort((a, b) => {
+        if (a.source === "inat" && b.source !== "inat") return -1;
+        if (a.source !== "inat" && b.source === "inat") return 1;
+        return 0;
+      });
+      const out = [];
+      for (const obs of sorted) {
+        const key = makeDedupeKey(obs);
+        if (!seen.has(key)) {
+          seen.set(key, obs);
+          out.push(obs);
+        }
+      }
+      return out;
+    }
+
     function renderObservations(observations) {
       resultsEl.innerHTML = "";
       if (!observations || observations.length === 0) {
@@ -232,19 +229,21 @@
         const card = document.createElement("div");
         card.className = "card";
 
-        const photoUrl = obs.photos && obs.photos.length > 0
-          ? obs.photos[0].url.replace("square", "medium") : null;
         const img = document.createElement("img");
         img.alt = obs.taxon?.name || "Observation";
-        if (photoUrl) { img.src = photoUrl; img.onerror = () => { img.style.display = "none"; }; }
+        if (obs.photo) { img.src = obs.photo; img.onerror = () => { img.style.display = "none"; }; }
         else { img.style.display = "none"; }
 
         const info = document.createElement("div");
         info.className = "info";
         const commonName = getCommonName(obs.taxon);
         const sciName = obs.taxon?.name || "";
+        const badge = obs.source === "gbif"
+          ? '<span class="source-badge badge-gbif">GBIF</span>'
+          : '<span class="source-badge badge-inat">iNat</span>';
+
         info.innerHTML = `
-          <div class="common">${escapeHtml(commonName)}</div>
+          <div class="common">${escapeHtml(commonName)} ${badge}</div>
           <div class="sci">${escapeHtml(sciName)}</div>
           <div class="meta">
             ${obs.observed_on ? "Observé le " + obs.observed_on : ""}
@@ -265,10 +264,12 @@
       modalCommon.textContent = commonName;
       modalSci.textContent = sciName;
 
-      const photoUrl = obs.photos && obs.photos.length > 0
-        ? obs.photos[0].url.replace("square", "large") : null;
-      if (photoUrl) { modalPhoto.src = photoUrl; modalPhoto.style.display = "block"; }
-      else { modalPhoto.style.display = "none"; }
+      if (obs.photoLarge || obs.photo) {
+        modalPhoto.src = obs.photoLarge || obs.photo;
+        modalPhoto.style.display = "block";
+      } else {
+        modalPhoto.style.display = "none";
+      }
 
       const metaLines = [];
       if (obs.observed_on) metaLines.push(`📅 Observé le : ${obs.observed_on}`);
@@ -276,20 +277,31 @@
       if (obs.user?.login) metaLines.push(`👤 Observateur : ${obs.user.login}`);
       if (obs.taxon?.iconic_taxon_name) metaLines.push(`🧬 Groupe : ${obs.taxon.iconic_taxon_name}`);
       if (obs.quality_grade) metaLines.push(`✅ Qualité : ${obs.quality_grade}`);
+      if (obs.source === "gbif") metaLines.push(`🗂️ Source : GBIF`);
       if (obs.description) {
         modalDesc.textContent = obs.description;
         modalDesc.style.display = "block";
-      } else { modalDesc.style.display = "none"; }
+      } else {
+        modalDesc.style.display = "none";
+      }
       modalMeta.innerHTML = metaLines.map(line => `<div>${escapeHtml(line)}</div>`).join("");
 
-      if (obs.id) {
+      // Liens selon la source
+      if (obs.source === "inat" && obs.id) {
         modalInatLink.href = `https://www.inaturalist.org/observations/${obs.id}`;
         modalInatLink.style.display = "inline-block";
-      } else { modalInatLink.style.display = "none"; }
+        modalGbifLink.style.display = "none";
+      } else if (obs.source === "gbif" && obs.id) {
+        modalGbifLink.href = `https://www.gbif.org/occurrence/${obs.id}`;
+        modalGbifLink.style.display = "inline-block";
+        modalInatLink.style.display = "none";
+      } else {
+        modalInatLink.style.display = "none";
+        modalGbifLink.style.display = "none";
+      }
 
-      const geo = obs.geojson?.coordinates;
-      const lat = geo ? geo[1] : obs.location?.split(",")[0];
-      const lng = geo ? geo[0] : obs.location?.split(",")[1];
+      const lat = obs.latitude;
+      const lng = obs.longitude;
 
       if (lat && lng) {
         modalMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, parseFloat(lat), parseFloat(lng));
@@ -308,7 +320,7 @@
             lat: parseFloat(lat),
             lng: parseFloat(lng),
             type: "autre",
-            notes: `Observation : ${commonName} (${sciName})${obs.observed_on ? " le " + obs.observed_on : ""}`
+            notes: `Observation (${obs.source}) : ${commonName} (${sciName})${obs.observed_on ? " le " + obs.observed_on : ""}`
           });
           if (res.added) {
             modalSpotLink.textContent = "✅ Ajouté à mes spots";
@@ -347,7 +359,8 @@
     modalCloseBtn2.addEventListener("click", closeModal);
     modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
 
-    async function fetchNearby(lat, lng, radiusKm) {
+    // --- Requêtes iNaturalist ---
+    async function fetchInatNearby(lat, lng, radiusKm) {
       const params = new URLSearchParams({
         lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radiusKm,
         per_page: 50, order_by: "observed_on", locale: "fr"
@@ -368,9 +381,78 @@
       }
       const url = `${API_BASE}?${params.toString()}`;
       const response = await fetch(url);
-      if (!response.ok) throw new Error(`Erreur API (${response.status})`);
+      if (!response.ok) throw new Error(`iNaturalist ${response.status}`);
       const data = await response.json();
-      return data.results || [];
+      return (data.results || []).map(o => {
+        const geo = o.geojson?.coordinates;
+        return {
+          source: "inat",
+          id: o.id,
+          taxon: o.taxon,
+          observed_on: o.observed_on,
+          place_guess: o.place_guess,
+          latitude: geo ? geo[1] : (o.location?.split(",")[0] ? parseFloat(o.location.split(",")[0]) : null),
+          longitude: geo ? geo[0] : (o.location?.split(",")[1] ? parseFloat(o.location.split(",")[1]) : null),
+          photo: o.photos && o.photos.length > 0 ? o.photos[0].url.replace("square", "medium") : null,
+          photoLarge: o.photos && o.photos.length > 0 ? o.photos[0].url.replace("square", "large") : null,
+          user: o.user,
+          quality_grade: o.quality_grade,
+          description: o.description
+        };
+      });
+    }
+
+    // --- Requêtes GBIF ---
+    async function fetchGbifNearby(lat, lng, radiusKm) {
+      const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radiusKm}km`;
+      const params = new URLSearchParams({
+        geoDistance: geoDistance,
+        hasCoordinate: "true",
+        limit: 50,
+        notDatasetKey: INAT_GBIF_DATASET
+      });
+
+      // Filtrage par date (10 jours) si besoin
+      if (currentMode === "faune10" || currentMode === "plantes10") {
+        const d = new Date(); d.setDate(d.getDate() - 10);
+        const d1 = d.toISOString().split("T")[0];
+        const today = new Date().toISOString().split("T")[0];
+        params.append("eventDate", `${d1},${today}`);
+      }
+
+      // Filtrage par règne / taxon
+      if (currentMode === "faune10") {
+        // GBIF : exclure Plantae (kingdomKey 6)
+        params.append("notTaxonKey", "6");
+      } else if (currentMode === "plantes10" || currentMode === "plantesAll") {
+        // GBIF : inclure Plantae (kingdomKey 6)
+        params.append("taxonKey", "6");
+      }
+
+      const url = `https://api.gbif.org/v1/occurrence/search?${params.toString()}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`GBIF ${response.status}`);
+      const data = await response.json();
+
+      return (data.results || []).map(o => ({
+        source: "gbif",
+        id: o.key,
+        taxon: {
+          name: o.scientificName || o.species || "",
+          preferred_common_name: o.vernacularName || o.species || o.scientificName || "",
+          iconic_taxon_name: null,
+          taxon_names: []
+        },
+        observed_on: o.eventDate ? o.eventDate.split("T")[0] : null,
+        place_guess: o.locality || o.country || "",
+        latitude: o.decimalLatitude,
+        longitude: o.decimalLongitude,
+        photo: o.media && o.media.length > 0 ? o.media[0].identifier : null,
+        photoLarge: o.media && o.media.length > 0 ? o.media[0].identifier : null,
+        user: { login: o.recordedBy || "GBIF" },
+        quality_grade: "gbif",
+        description: o.occurrenceRemarks || ""
+      }));
     }
 
     async function runSearchForCurrentCoords() {
@@ -385,10 +467,22 @@
       if (selectedTaxonName) label = `« ${selectedTaxonName} »`;
 
       setStatus(`Recherche : ${label} — rayon ${radius} km…`);
+
       try {
-        const observations = await fetchNearby(latitude, longitude, radius);
-        setStatus(`${observations.length} résultat(s) — ${label} — rayon ${radius} km.`);
-        renderObservations(observations);
+        const promises = [fetchInatNearby(latitude, longitude, radius)];
+        if (gbifToggle.checked) {
+          promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
+            console.warn("GBIF indisponible :", err.message);
+            return [];
+          }));
+        }
+        const results = await Promise.all(promises);
+        const rawList = results.flat();
+        const deduped = dedupeObservations(rawList);
+
+        const gbifCount = rawList.filter(o => o.source === "gbif").length;
+        setStatus(`${deduped.length} résultat(s) uniques (${rawList.length} bruts, ${gbifCount} GBIF) — ${label} — rayon ${radius} km.`);
+        renderObservations(deduped);
       } catch (err) {
         setStatus("Erreur lors de la récupération des données : " + err.message, true);
       }
@@ -515,6 +609,9 @@
     tabPlantesRecent.addEventListener("click", () => setActiveTab(tabPlantesRecent, "plantes10"));
     tabPlantesAll.addEventListener("click", () => setActiveTab(tabPlantesAll, "plantesAll"));
     locateBtn.addEventListener("click", handleLocate);
+    gbifToggle.addEventListener("change", () => {
+      if (lastCoords) runSearchForCurrentCoords();
+    });
 
     (async function init() {
       SHARED.initBackupBanner();
