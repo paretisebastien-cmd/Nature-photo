@@ -31,6 +31,7 @@ button:hover:not(:disabled) { background: #1f4f1f; }
   padding: 9px 14px;
   border-radius: 8px;
   display: inline-block;
+  cursor: pointer;
 }
 .btn-secondary:hover { background: #dfe9df; }
 .btn-primary {
@@ -42,8 +43,21 @@ button:hover:not(:disabled) { background: #1f4f1f; }
   padding: 9px 14px;
   border-radius: 8px;
   display: inline-block;
+  cursor: pointer;
 }
 .btn-primary:hover { background: #1f4f1f; }
+.btn-danger {
+  background: #fdecec;
+  color: #8b1a1a;
+  border: 1px solid #f0c8c8;
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 9px 14px;
+  border-radius: 8px;
+  display: inline-block;
+  cursor: pointer;
+}
+.btn-danger:hover { background: #f9dada; }
 select {
   padding: 9px 12px;
   border-radius: 8px;
@@ -59,3 +73,26 @@ select {
 }
 .error { color: #b00020; }
 .empty { text-align: center; padding: 40px 20px; color: #6a8a6a; }
+
+/* Bandeau de rappel de sauvegarde */
+.backup-banner {
+  background: #fff7e0;
+  border: 1px solid #e6c86a;
+  color: #6a4a00;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.backup-banner.visible { display: flex; flex-wrap: wrap; }
+.backup-banner button {
+  background: #b8860b;
+  color: #fff;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+}
+.backup-banner button:hover { background: #966d08; }
