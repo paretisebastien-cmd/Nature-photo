@@ -628,4 +628,38 @@
       }
 
       resultsEl.innerHTML = "";
-      if (mode === "faune10") setStatus("Onglet
+      if (mode === "faune10") setStatus("Onglet Faune (10 derniers jours). Cliquez sur « Me localiser ».");
+      if (mode === "plantes10") setStatus("Onglet Plantes (10 derniers jours). Cliquez sur « Me localiser » ou recherchez une plante.");
+      if (mode === "plantesAll") setStatus("Onglet Plantes (toutes périodes). Cliquez sur « Me localiser » ou recherchez une plante.");
+      if (mode === "ebird") setStatus("Onglet Oiseaux (eBird). Cliquez sur « Me localiser » pour les observations des 10 derniers jours.");
+
+      if (lastCoords) runSearchForCurrentCoords();
+    }
+
+    tabFaune.addEventListener("click", () => setActiveTab(tabFaune, "faune10"));
+    tabPlantesRecent.addEventListener("click", () => setActiveTab(tabPlantesRecent, "plantes10"));
+    tabPlantesAll.addEventListener("click", () => setActiveTab(tabPlantesAll, "plantesAll"));
+    tabEBird.addEventListener("click", () => setActiveTab(tabEBird, "ebird"));
+    locateBtn.addEventListener("click", handleLocate);
+
+    gbifToggle.addEventListener("change", () => {
+      if (lastCoords && currentMode !== "ebird") runSearchForCurrentCoords();
+    });
+    ebirdToggle.addEventListener("change", () => {
+      if (lastCoords && currentMode === "ebird") runSearchForCurrentCoords();
+    });
+
+    (async function init() {
+      SHARED.initBackupBanner();
+      const urlCoords = SHARED.getUrlCoords();
+      if (urlCoords) {
+        lastCoords = urlCoords;
+        setStatus(`Position reçue (${urlCoords.latitude.toFixed(3)}, ${urlCoords.longitude.toFixed(3)}). Recherche…`);
+        await runSearchForCurrentCoords();
+      } else {
+        setStatus("Cliquez sur « Me localiser » pour chercher les observations autour de vous.");
+      }
+    })();
+  </script>
+</body>
+</html>
