@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal de sortie — Nature & Photo</title>
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .entry-list { display: grid; gap: 12px; }
+    .entry-card {
+      background: #fff; border-radius: 12px; padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .entry-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .entry-date { font-weight: 600; font-size: 1rem; color: #1a2e1a; }
+    .entry-place { font-size: 0.85rem; color: #4a6a4a; margin-top: 2px; }
+    .entry-species {
+      display: inline-block; margin-top: 8px; background: #e0f0e0; color: #2d6a2d;
+      font-size: 0.82rem; font-weight: 500; padding: 2px 8px; border-radius: 10px;
+    }
+    .entry-weather {
+      margin-top: 8px; font-size: 0.82rem; color: #3a5a3a;
+      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .entry-notes {
+      margin-top: 8px; font-size: 0.9rem; color: #1a2e1a; white-space: pre-line;
+    }
+    .entry-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .entry-actions a, .entry-actions button {
+      font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; text-decoration: none; cursor: pointer;
+    }
+    .btn-edit { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; }
+    .btn-edit:hover { background: #dfe9df; }
+    .btn-delete { background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; }
+    .btn-delete:hover { background: #f9dada; }
+    .btn-go { background: #2d6a2d; color: #fff; border: none; }
+    .btn-go:hover { background: #1f4f1f; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: flex-start; justify-content: center; padding: 16px;
+      z-index: 1000; overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 520px;
+      margin: 24px auto; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal h3 { font-size: 1.1rem; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.85rem; color: #4a6a4a; margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid #b0c4b0; font-size: 0.95rem; font-family: inherit; background: #fff;
+    }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .weather-preview {
+      font-size: 0.82rem; color: #3a5a3a; background: #f0f8f0;
+      padding: 6px 10px; border-radius: 8px; margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📓 Journal de sortie</h1>
+  <p class="subtitle">Notez vos sorties, espèces vues et conditions météo.</p>
+
+  <div class="backup-banner" id="backupBanner"></div>
+
+  <div class="controls">
+    <button id="newEntryBtn">➕ Nouvelle sortie</button>
+    <button id="newHereBtn" class="btn-secondary">📍 Sortie ici</button>
+    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
+    <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
+  </div>
+
+  <div id="status"></div>
+  <div id="entryList" class="entry-list"></div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">Nouvelle sortie</h3>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="entryDate">Date</label>
+          <input type="date" id="entryDate" />
+        </div>
+        <div class="field">
+          <label for="entryTime">Heure (optionnel)</label>
+          <input type="time" id="entryTime" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="entryPlace">Lieu</label>
+        <input type="text" id="entryPlace" placeholder="Nom du lieu ou du spot" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="entryLat">Latitude</label>
+          <input type="number" id="entryLat" step="0.0001" />
+        </div>
+        <div class="field">
+          <label for="entryLng">Longitude</label>
+          <input type="number" id="entryLng" step="0.0001" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="entrySpecies">Espèce principale (ou plusieurs séparées par virgules)</label>
+        <input type="text" id="entrySpecies" placeholder="Ex. Chevreuil, Grive draine" />
+      </div>
+
+      <div class="field">
+        <label for="entryNotes">Notes de sortie</label>
+        <textarea id="entryNotes" placeholder="Observations, comportement, lumière, affût…"></textarea>
+      </div>
+
+      <div class="weather-preview" id="weatherPreview" style="display:none;"></div>
+
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn-secondary">Annuler</button>
+        <button id="modalSave">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const statusEl = document.getElementById("status");
+    const entryListEl = document.getElementById("entryList");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const entryDate = document.getElementById("entryDate");
+    const entryTime = document.getElementById("entryTime");
+    const entryPlace = document.getElementById("entryPlace");
+    const entryLat = document.getElementById("entryLat");
+    const entryLng = document.getElementById("entryLng");
+    const entrySpecies = document.getElementById("entrySpecies");
+    const entryNotes = document.getElementById("entryNotes");
+    const weatherPreview = document.getElementById("weatherPreview");
+    const modalCancel = document.getElementById("modalCancel");
+    const modalSave = document.getElementById("modalSave");
+
+    let editingId = null;
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function formatWeather(w) {
+      if (!w) return "";
+      const parts = [];
+      if (w.temp !== undefined && w.temp !== null) parts.push(`${w.temp} °C`);
+      if (w.wind !== undefined && w.wind !== null) {
+        parts.push(`vent ${w.wind} km/h${w.windDir ? " " + w.windDir : ""}`);
+      }
+      if (w.gusts !== undefined && w.gusts !== null) parts.push(`rafales ${w.gusts} km/h`);
+      if (w.clouds !== undefined && w.clouds !== null) parts.push(`nuages ${w.clouds} %`);
+      if (w.rain !== undefined && w.rain !== null && w.rain > 0) parts.push(`pluie ${w.rain} mm`);
+      return parts.join(" · ");
+    }
+
+    async function refreshWeatherPreview(lat, lng) {
+      if (!lat || !lng) {
+        weatherPreview.style.display = "none";
+        return;
+      }
+      weatherPreview.style.display = "block";
+      weatherPreview.textContent = "Météo en cours de chargement…";
+      try {
+        const w = await SHARED.fetchWeatherSummary(lat, lng);
+        weatherPreview.textContent = "🌤️ " + formatWeather(w);
+      } catch (err) {
+        weatherPreview.textContent = "Météo indisponible.";
+      }
+    }
+
+    function renderEntries() {
+      const entries = SHARED.getJournal();
+      entryListEl.innerHTML = "";
+      if (entries.length === 0) {
+        entryListEl.innerHTML = '<div class="empty">Aucune sortie enregistrée. Cliquez sur « ➕ Nouvelle sortie » ou « 📍 Sortie ici ».</div>';
+        return;
+      }
+
+      entries.forEach(entry => {
+        const card = document.createElement("div");
+        card.className = "entry-card";
+
+        const header = document.createElement("div");
+        header.className = "entry-header";
+        const dateStr = entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("fr-FR", {
+          weekday: "short", day: "numeric", month: "short", year: "numeric"
+        }) : "Date inconnue";
+        header.innerHTML = `
+          <div>
+            <div class="entry-date">${SHARED.escapeHtml(dateStr)}${entry.time ? " à " + SHARED.escapeHtml(entry.time) : ""}</div>
+            <div class="entry-place">${SHARED.escapeHtml(entry.place || (entry.lat && entry.lng ? `${entry.lat.toFixed(3)}, ${entry.lng.toFixed(3)}` : "Lieu non précisé"))}</div>
+          </div>
+        `;
+        card.appendChild(header);
+
+        if (entry.species) {
+          const sp = document.createElement("div");
+          sp.className = "entry-species";
+          sp.textContent = "🔎 " + entry.species;
+          card.appendChild(sp);
+        }
+
+        if (entry.weather && Object.keys(entry.weather).length > 0) {
+          const w = document.createElement("div");
+          w.className = "entry-weather";
+          w.textContent = "🌤️ " + formatWeather(entry.weather);
+          card.appendChild(w);
+        }
+
+        if (entry.notes) {
+          const notes = document.createElement("div");
+          notes.className = "entry-notes";
+          notes.textContent = entry.notes;
+          card.appendChild(notes);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "entry-actions";
+
+        if (entry.lat && entry.lng) {
+          const meteoLink = document.createElement("a");
+          meteoLink.className = "btn-go";
+          meteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, entry.lat, entry.lng);
+          meteoLink.target = "_blank"; meteoLink.rel = "noopener";
+          meteoLink.textContent = "🌤️ PhotoMétéo";
+          actions.appendChild(meteoLink);
+
+          const natLink = document.createElement("a");
+          natLink.className = "btn-secondary";
+          natLink.href = SHARED.buildUrl(SHARED.URLS.naturalist, entry.lat, entry.lng);
+          natLink.target = "_blank"; natLink.rel = "noopener";
+          natLink.textContent = "🐾 Faune";
+          actions.appendChild(natLink);
+        }
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn-edit";
+        editBtn.textContent = "✏️ Modifier";
+        editBtn.addEventListener("click", () => openModal(entry));
+        actions.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "🗑️ Supprimer";
+        delBtn.addEventListener("click", () => {
+          if (confirm("Supprimer cette sortie ?")) {
+            SHARED.deleteJournalEntry(entry.id);
+            renderEntries();
+            setStatus("Sortie supprimée.");
+          }
+        });
+        actions.appendChild(delBtn);
+
+        card.appendChild(actions);
+        entryListEl.appendChild(card);
+      });
+    }
+
+    function openModal(entry, presetLat, presetLng) {
+      editingId = entry ? entry.id : null;
+      modalTitle.textContent = entry ? "Modifier la sortie" : "Nouvelle sortie";
+
+      const today = new Date().toISOString().split("T")[0];
+      entryDate.value = entry?.date || today;
+      entryTime.value = entry?.time || "";
+      entryPlace.value = entry?.place || "";
+      entryLat.value = entry?.lat ?? (presetLat !== undefined ? presetLat.toFixed(4) : "");
+      entryLng.value = entry?.lng ?? (presetLng !== undefined ? presetLng.toFixed(4) : "");
+      entrySpecies.value = entry?.species || "";
+      entryNotes.value = entry?.notes || "";
+
+      weatherPreview.style.display = "none";
+      if (entry?.weather) {
+        weatherPreview.style.display = "block";
+        weatherPreview.textContent = "🌤️ " + formatWeather(entry.weather);
+      } else if (entryLat.value && entryLng.value) {
+        refreshWeatherPreview(parseFloat(entryLat.value), parseFloat(entryLng.value));
+      }
+
+      modalOverlay.classList.add("open");
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove("open");
+      editingId = null;
+    }
+
+    modalCancel.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    // Quand on modifie les coordonnées, on met à jour l'aperçu météo
+    [entryLat, entryLng].forEach(el => {
+      el.addEventListener("change", () => {
+        const lat = parseFloat(entryLat.value);
+        const lng = parseFloat(entryLng.value);
+        if (!isNaN(lat) && !isNaN(lng)) refreshWeatherPreview(lat, lng);
+      });
+    });
+
+    modalSave.addEventListener("click", async () => {
+      const lat = entryLat.value ? parseFloat(entryLat.value) : null;
+      const lng = entryLng.value ? parseFloat(entryLng.value) : null;
+
+      const data = {
+        date: entryDate.value,
+        time: entryTime.value,
+        place: entryPlace.value.trim(),
+        lat, lng,
+        species: entrySpecies.value.trim(),
+        notes: entryNotes.value.trim()
+      };
+
+      // Récupère la météo automatiquement si des coordonnées sont présentes
+      if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+        try {
+          data.weather = await SHARED.fetchWeatherSummary(lat, lng);
+        } catch (e) {
+          data.weather = null;
+        }
+      }
+
+      if (editingId) {
+        SHARED.updateJournalEntry(editingId, data);
+        setStatus("Sortie mise à jour.");
+      } else {
+        SHARED.addJournalEntry(data);
+        setStatus("Sortie enregistrée.");
+      }
+      closeModal();
+      renderEntries();
+    });
+
+    document.getElementById("newEntryBtn").addEventListener("click", () => openModal(null));
+
+    document.getElementById("newHereBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setStatus("Géolocalisation non supportée.", true);
+        return;
+      }
+      setStatus("Localisation en cours…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setStatus("");
+          openModal(null, pos.coords.latitude, pos.coords.longitude);
+        },
+        (err) => setStatus("Position impossible : " + err.message, true),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+    // Init
+    renderEntries();
+    SHARED.initBackupBanner();
+  </script>
+</body>
+</html>
