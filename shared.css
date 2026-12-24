@@ -1,0 +1,61 @@
+/* shared.css — styles communs */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f0f4f0;
+  color: #1a2e1a;
+  padding: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  line-height: 1.4;
+}
+h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.subtitle { color: #4a6a4a; font-size: 0.9rem; margin-bottom: 16px; }
+button {
+  background: #2d6a2d;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:hover:not(:disabled) { background: #1f4f1f; }
+.btn-secondary {
+  background: #eef3ee;
+  color: #1a2e1a;
+  border: 1px solid #c8dcc8;
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 9px 14px;
+  border-radius: 8px;
+  display: inline-block;
+}
+.btn-secondary:hover { background: #dfe9df; }
+.btn-primary {
+  background: #2d6a2d;
+  color: #fff;
+  border: none;
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 9px 14px;
+  border-radius: 8px;
+  display: inline-block;
+}
+.btn-primary:hover { background: #1f4f1f; }
+select {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #b0c4b0;
+  background: #fff;
+  font-size: 0.95rem;
+}
+#status {
+  font-size: 0.9rem;
+  color: #4a6a4a;
+  margin-bottom: 12px;
+  min-height: 1.2em;
+}
+.error { color: #b00020; }
+.empty { text-align: center; padding: 40px 20px; color: #6a8a6a; }
