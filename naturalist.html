@@ -86,6 +86,8 @@
       <option value="10" selected>Rayon 10 km</option>
       <option value="25">Rayon 25 km</option>
       <option value="50">Rayon 50 km</option>
+      <option value="100">Rayon 100 km</option>
+      <option value="200">Rayon 200 km</option>
     </select>
     <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:#3a5a3a;cursor:pointer;">
       <input type="checkbox" id="gbifToggle" checked /> GBIF
@@ -387,7 +389,7 @@
         params.append("taxon_id", selectedTaxonId || PLANTAE_ID);
         params.append("order_by", "species_guess");
       } else {
-        return []; // pas d'iNat sur l'onglet eBird
+        return [];
       }
       const url = `${API_BASE}?${params.toString()}`;
       const response = await fetch(url);
@@ -481,7 +483,6 @@
         let promises = [];
 
         if (currentMode === "ebird") {
-          // Onglet dédié eBird
           if (!ebirdToggle.checked) {
             setStatus("Cochez « eBird » pour lancer la recherche.", true);
             return;
@@ -627,38 +628,4 @@
       }
 
       resultsEl.innerHTML = "";
-      if (mode === "faune10") setStatus("Onglet Faune (10 derniers jours). Cliquez sur « Me localiser ».");
-      if (mode === "plantes10") setStatus("Onglet Plantes (10 derniers jours). Cliquez sur « Me localiser » ou recherchez une plante.");
-      if (mode === "plantesAll") setStatus("Onglet Plantes (toutes périodes). Cliquez sur « Me localiser » ou recherchez une plante.");
-      if (mode === "ebird") setStatus("Onglet Oiseaux (eBird). Cliquez sur « Me localiser » pour les observations des 10 derniers jours.");
-
-      if (lastCoords) runSearchForCurrentCoords();
-    }
-
-    tabFaune.addEventListener("click", () => setActiveTab(tabFaune, "faune10"));
-    tabPlantesRecent.addEventListener("click", () => setActiveTab(tabPlantesRecent, "plantes10"));
-    tabPlantesAll.addEventListener("click", () => setActiveTab(tabPlantesAll, "plantesAll"));
-    tabEBird.addEventListener("click", () => setActiveTab(tabEBird, "ebird"));
-    locateBtn.addEventListener("click", handleLocate);
-
-    gbifToggle.addEventListener("change", () => {
-      if (lastCoords && currentMode !== "ebird") runSearchForCurrentCoords();
-    });
-    ebirdToggle.addEventListener("change", () => {
-      if (lastCoords && currentMode === "ebird") runSearchForCurrentCoords();
-    });
-
-    (async function init() {
-      SHARED.initBackupBanner();
-      const urlCoords = SHARED.getUrlCoords();
-      if (urlCoords) {
-        lastCoords = urlCoords;
-        setStatus(`Position reçue (${urlCoords.latitude.toFixed(3)}, ${urlCoords.longitude.toFixed(3)}). Recherche…`);
-        await runSearchForCurrentCoords();
-      } else {
-        setStatus("Cliquez sur « Me localiser » pour chercher les observations autour de vous.");
-      }
-    })();
-  </script>
-</body>
-</html>
+      if (mode === "faune10") setStatus("Onglet
