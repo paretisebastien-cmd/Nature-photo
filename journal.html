@@ -4,9 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Journal de sortie — Nature & Photo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    #journalMap {
+      width: 100%;
+      height: 260px;
+      border-radius: 12px;
+      border: 1px solid #d0dfd0;
+      margin-bottom: 16px;
+      background: #e0e8e0;
+      display: none;
+    }
+    #journalMap.visible { display: block; }
     .entry-list { display: grid; gap: 12px; }
     .entry-card {
       background: #fff; border-radius: 12px; padding: 14px;
@@ -37,6 +48,8 @@
     .btn-delete:hover { background: #f9dada; }
     .btn-go { background: #2d6a2d; color: #fff; border: none; }
     .btn-go:hover { background: #1f4f1f; }
+    .btn-map { background: #eef6ee; color: #1f4f1f; border: 1px solid #c8dcc8; }
+    .btn-map:hover { background: #dfe9df; }
 
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
@@ -45,7 +58,7 @@
     }
     .modal-overlay.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 520px;
+      background: #fff; border-radius: 14px; width: 100%; max-width: 540px;
       margin: 24px auto; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
     .modal h3 { font-size: 1.1rem; margin-bottom: 12px; }
@@ -55,8 +68,10 @@
       width: 100%; padding: 9px 12px; border-radius: 8px;
       border: 1px solid #b0c4b0; font-size: 0.95rem; font-family: inherit; background: #fff;
     }
-    .field textarea { min-height: 80px; resize: vertical; }
+    .field textarea { min-height: 70px; resize: vertical; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #modalMap { width: 100%; height: 180px; border-radius: 10px; border: 1px solid #d0dfd0; margin-top: 6px; display: none; }
+    #modalMap.visible { display: block; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
     .weather-preview {
       font-size: 0.82rem; color: #3a5a3a; background: #f0f8f0;
@@ -73,14 +88,20 @@
   <div class="controls">
     <button id="newEntryBtn">➕ Nouvelle sortie</button>
     <button id="newHereBtn" class="btn-secondary">📍 Sortie ici</button>
+    <button id="toggleMapBtn" class="btn-secondary">🗺️ Masquer la carte</button>
     <a class="btn-secondary" href="index.html">🏠 Hub</a>
     <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
     <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
 
   <div id="status"></div>
+
+  <!-- Carte globale des sorties -->
+  <div id="journalMap" class="visible"></div>
+
   <div id="entryList" class="entry-list"></div>
 
+  <!-- Modale -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal">
       <h3 id="modalTitle">Nouvelle sortie</h3>
@@ -112,7 +133,10 @@
         </div>
       </div>
 
-      <div class="field">
+      <!-- Carte interactive dans la modale -->
+      <div id="modalMap"></div>
+
+      <div class="field" style="margin-top:10px;">
         <label for="entrySpecies">Espèce principale (ou plusieurs séparées par virgules)</label>
         <input type="text" id="entrySpecies" placeholder="Ex. Chevreuil, Grive draine" />
       </div>
@@ -131,10 +155,13 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="shared.js"></script>
   <script>
     const statusEl = document.getElementById("status");
     const entryListEl = document.getElementById("entryList");
+    const journalMapEl = document.getElementById("journalMap");
+    const toggleMapBtn = document.getElementById("toggleMapBtn");
 
     const modalOverlay = document.getElementById("modalOverlay");
     const modalTitle = document.getElementById("modalTitle");
@@ -148,8 +175,13 @@
     const weatherPreview = document.getElementById("weatherPreview");
     const modalCancel = document.getElementById("modalCancel");
     const modalSave = document.getElementById("modalSave");
+    const modalMapEl = document.getElementById("modalMap");
 
     let editingId = null;
+    let mainMap = null;
+    let mainMarkers = [];
+    let modalMap = null;
+    let modalMarker = null;
 
     function setStatus(msg, isError = false) {
       statusEl.textContent = msg;
@@ -167,6 +199,94 @@
       if (w.clouds !== undefined && w.clouds !== null) parts.push(`nuages ${w.clouds} %`);
       if (w.rain !== undefined && w.rain !== null && w.rain > 0) parts.push(`pluie ${w.rain} mm`);
       return parts.join(" · ");
+    }
+
+    // --- Carte globale ---
+    function initMainMap() {
+      if (mainMap) return;
+      mainMap = L.map("journalMap").setView([46.6, 2.5], 6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "© OpenStreetMap"
+      }).addTo(mainMap);
+    }
+
+    function refreshMainMap() {
+      initMainMap();
+      mainMarkers.forEach(m => mainMap.removeLayer(m));
+      mainMarkers = [];
+
+      const entries = SHARED.getJournal().filter(e => e.lat && e.lng);
+      if (entries.length === 0) {
+        journalMapEl.classList.remove("visible");
+        toggleMapBtn.style.display = "none";
+        return;
+      }
+
+      toggleMapBtn.style.display = "inline-block";
+      if (!journalMapEl.classList.contains("hidden-by-user")) {
+        journalMapEl.classList.add("visible");
+      }
+
+      entries.forEach(e => {
+        const m = L.marker([e.lat, e.lng]).addTo(mainMap);
+        const dateStr = e.date ? new Date(e.date + "T12:00:00").toLocaleDateString("fr-FR") : "";
+        m.bindPopup(`
+          <strong>${SHARED.escapeHtml(e.place || "Sortie")}</strong><br>
+          ${SHARED.escapeHtml(dateStr)}<br>
+          ${e.species ? "🔎 " + SHARED.escapeHtml(e.species) : ""}
+        `);
+        mainMarkers.push(m);
+      });
+
+      if (!mainMap._hasFitted) {
+        const group = L.featureGroup(mainMarkers);
+        mainMap.fitBounds(group.getBounds().pad(0.2));
+        mainMap._hasFitted = true;
+      }
+      setTimeout(() => mainMap.invalidateSize(), 100);
+    }
+
+    function focusMapOn(lat, lng) {
+      journalMapEl.classList.remove("hidden-by-user");
+      journalMapEl.classList.add("visible");
+      toggleMapBtn.textContent = "🗺️ Masquer la carte";
+      if (!mainMap) initMainMap();
+      mainMap.setView([lat, lng], 13);
+      setTimeout(() => mainMap.invalidateSize(), 100);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // --- Carte de la modale ---
+    function initModalMap(lat, lng) {
+      modalMapEl.classList.add("visible");
+      if (!modalMap) {
+        modalMap = L.map("modalMap").setView([lat, lng], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19, attribution: "© OpenStreetMap"
+        }).addTo(modalMap);
+
+        modalMap.on("click", (e) => {
+          entryLat.value = e.latlng.lat.toFixed(4);
+          entryLng.value = e.latlng.lng.toFixed(4);
+          updateModalMarker(e.latlng.lat, e.latlng.lng);
+          refreshWeatherPreview(e.latlng.lat, e.latlng.lng);
+        });
+      } else {
+        modalMap.setView([lat, lng], 12);
+      }
+      updateModalMarker(lat, lng);
+      setTimeout(() => modalMap.invalidateSize(), 100);
+    }
+
+    function updateModalMarker(lat, lng) {
+      if (modalMarker) modalMarker.remove();
+      modalMarker = L.marker([lat, lng], { draggable: true }).addTo(modalMap);
+      modalMarker.on("dragend", () => {
+        const pos = modalMarker.getLatLng();
+        entryLat.value = pos.lat.toFixed(4);
+        entryLng.value = pos.lng.toFixed(4);
+        refreshWeatherPreview(pos.lat, pos.lng);
+      });
     }
 
     async function refreshWeatherPreview(lat, lng) {
@@ -189,6 +309,7 @@
       entryListEl.innerHTML = "";
       if (entries.length === 0) {
         entryListEl.innerHTML = '<div class="empty">Aucune sortie enregistrée. Cliquez sur « ➕ Nouvelle sortie » ou « 📍 Sortie ici ».</div>';
+        refreshMainMap();
         return;
       }
 
@@ -234,6 +355,12 @@
         actions.className = "entry-actions";
 
         if (entry.lat && entry.lng) {
+          const mapBtn = document.createElement("button");
+          mapBtn.className = "btn-map";
+          mapBtn.textContent = "🗺️ Voir sur la carte";
+          mapBtn.addEventListener("click", () => focusMapOn(entry.lat, entry.lng));
+          actions.appendChild(mapBtn);
+
           const meteoLink = document.createElement("a");
           meteoLink.className = "btn-go";
           meteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, entry.lat, entry.lng);
@@ -262,6 +389,7 @@
           if (confirm("Supprimer cette sortie ?")) {
             SHARED.deleteJournalEntry(entry.id);
             renderEntries();
+            refreshMainMap();
             setStatus("Sortie supprimée.");
           }
         });
@@ -270,6 +398,8 @@
         card.appendChild(actions);
         entryListEl.appendChild(card);
       });
+
+      refreshMainMap();
     }
 
     function openModal(entry, presetLat, presetLng) {
@@ -289,11 +419,18 @@
       if (entry?.weather) {
         weatherPreview.style.display = "block";
         weatherPreview.textContent = "🌤️ " + formatWeather(entry.weather);
-      } else if (entryLat.value && entryLng.value) {
-        refreshWeatherPreview(parseFloat(entryLat.value), parseFloat(entryLng.value));
       }
 
-      modalOverlay.classList.add("open");
+      const lat = parseFloat(entryLat.value);
+      const lng = parseFloat(entryLng.value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        modalOverlay.classList.add("open");
+        initModalMap(lat, lng);
+        refreshWeatherPreview(lat, lng);
+      } else {
+        modalMapEl.classList.remove("visible");
+        modalOverlay.classList.add("open");
+      }
     }
 
     function closeModal() {
@@ -306,12 +443,15 @@
       if (e.target === modalOverlay) closeModal();
     });
 
-    // Quand on modifie les coordonnées, on met à jour l'aperçu météo
     [entryLat, entryLng].forEach(el => {
       el.addEventListener("change", () => {
         const lat = parseFloat(entryLat.value);
         const lng = parseFloat(entryLng.value);
-        if (!isNaN(lat) && !isNaN(lng)) refreshWeatherPreview(lat, lng);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          modalOverlay.classList.add("open");
+          initModalMap(lat, lng);
+          refreshWeatherPreview(lat, lng);
+        }
       });
     });
 
@@ -328,13 +468,10 @@
         notes: entryNotes.value.trim()
       };
 
-      // Récupère la météo automatiquement si des coordonnées sont présentes
       if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
         try {
           data.weather = await SHARED.fetchWeatherSummary(lat, lng);
-        } catch (e) {
-          data.weather = null;
-        }
+        } catch (e) { data.weather = null; }
       }
 
       if (editingId) {
@@ -366,7 +503,19 @@
       );
     });
 
-    // Init
+    toggleMapBtn.addEventListener("click", () => {
+      if (journalMapEl.classList.contains("hidden-by-user")) {
+        journalMapEl.classList.remove("hidden-by-user");
+        journalMapEl.classList.add("visible");
+        toggleMapBtn.textContent = "🗺️ Masquer la carte";
+        if (mainMap) setTimeout(() => mainMap.invalidateSize(), 100);
+      } else {
+        journalMapEl.classList.add("hidden-by-user");
+        journalMapEl.classList.remove("visible");
+        toggleMapBtn.textContent = "🗺️ Afficher la carte";
+      }
+    });
+
     renderEntries();
     SHARED.initBackupBanner();
   </script>
