@@ -128,6 +128,7 @@
       <option value="25">Rayon 25 km</option>
       <option value="50">Rayon 50 km</option>
     </select>
+    <a class="btn-secondary" href="index.html">🏠 Hub</a>
   </div>
 
   <div id="status"></div>
@@ -151,6 +152,7 @@
       <div class="modal-actions">
         <a id="modalInatLink" class="btn-primary" target="_blank" rel="noopener">🔗 Voir sur iNaturalist</a>
         <a id="modalMeteoLink" class="btn-secondary" target="_blank" rel="noopener">🌤️ Météo sur ce lieu</a>
+        <a id="modalSpotLink" class="btn-secondary" href="#">⭐ Ajouter à mes spots</a>
         <button id="modalCloseBtn2" class="btn-secondary">Fermer</button>
       </div>
     </div>
@@ -185,6 +187,7 @@
     const modalDesc = document.getElementById("modalDesc");
     const modalInatLink = document.getElementById("modalInatLink");
     const modalMeteoLink = document.getElementById("modalMeteoLink");
+    const modalSpotLink = document.getElementById("modalSpotLink");
     const modalClose = document.getElementById("modalClose");
     const modalCloseBtn2 = document.getElementById("modalCloseBtn2");
 
@@ -291,6 +294,31 @@
         modalMeteoLink.style.display = "inline-block";
       } else {
         modalMeteoLink.style.display = "none";
+      }
+
+      // Bouton ⭐ Ajouter à mes spots
+      if (lat && lng) {
+        modalSpotLink.style.display = "inline-block";
+        modalSpotLink.textContent = "⭐ Ajouter à mes spots";
+        modalSpotLink.onclick = (e) => {
+          e.preventDefault();
+          const res = SHARED.addSpot({
+            name: commonName,
+            lat: parseFloat(lat),
+            lng: parseFloat(lng),
+            type: "autre",
+            notes: `Observation : ${commonName} (${sciName})${obs.observed_on ? " le " + obs.observed_on : ""}`
+          });
+          if (res.added) {
+            modalSpotLink.textContent = "✅ Ajouté à mes spots";
+            setTimeout(() => { modalSpotLink.textContent = "⭐ Ajouter à mes spots"; }, 2000);
+          } else {
+            modalSpotLink.textContent = "ℹ️ Déjà dans mes spots";
+            setTimeout(() => { modalSpotLink.textContent = "⭐ Ajouter à mes spots"; }, 2000);
+          }
+        };
+      } else {
+        modalSpotLink.style.display = "none";
       }
 
       modalOverlay.classList.add("open");
