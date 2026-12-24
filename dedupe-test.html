@@ -41,7 +41,7 @@
   <div class="box" id="resultBox" style="display:none;">
     <h2>📊 Résultats</h2>
     <div class="stats" id="stats"></div>
-    <h2 style="margin-top:12px;">🔍 Détail des observations</h2>
+    <h2 style="margin-top:12px;">🔍 Détail des doublons détectés</h2>
     <div class="obs-list" id="obsList"></div>
   </div>
 
@@ -69,8 +69,12 @@
 
     async function fetchInat(lat, lng, radius) {
       const params = new URLSearchParams({
-        lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radius,
-        per_page: 50, order_by: "observed_on", locale: "fr",
+        lat: lat.toFixed(4),
+        lng: lng.toFixed(4),
+        radius: radius,
+        per_page: 50,
+        order_by: "observed_on",
+        locale: "fr",
         quality_grade: "research"
       });
       const url = `https://api.inaturalist.org/v1/observations?${params}`;
@@ -88,13 +92,15 @@
     }
 
     async function fetchGbif(lat, lng, radius) {
+      // Format officiel GBIF : "latitude,longitude,distanceEnKm"
+      const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radius}km`;
+
       const params = new URLSearchParams({
-        decimalLatitude: lat.toFixed(4),
-        decimalLongitude: lng.toFixed(4),
-        geoDistance: radius * 1000,
+        geoDistance: geoDistance,
         hasCoordinate: "true",
         limit: 50
       });
+
       const url = `https://api.gbif.org/v1/occurrence/search?${params}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("GBIF " + res.status);
@@ -104,7 +110,7 @@
         id: o.key,
         latitude: o.decimalLatitude,
         longitude: o.decimalLongitude,
-        observed_on: o.eventDate?.split("T")[0],
+        observed_on: o.eventDate ? o.eventDate.split("T")[0] : null,
         taxon: { name: o.scientificName || o.species || "" },
         datasetKey: o.datasetKey
       }));
@@ -130,13 +136,15 @@
         return;
       }
       testBtn.disabled = true;
-      setStatus("Localisation…");
+      setStatus("Localisation en cours…");
+
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           const radius = parseInt(radiusSelect.value, 10);
           setStatus(`Position (${lat.toFixed(3)}, ${lng.toFixed(3)}). Requêtes en cours…`);
+
           try {
             const [inat, gbif] = await Promise.all([
               fetchInat(lat, lng, radius),
