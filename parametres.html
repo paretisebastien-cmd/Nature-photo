@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Paramètres — Nature & Photo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
   <link rel="stylesheet" href="shared.css" />
   <style>
     .section {
@@ -65,7 +67,7 @@
     </div>
     <div class="info-box">
       L'export contient vos spots, votre journal et vos réglages dans un seul fichier JSON.
-      L'import fusionne sans écraser ce qui existe déjà.
+      L'import fusionne les spots et le journal, et remplace les réglages (clé eBird incluse).
     </div>
   </div>
 
@@ -201,6 +203,7 @@
       try {
         const res = await SHARED.importBackup(file);
         setStatus(`Import : ${res.spotsAdded} spot(s), ${res.journalAdded} sortie(s) ajoutés.`);
+        loadSettings();
         refreshStats();
       } catch (err) {
         setStatus("Erreur d'import : " + err.message, true);
@@ -208,7 +211,6 @@
       e.target.value = "";
     });
 
-    // --- Sauvegarde automatique fichier local ---
     const supportsFS = ("showSaveFilePicker" in window);
     const fileStatusEl = document.getElementById("fileStatus");
     const chooseFileBtn = document.getElementById("chooseFileBtn");
@@ -298,7 +300,6 @@
       await writeBackupFile();
     });
 
-    // --- Rappels, e-mail, eBird, effacement ---
     document.getElementById("intervalDays").addEventListener("change", (e) => {
       const v = parseInt(e.target.value, 10);
       if (!isNaN(v) && v >= 1) {
@@ -364,7 +365,6 @@
       SHARED.initBackupBanner();
     });
 
-    // Au chargement, tente de récupérer le handle stocké
     (async function init() {
       loadSettings();
       refreshStats();
@@ -378,6 +378,14 @@
         }
       }
     })();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
