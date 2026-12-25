@@ -459,7 +459,7 @@
 
     locateBtn.addEventListener("click", handleLocate);
 
-    // Recherche de lieu (BAN)
+    // Recherche de lieu (BAN) avec code postal
     placeInput.addEventListener("input", () => {
       const q = placeInput.value.trim();
       if (placeTimeout) clearTimeout(placeTimeout);
@@ -472,9 +472,13 @@
           results.forEach(r => {
             const div = document.createElement("div");
             div.className = "place-suggestion";
-            div.textContent = r.label;
+            div.innerHTML = `
+              <strong>${SHARED.escapeHtml(r.name)}</strong>
+              <span style="color:#4a6a4a; margin-left:6px;">(${SHARED.escapeHtml(r.postcode)})</span>
+              <span style="color:#6a8a6a; font-size:0.82rem; display:block;">${SHARED.escapeHtml(r.label)}</span>
+            `;
             div.addEventListener("click", async () => {
-              placeInput.value = r.label;
+              placeInput.value = `${r.name} (${r.postcode})`;
               placeSuggestions.classList.remove("open");
               lastCoords = { latitude: r.lat, longitude: r.lng };
               currentPlace = `${r.name} (${r.postcode})`;
