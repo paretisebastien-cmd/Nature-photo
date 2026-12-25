@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes pièges photo — Nature & Photo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .piege-list { display: grid; gap: 10px; }
+    .piege-card {
+      background: #fff; border-radius: 10px; padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .piege-card:hover, .piege-card:active { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
+    .piege-main { flex: 1; min-width: 0; }
+    .piege-name { font-weight: 600; font-size: 1rem; color: #1a2e1a; }
+    .piege-model { font-size: 0.8rem; color: #6a8a6a; margin-top: 2px; }
+    .piege-coords { font-size: 0.78rem; color: #6a8a6a; margin-top: 2px; }
+    .piege-releve {
+      display: inline-block; margin-top: 6px; background: #e0f0e0; color: #2d6a2d;
+      font-size: 0.78rem; font-weight: 500; padding: 2px 8px; border-radius: 10px;
+    }
+    .piege-releve.late { background: #fdecec; color: #8b1a1a; }
+    .piege-obs-count { font-size: 0.78rem; color: #4a6a4a; margin-top: 4px; }
+    .piege-arrow { font-size: 1.2rem; color: #6a8a6a; flex-shrink: 0; align-self: center; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: fadeIn 0.15s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 8px; gap: 12px; }
+    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
+    .modal-header .sub { font-size: 0.9rem; color: #4a6a4a; margin-top: 2px; }
+    .close-btn { background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
+    .close-btn:hover { background: #d8e4d8; }
+    .modal-body { padding: 16px; display: grid; gap: 12px; }
+    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0; }
+    #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+    .modal-actions a, .modal-actions button { font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; text-decoration: none; cursor: pointer; }
+    .btn-go { background: #2d6a2d; color: #fff; border: none; }
+    .btn-go:hover { background: #1f4f1f; }
+    .btn-edit { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; }
+    .btn-edit:hover { background: #dfe9df; }
+    .btn-delete { background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; }
+    .btn-delete:hover { background: #f9dada; }
+
+    .modal-form { padding: 16px; }
+    .modal-form h3 { font-size: 1.1rem; margin-bottom: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.85rem; color: #4a6a4a; margin-bottom: 4px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; font-family: inherit; background: #fff; }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #formMap { width: 100%; height: 180px; border-radius: 10px; border: 1px solid #d0dfd0; margin-top: 6px; display: none; }
+    #formMap.visible { display: block; }
+
+    .obs-list { display: grid; gap: 8px; margin-top: 10px; }
+    .obs-item {
+      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px; padding: 8px 10px;
+      font-size: 0.85rem; color: #1a2e1a;
+    }
+    .obs-item .obs-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .obs-item .obs-date { font-weight: 600; color: #2d6a2d; }
+    .obs-item .obs-species { font-weight: 500; margin-top: 2px; }
+    .obs-item .obs-note { margin-top: 4px; white-space: pre-line; color: #3a5a3a; }
+    .obs-item .obs-del {
+      background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; border-radius: 6px;
+      font-size: 0.75rem; padding: 2px 6px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>📷 Mes pièges photo</h1>
+  <p class="subtitle">Emplacements, relevés et observations de vos caméras.</p>
+
+  <div class="backup-banner" id="backupBanner"></div>
+
+  <div class="controls">
+    <button id="addHereBtn">📍 Déposer ici (GPS)</button>
+    <button id="addManualBtn" class="btn-secondary">➕ Ajouter un piège</button>
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
+    <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
+  </div>
+
+  <div id="status"></div>
+  <div id="piegeList" class="piege-list"></div>
+
+  <!-- MODALE DÉTAIL -->
+  <div class="modal-overlay" id="detailOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailName"></h2>
+          <div class="sub" id="detailSub"></div>
+        </div>
+        <button class="close-btn" id="detailClose" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-desc" id="detailNotes" style="display:none;"></div>
+        <div id="modalMap"></div>
+        <div>
+          <button id="addObsBtn" class="btn-go">➕ Ajouter une observation</button>
+          <div class="obs-list" id="obsList"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <a id="detailMeteoLink" class="btn-go" target="_blank" rel="noopener">🌤️ PhotoMétéo</a>
+        <a id="detailNatLink" class="btn-secondary" target="_blank" rel="noopener">🐾 Naturalist</a>
+        <button id="detailEditBtn" class="btn-edit">✏️ Modifier</button>
+        <button id="detailDeleteBtn" class="btn-delete">🗑️ Supprimer</button>
+        <button id="detailCloseBtn2" class="btn-secondary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE FORMULAIRE PIÈGE -->
+  <div class="modal-overlay" id="formOverlay">
+    <div class="modal">
+      <div class="modal-form">
+        <h3 id="formTitle">Ajouter un piège</h3>
+        <div class="field">
+          <label for="piegeName">Nom du piège</label>
+          <input type="text" id="piegeName" placeholder="Ex. Secacam forêt" />
+        </div>
+        <div class="field">
+          <label for="piegeModel">Modèle</label>
+          <input type="text" id="piegeModel" placeholder="Ex. ZEISS Secacam 3" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="piegeLat">Latitude</label>
+            <input type="number" id="piegeLat" step="0.0001" />
+          </div>
+          <div class="field">
+            <label for="piegeLng">Longitude</label>
+            <input type="number" id="piegeLng" step="0.0001" />
+          </div>
+        </div>
+        <div id="formMap"></div>
+        <div class="field-row" style="margin-top:10px;">
+          <div class="field">
+            <label for="piegeReleve">Prochain relevé</label>
+            <input type="date" id="piegeReleve" />
+          </div>
+          <div class="field">
+            <label for="piegeActif">Statut</label>
+            <select id="piegeActif">
+              <option value="true">Actif</option>
+              <option value="false">Inactif / retiré</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="piegeNotes">Notes</label>
+          <textarea id="piegeNotes" placeholder="Orientation, accès, remarques…"></textarea>
+        </div>
+        <div class="modal-actions" style="padding:12px 0 0 0;">
+          <button id="formCancel" class="btn-secondary">Annuler</button>
+          <button id="formSave" class="btn-go">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE OBSERVATION -->
+  <div class="modal-overlay" id="obsOverlay">
+    <div class="modal">
+      <div class="modal-form">
+        <h3>Nouvelle observation</h3>
+        <div class="field-row">
+          <div class="field">
+            <label for="obsDate">Date</label>
+            <input type="date" id="obsDate" />
+          </div>
+          <div class="field">
+            <label for="obsTime">Heure (optionnel)</label>
+            <input type="time" id="obsTime" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="obsSpecies">Espèce observée</label>
+          <input type="text" id="obsSpecies" placeholder="Ex. Chevreuil, Renard, Blaireau…" />
+        </div>
+        <div class="field">
+          <label for="obsNote">Note / comportement</label>
+          <textarea id="obsNote" placeholder="Nombre d'individus, heure, météo, remarques…"></textarea>
+        </div>
+        <div class="modal-actions" style="padding:12px 0 0 0;">
+          <button id="obsCancel" class="btn-secondary">Annuler</button>
+          <button id="obsSave" class="btn-go">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const statusEl = document.getElementById("status");
+    const piegeListEl = document.getElementById("piegeList");
+
+    const detailOverlay = document.getElementById("detailOverlay");
+    const detailName = document.getElementById("detailName");
+    const detailSub = document.getElementById("detailSub");
+    const detailNotes = document.getElementById("detailNotes");
+    const detailMeteoLink = document.getElementById("detailMeteoLink");
+    const detailNatLink = document.getElementById("detailNatLink");
+    const detailEditBtn = document.getElementById("detailEditBtn");
+    const detailDeleteBtn = document.getElementById("detailDeleteBtn");
+    const detailClose = document.getElementById("detailClose");
+    const detailCloseBtn2 = document.getElementById("detailCloseBtn2");
+    const addObsBtn = document.getElementById("addObsBtn");
+    const obsListEl = document.getElementById("obsList");
+
+    const formOverlay = document.getElementById("formOverlay");
+    const formTitle = document.getElementById("formTitle");
+    const piegeName = document.getElementById("piegeName");
+    const piegeModel = document.getElementById("piegeModel");
+    const piegeLat = document.getElementById("piegeLat");
+    const piegeLng = document.getElementById("piegeLng");
+    const piegeReleve = document.getElementById("piegeReleve");
+    const piegeActif = document.getElementById("piegeActif");
+    const piegeNotes = document.getElementById("piegeNotes");
+    const formCancel = document.getElementById("formCancel");
+    const formSave = document.getElementById("formSave");
+    const formMapEl = document.getElementById("formMap");
+
+    const obsOverlay = document.getElementById("obsOverlay");
+    const obsDate = document.getElementById("obsDate");
+    const obsTime = document.getElementById("obsTime");
+    const obsSpecies = document.getElementById("obsSpecies");
+    const obsNote = document.getElementById("obsNote");
+    const obsCancel = document.getElementById("obsCancel");
+    const obsSave = document.getElementById("obsSave");
+
+    let editingId = null;
+    let currentDetailPiege = null;
+    let modalMap = null;
+    let modalMarker = null;
+    let formMap = null;
+    let formMarker = null;
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function formatDateFr(d) {
+      if (!d) return "—";
+      return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", {
+        day: "numeric", month: "short", year: "numeric"
+      });
+    }
+
+    function isLate(releve) {
+      if (!releve) return false;
+      const today = new Date().toISOString().split("T")[0];
+      return releve < today;
+    }
+
+    function renderPiegeList() {
+      const pieges = SHARED.getPieges();
+      piegeListEl.innerHTML = "";
+      if (pieges.length === 0) {
+        piegeListEl.innerHTML = '<div class="empty">Aucun piège enregistré. Cliquez sur « ➕ Ajouter un piège » ou « 📍 Déposer ici ».</div>';
+        return;
+      }
+
+      pieges.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "piege-card";
+        const main = document.createElement("div");
+        main.className = "piege-main";
+        const obsCount = Array.isArray(p.observations) ? p.observations.length : 0;
+        const late = isLate(p.releve);
+        main.innerHTML = `
+          <div class="piege-name">${SHARED.escapeHtml(p.name || "Sans nom")}</div>
+          ${p.model ? `<div class="piege-model">${SHARED.escapeHtml(p.model)}</div>` : ""}
+          <div class="piege-coords">${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
+          ${p.releve ? `<div class="piege-releve ${late ? "late" : ""}">Relevé : ${formatDateFr(p.releve)}${late ? " (en retard)" : ""}</div>` : ""}
+          <div class="piege-obs-count">${obsCount} observation(s)</div>
+        `;
+        const arrow = document.createElement("div");
+        arrow.className = "piege-arrow";
+        arrow.textContent = "›";
+        card.appendChild(main);
+        card.appendChild(arrow);
+        card.addEventListener("click", () => openDetail(p));
+        piegeListEl.appendChild(card);
+      });
+    }
+
+    function renderObsList(piege) {
+      obsListEl.innerHTML = "";
+      const obs = Array.isArray(piege.observations) ? piege.observations : [];
+      if (obs.length === 0) {
+        obsListEl.innerHTML = '<div class="empty" style="padding:12px;">Aucune observation pour ce piège.</div>';
+        return;
+      }
+      obs.forEach(o => {
+        const div = document.createElement("div");
+        div.className = "obs-item";
+        div.innerHTML = `
+          <div class="obs-head">
+            <div>
+              <div class="obs-date">${formatDateFr(o.date)}${o.time ? " à " + o.time : ""}</div>
+              ${o.species ? `<div class="obs-species">${SHARED.escapeHtml(o.species)}</div>` : ""}
+            </div>
+            <button class="obs-del" title="Supprimer">✕</button>
+          </div>
+          ${o.note ? `<div class="obs-note">${SHARED.escapeHtml(o.note)}</div>` : ""}
+        `;
+        div.querySelector(".obs-del").addEventListener("click", () => {
+          if (confirm("Supprimer cette observation ?")) {
+            SHARED.deleteObservationFromPiege(piege.id, o.id);
+            const updated = SHARED.getPieges().find(p => p.id === piege.id);
+            currentDetailPiege = updated;
+            renderObsList(updated);
+            renderPiegeList();
+          }
+        });
+        obsListEl.appendChild(div);
+      });
+    }
+
+    function openDetail(p) {
+      currentDetailPiege = p;
+      detailName.textContent = p.name || "Sans nom";
+      detailSub.textContent = `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}` + (p.model ? " · " + p.model : "");
+
+      if (p.notes) {
+        detailNotes.textContent = p.notes;
+        detailNotes.style.display = "block";
+      } else {
+        detailNotes.style.display = "none";
+      }
+
+      detailMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, p.lat, p.lng);
+      detailNatLink.href = SHARED.buildUrl(SHARED.URLS.naturalist, p.lat, p.lng);
+
+      renderObsList(p);
+      detailOverlay.classList.add("open");
+
+      setTimeout(() => {
+        if (!modalMap) {
+          modalMap = L.map("modalMap").setView([p.lat, p.lng], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19, attribution: "© OpenStreetMap"
+          }).addTo(modalMap);
+        } else {
+          modalMap.setView([p.lat, p.lng], 13);
+        }
+        if (modalMarker) modalMarker.remove();
+        modalMarker = L.marker([p.lat, p.lng]).addTo(modalMap);
+        modalMarker.bindPopup(`<strong>${SHARED.escapeHtml(p.name || "Piège")}</strong>`).openPopup();
+        modalMap.invalidateSize();
+      }, 100);
+    }
+
+    function closeDetail() {
+      detailOverlay.classList.remove("open");
+      currentDetailPiege = null;
+    }
+
+    detailClose.addEventListener("click", closeDetail);
+    detailCloseBtn2.addEventListener("click", closeDetail);
+    detailOverlay.addEventListener("click", (e) => { if (e.target === detailOverlay) closeDetail(); });
+
+    detailEditBtn.addEventListener("click", () => {
+      if (!currentDetailPiege) return;
+      const p = currentDetailPiege;
+      closeDetail();
+      openForm(p);
+    });
+
+    detailDeleteBtn.addEventListener("click", () => {
+      if (!currentDetailPiege) return;
+      if (confirm(`Supprimer le piège « ${currentDetailPiege.name || "Sans nom"} » et ses observations ?`)) {
+        SHARED.deletePiege(currentDetailPiege.id);
+        closeDetail();
+        renderPiegeList();
+        setStatus("Piège supprimé.");
+      }
+    });
+
+    addObsBtn.addEventListener("click", () => {
+      if (!currentDetailPiege) return;
+      const today = new Date().toISOString().split("T")[0];
+      obsDate.value = today;
+      obsTime.value = "";
+      obsSpecies.value = "";
+      obsNote.value = "";
+      obsOverlay.classList.add("open");
+    });
+
+    obsCancel.addEventListener("click", () => obsOverlay.classList.remove("open"));
+    obsOverlay.addEventListener("click", (e) => { if (e.target === obsOverlay) obsOverlay.classList.remove("open"); });
+
+    obsSave.addEventListener("click", () => {
+      if (!currentDetailPiege) return;
+      const data = {
+        date: obsDate.value,
+        time: obsTime.value,
+        species: obsSpecies.value.trim(),
+        note: obsNote.value.trim()
+      };
+      SHARED.addObservationToPiege(currentDetailPiege.id, data);
+      const updated = SHARED.getPieges().find(p => p.id === currentDetailPiege.id);
+      currentDetailPiege = updated;
+      obsOverlay.classList.remove("open");
+      renderObsList(updated);
+      renderPiegeList();
+      setStatus("Observation ajoutée.");
+    });
+
+    function initFormMap(lat, lng) {
+      formMapEl.classList.add("visible");
+      if (!formMap) {
+        formMap = L.map("formMap").setView([lat, lng], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19, attribution: "© OpenStreetMap"
+        }).addTo(formMap);
+        formMap.on("click", (e) => {
+          piegeLat.value = e.latlng.lat.toFixed(4);
+          piegeLng.value = e.latlng.lng.toFixed(4);
+          updateFormMarker(e.latlng.lat, e.latlng.lng);
+        });
+      } else {
+        formMap.setView([lat, lng], 12);
+      }
+      updateFormMarker(lat, lng);
+      setTimeout(() => formMap.invalidateSize(), 100);
+    }
+
+    function updateFormMarker(lat, lng) {
+      if (formMarker) formMarker.remove();
+      formMarker = L.marker([lat, lng], { draggable: true }).addTo(formMap);
+      formMarker.on("dragend", () => {
+        const pos = formMarker.getLatLng();
+        piegeLat.value = pos.lat.toFixed(4);
+        piegeLng.value = pos.lng.toFixed(4);
+      });
+    }
+
+    function openForm(p, presetLat, presetLng) {
+      editingId = p ? p.id : null;
+      formTitle.textContent = p ? "Modifier le piège" : "Ajouter un piège";
+      piegeName.value = p?.name || "";
+      piegeModel.value = p?.model || "";
+      piegeLat.value = p?.lat ?? (presetLat !== undefined ? presetLat.toFixed(4) : "");
+      piegeLng.value = p?.lng ?? (presetLng !== undefined ? presetLng.toFixed(4) : "");
+      piegeReleve.value = p?.releve || "";
+      piegeActif.value = p?.actif === false ? "false" : "true";
+      piegeNotes.value = p?.notes || "";
+      formOverlay.classList.add("open");
+
+      const lat = parseFloat(piegeLat.value);
+      const lng = parseFloat(piegeLng.value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        initFormMap(lat, lng);
+      } else {
+        formMapEl.classList.remove("visible");
+      }
+    }
+
+    function closeForm() {
+      formOverlay.classList.remove("open");
+      editingId = null;
+    }
+
+    formCancel.addEventListener("click", closeForm);
+    formOverlay.addEventListener("click", (e) => { if (e.target === formOverlay) closeForm(); });
+
+    [piegeLat, piegeLng].forEach(el => {
+      el.addEventListener("change", () => {
+        const lat = parseFloat(piegeLat.value);
+        const lng = parseFloat(piegeLng.value);
+        if (!isNaN(lat) && !isNaN(lng)) initFormMap(lat, lng);
+      });
+    });
+
+    formSave.addEventListener("click", () => {
+      const lat = parseFloat(piegeLat.value);
+      const lng = parseFloat(piegeLng.value);
+      if (isNaN(lat) || isNaN(lng)) {
+        alert("Latitude et longitude doivent être des nombres valides.");
+        return;
+      }
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        alert("Coordonnées hors limites.");
+        return;
+      }
+      const data = {
+        name: piegeName.value.trim() || "Sans nom",
+        model: piegeModel.value.trim(),
+        lat, lng,
+        releve: piegeReleve.value || null,
+        actif: piegeActif.value === "true",
+        notes: piegeNotes.value.trim()
+      };
+      if (editingId) {
+        SHARED.updatePiege(editingId, data);
+        setStatus("Piège mis à jour.");
+      } else {
+        SHARED.addPiege(data);
+        setStatus("Piège ajouté.");
+      }
+      closeForm();
+      renderPiegeList();
+    });
+
+    document.getElementById("addHereBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setStatus("Géolocalisation non supportée.", true);
+        return;
+      }
+      setStatus("Localisation en cours…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setStatus("");
+          openForm(null, pos.coords.latitude, pos.coords.longitude);
+        },
+        (err) => setStatus("Position impossible : " + err.message, true),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+    document.getElementById("addManualBtn").addEventListener("click", () => openForm(null));
+
+    renderPiegeList();
+    SHARED.initBackupBanner();
+
+    const urlCoords = SHARED.getUrlCoords();
+    if (urlCoords) {
+      openForm(null, urlCoords.latitude, urlCoords.longitude);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
