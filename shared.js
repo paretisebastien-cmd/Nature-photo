@@ -1,4 +1,4 @@
-// shared.js — utilitaires communs, stockage (spots + journal), sauvegarde, GBIF, eBird, météo
+// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird, météo, fichier local auto
 
 const SHARED = {
   URLS: {
@@ -6,6 +6,7 @@ const SHARED = {
     naturalist: "https://paretisebastien-cmd.github.io/Nature-photo/naturalist.html",
     spots: "https://paretisebastien-cmd.github.io/Nature-photo/spots.html",
     journal: "https://paretisebastien-cmd.github.io/Nature-photo/journal.html",
+    calendrier: "https://paretisebastien-cmd.github.io/Nature-photo/calendrier.html",
     parametres: "https://paretisebastien-cmd.github.io/Nature-photo/parametres.html",
     photometeo: "https://paretisebastien-cmd.github.io/meteo-photographe-v2/"
   },
@@ -29,7 +30,7 @@ const SHARED = {
     return div.innerHTML;
   },
 
-  // --- Stockage spots ---
+  // --- Spots ---
   SPOTS_KEY: "nature_spots_v1",
 
   getSpots() {
@@ -41,7 +42,10 @@ const SHARED = {
     } catch (e) { return []; }
   },
 
-  saveSpots(spots) { localStorage.setItem(this.SPOTS_KEY, JSON.stringify(spots)); },
+  saveSpots(spots) {
+    localStorage.setItem(this.SPOTS_KEY, JSON.stringify(spots));
+    this.triggerAutoBackup();
+  },
 
   addSpot(spot) {
     const spots = this.getSpots();
@@ -68,7 +72,7 @@ const SHARED = {
     return spots;
   },
 
-  // --- Stockage journal de sortie ---
+  // --- Journal ---
   JOURNAL_KEY: "nature_journal_v1",
 
   getJournal() {
@@ -80,7 +84,10 @@ const SHARED = {
     } catch (e) { return []; }
   },
 
-  saveJournal(entries) { localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(entries)); },
+  saveJournal(entries) {
+    localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(entries));
+    this.triggerAutoBackup();
+  },
 
   addJournalEntry(entry) {
     const entries = this.getJournal();
@@ -113,7 +120,10 @@ const SHARED = {
     } catch (e) { return {}; }
   },
 
-  saveSettings(settings) { localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings)); },
+  saveSettings(settings) {
+    localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
+    this.triggerAutoBackup();
+  },
 
   getSetting(key, defaultValue) {
     const s = this.getSettings();
@@ -123,10 +133,15 @@ const SHARED = {
   setSetting(key, value) {
     const s = this.getSettings();
     s[key] = value;
-    this.saveSettings(s);
+    // Évite la boucle infinie si on met à jour lastFileWrite
+    if (key === "lastFileWrite" || key === "lastBackupDate") {
+      localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(s));
+    } else {
+      this.saveSettings(s);
+    }
   },
 
-  // --- Sauvegarde globale (spots + journal + réglages) ---
+  // --- Sauvegarde globale ---
   buildBackupObject() {
     return {
       app: "Nature & Photo",
@@ -177,7 +192,7 @@ const SHARED = {
                 }
               }
             });
-            this.saveSpots(merged);
+            localStorage.setItem(this.SPOTS_KEY, JSON.stringify(merged));
           }
 
           let journalAdded = 0;
@@ -195,14 +210,15 @@ const SHARED = {
                 }
               }
             });
-            this.saveJournal(merged);
+            localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(merged));
           }
 
           if (data.settings && typeof data.settings === "object") {
             const existing = this.getSettings();
-            this.saveSettings({ ...data.settings, ...existing });
+            localStorage.setItem(this.SETTINGS_KEY, JSON.stringify({ ...data.settings, ...existing }));
           }
 
+          this.triggerAutoBackup();
           resolve({
             spotsAdded,
             totalSpots: this.getSpots().length,
@@ -283,7 +299,7 @@ const SHARED = {
     return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   },
 
-  // --- Météo Open-Meteo (pour le journal) ---
+  // --- Météo Open-Meteo ---
   async fetchWeatherSummary(lat, lng) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
       `&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation` +
@@ -344,5 +360,87 @@ const SHARED = {
       quality_grade: "ebird",
       description: o.howMany ? `Nombre observé : ${o.howMany}` : ""
     }));
+  },
+
+  // --- Sauvegarde automatique fichier local (File System Access API) ---
+  _backupHandle: null,
+
+  async initAutoBackupHandle() {
+    // Récupère le handle stocké en IndexedDB si déjà autorisé
+    if (!("showSaveFilePicker" in window)) return null;
+    if (this._backupHandle) return this._backupHandle;
+
+    try {
+      const db = await this.openBackupDB();
+      const handle = await this.getStoredHandle(db);
+      if (handle) {
+        const perm = await handle.queryPermission({ mode: "readwrite" });
+        if (perm === "granted") {
+          this._backupHandle = handle;
+          return handle;
+        }
+      }
+    } catch (e) {
+      console.warn("Auto backup handle indisponible :", e);
+    }
+    return null;
+  },
+
+  openBackupDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("nature_photo_backup", 1);
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore("handles");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  getStoredHandle(db) {
+    return new Promise((resolve) => {
+      const tx = db.transaction("handles", "readonly");
+      const store = tx.objectStore("handles");
+      const req = store.get("backupFile");
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  },
+
+  async storeHandle(handle) {
+    const db = await this.openBackupDB();
+    const tx = db.transaction("handles", "readwrite");
+    tx.objectStore("handles").put(handle, "backupFile");
+    return new Promise((resolve) => {
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  },
+
+  async triggerAutoBackup() {
+    // Sauvegarde dans le fichier local si un handle est actif et autorisé
+    if (!("showSaveFilePicker" in window)) return;
+    try {
+      let handle = this._backupHandle;
+      if (!handle) {
+        handle = await this.initAutoBackupHandle();
+      }
+      if (!handle) return;
+
+      const perm = await handle.queryPermission({ mode: "readwrite" });
+      if (perm !== "granted") return;
+
+      const writable = await handle.createWritable();
+      const data = this.buildBackupObject();
+      await writable.write(JSON.stringify(data, null, 2));
+      await writable.close();
+
+      const s = this.getSettings();
+      s.lastBackupDate = new Date().toISOString();
+      s.lastFileWrite = new Date().toISOString();
+      localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(s));
+    } catch (e) {
+      console.warn("Sauvegarde auto fichier échouée :", e);
+    }
   }
 };
