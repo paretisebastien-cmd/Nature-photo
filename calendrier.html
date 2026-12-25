@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendrier des espèces — Nature & Photo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
@@ -261,7 +263,6 @@
       if (!e.target.closest(".search-wrapper")) suggestionsBox.classList.remove("open");
     });
 
-    // Récupère les observations sur les 5 dernières années, année par année
     async function fetchAllYears(lat, lng, radius) {
       const currentYear = new Date().getFullYear();
       const years = [];
@@ -426,6 +427,14 @@
 
     SHARED.initBackupBanner();
     setStatus("Choisissez un groupe (Faune, Plantes…) ou une espèce, puis cliquez sur « Me localiser ».");
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
