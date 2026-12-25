@@ -9,6 +9,25 @@
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
+    .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
+    #placeInput { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
+    .place-suggestions {
+      position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8;
+      border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
+    }
+    .place-suggestions.open { display: block; }
+    .place-suggestion { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
+    .place-suggestion:last-child { border-bottom: none; }
+    .place-suggestion:hover { background: #f0f8f0; }
+    .place-badge {
+      background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 8px;
+      padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px;
+    }
+    .place-badge.visible { display: inline-flex; }
+    .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+
     .group-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .pill {
       background: #e0ece0; color: #3a5a3a; border: 1px solid #c8dcc8;
@@ -109,15 +128,23 @@
   <div class="backup-banner" id="backupBanner"></div>
 
   <div class="controls">
-    <button id="locateBtn">📍 Me localiser</button>
+    <button id="locateBtn">📍 Autour de moi (GPS)</button>
     <select id="radiusSelect">
       <option value="10">Rayon 10 km</option>
       <option value="25" selected>Rayon 25 km</option>
       <option value="50">Rayon 50 km</option>
       <option value="100">Rayon 100 km</option>
     </select>
-    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
     <a class="btn-secondary" href="naturalist.html">🐾 Naturalist</a>
+  </div>
+
+  <div class="place-row">
+    <div class="place-input-wrap">
+      <input type="text" id="placeInput" placeholder="🔍 Ville ou code postal (ex. 70210)" autocomplete="off" />
+      <div class="place-suggestions" id="placeSuggestions"></div>
+    </div>
+    <span class="place-badge" id="placeBadge"></span>
   </div>
 
   <div class="group-pills" id="groupPills">
@@ -153,6 +180,10 @@
     const radiusSelect = document.getElementById("radiusSelect");
     const groupPills = document.getElementById("groupPills");
 
+    const placeInput = document.getElementById("placeInput");
+    const placeSuggestions = document.getElementById("placeSuggestions");
+    const placeBadge = document.getElementById("placeBadge");
+
     const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
 
     const TAXON_GROUPS = {
@@ -166,9 +197,11 @@
     };
 
     let lastCoords = null;
+    let currentPlace = null;
     let selectedGroup = "all";
     let selectedTaxon = null;
     let suggestTimeout = null;
+    let placeTimeout = null;
 
     function setStatus(msg, isError = false) {
       statusEl.textContent = msg;
@@ -195,13 +228,11 @@
       speciesSearch.value = "";
       suggestionsBox.classList.remove("open");
       if (lastCoords) loadHistogram();
-      else setStatus("Groupe sélectionné. Cliquez sur « Me localiser » pour voir le calendrier.");
+      else setStatus("Groupe sélectionné. Cliquez sur « Autour de moi » ou choisissez une ville.");
     });
 
     async function fetchSuggestions(query) {
-      const params = new URLSearchParams({
-        q: query, locale: "fr", per_page: 10
-      });
+      const params = new URLSearchParams({ q: query, locale: "fr", per_page: 10 });
       const url = `${API_BASE}/taxa/autocomplete?${params.toString()}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("Erreur autocomplete");
@@ -317,7 +348,7 @@
 
     async function loadHistogram() {
       if (!lastCoords) {
-        setStatus("Cliquez d'abord sur « Me localiser ».", true);
+        setStatus("Cliquez d'abord sur « Autour de moi » ou choisissez une ville.", true);
         return;
       }
       const { latitude, longitude } = lastCoords;
@@ -350,7 +381,7 @@
         const imgUrl = selectedTaxon?.default_photo?.square_url || "";
 
         renderHistogram(title, sciName, imgUrl, counts, totalObs, radius);
-        setStatus(`Calendrier chargé : ${title} (${totalObs} observations sur 5 ans dans un rayon de ${radius} km).`);
+        setStatus(`Calendrier chargé : ${title} (${totalObs} observations sur 5 ans dans un rayon de ${radius} km${currentPlace ? " autour de " + currentPlace : ""}).`);
       } catch (err) {
         setStatus("Erreur : " + err.message, true);
       }
@@ -388,7 +419,7 @@
           <div class="chart">${barsHtml}</div>
           <div class="legend">
             Meilleurs mois autour de vous : <span class="peak-months">${peakMonths.join(", ") || "—"}</span><br>
-            Basé sur ${totalObs} observations iNaturalist (5 dernières années) dans un rayon de ${radius} km.
+            Basé sur ${totalObs} observations iNaturalist (5 dernières années) dans un rayon de ${radius} km${currentPlace ? " autour de " + currentPlace : ""}.
           </div>
         </div>
       `;
@@ -408,6 +439,9 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           lastCoords = pos.coords;
+          currentPlace = null;
+          placeBadge.classList.remove("visible");
+          SHARED.saveLastPlace(null);
           locateBtn.disabled = false;
           loadHistogram();
         },
@@ -425,16 +459,49 @@
 
     locateBtn.addEventListener("click", handleLocate);
 
-    SHARED.initBackupBanner();
-    setStatus("Choisissez un groupe (Faune, Plantes…) ou une espèce, puis cliquez sur « Me localiser ».");
-  </script>
+    // Recherche de lieu (BAN)
+    placeInput.addEventListener("input", () => {
+      const q = placeInput.value.trim();
+      if (placeTimeout) clearTimeout(placeTimeout);
+      if (q.length < 2) { placeSuggestions.classList.remove("open"); return; }
+      placeTimeout = setTimeout(async () => {
+        try {
+          const results = await SHARED.searchPlace(q);
+          placeSuggestions.innerHTML = "";
+          if (!results.length) { placeSuggestions.classList.remove("open"); return; }
+          results.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "place-suggestion";
+            div.textContent = r.label;
+            div.addEventListener("click", async () => {
+              placeInput.value = r.label;
+              placeSuggestions.classList.remove("open");
+              lastCoords = { latitude: r.lat, longitude: r.lng };
+              currentPlace = `${r.name} (${r.postcode})`;
+              placeBadge.innerHTML = `Recherche autour de : <strong>${SHARED.escapeHtml(r.label)}</strong> <button title="Effacer">✕</button>`;
+              placeBadge.classList.add("visible");
+              placeBadge.querySelector("button").addEventListener("click", () => {
+                currentPlace = null;
+                placeBadge.classList.remove("visible");
+                placeInput.value = "";
+                SHARED.saveLastPlace(null);
+              });
+              SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
+              await loadHistogram();
+            });
+            placeSuggestions.appendChild(div);
+          });
+          placeSuggestions.classList.add("open");
+        } catch (e) { placeSuggestions.classList.remove("open"); }
+      }, 300);
+    });
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      });
-    }
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
+    });
+
+    SHARED.initBackupBanner();
+    setStatus("Choisissez un groupe ou une espèce, puis cliquez sur « Autour de moi » ou tapez une ville.");
   </script>
 </body>
 </html>
