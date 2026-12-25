@@ -6,11 +6,13 @@
   <title>Calendrier des espèces — Nature & Photo</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2d6a2d" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
     .btn-validate { background: #1f4f1f; color: #fff; font-weight: 600; }
     .btn-validate:hover { background: #153815; }
+
     .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
     .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
     #placeInput { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
@@ -121,6 +123,60 @@
       padding: 10px 12px;
     }
     .peak-months { font-weight: 600; color: #2d6a2d; }
+
+    /* Liste des observations sous le calendrier */
+    .obs-section-title {
+      font-size: 1rem; color: #2d6a2d; margin: 18px 0 10px;
+      font-weight: 600;
+    }
+    .obs-list { display: grid; gap: 10px; }
+    .obs-card {
+      background: #fff; border-radius: 10px; padding: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .obs-card:hover, .obs-card:active {
+      transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    }
+    .obs-card img {
+      width: 64px; height: 64px; object-fit: cover; border-radius: 8px;
+      flex-shrink: 0; background: #e0e8e0;
+    }
+    .obs-card .obs-info { flex: 1; min-width: 0; }
+    .obs-card .obs-name { font-weight: 600; font-size: 0.95rem; color: #1a2e1a; }
+    .obs-card .obs-sci { font-style: italic; color: #4a6a4a; font-size: 0.8rem; }
+    .obs-card .obs-meta { font-size: 0.78rem; color: #6a8a6a; margin-top: 2px; }
+
+    /* Modale détail d'une observation */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 640px;
+      margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      animation: fadeIn 0.15s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 16px 16px 8px; gap: 12px;
+    }
+    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
+    .modal-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; margin-top: 2px; }
+    .close-btn {
+      background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px;
+      border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
+    }
+    .close-btn:hover { background: #d8e4d8; }
+    .modal-photo { width: 100%; max-height: 260px; object-fit: cover; background: #e0e8e0; display: none; }
+    .modal-body { padding: 16px; display: grid; gap: 12px; }
+    .modal-meta { font-size: 0.9rem; color: #3a5a3a; display: grid; gap: 4px; }
+    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0; }
+    #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
   </style>
 </head>
 <body>
@@ -171,6 +227,29 @@
   <div id="status"></div>
   <div id="result"></div>
 
+  <!-- Modale détail observation -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div><h2 id="modalCommon"></h2><div class="sci" id="modalSci"></div></div>
+        <button class="close-btn" id="modalClose" aria-label="Fermer">✕</button>
+      </div>
+      <img class="modal-photo" id="modalPhoto" alt="Photo" />
+      <div class="modal-body">
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="modal-desc" id="modalDesc" style="display:none;"></div>
+        <div id="modalMap"></div>
+      </div>
+      <div class="modal-actions">
+        <a id="modalInatLink" class="btn-primary" target="_blank" rel="noopener">🔗 Voir sur iNaturalist</a>
+        <a id="modalMeteoLink" class="btn-secondary" target="_blank" rel="noopener">🌤️ Météo sur ce lieu</a>
+        <a id="modalSpotLink" class="btn-secondary" href="#">⭐ Ajouter à mes spots</a>
+        <button id="modalCloseBtn2" class="btn-secondary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="shared.js"></script>
   <script>
     const API_BASE = "https://api.inaturalist.org/v1";
@@ -187,6 +266,18 @@
     const placeInput = document.getElementById("placeInput");
     const placeSuggestions = document.getElementById("placeSuggestions");
     const placeBadge = document.getElementById("placeBadge");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalCommon = document.getElementById("modalCommon");
+    const modalSci = document.getElementById("modalSci");
+    const modalPhoto = document.getElementById("modalPhoto");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalDesc = document.getElementById("modalDesc");
+    const modalInatLink = document.getElementById("modalInatLink");
+    const modalMeteoLink = document.getElementById("modalMeteoLink");
+    const modalSpotLink = document.getElementById("modalSpotLink");
+    const modalClose = document.getElementById("modalClose");
+    const modalCloseBtn2 = document.getElementById("modalCloseBtn2");
 
     const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
 
@@ -206,6 +297,9 @@
     let selectedTaxon = null;
     let suggestTimeout = null;
     let placeTimeout = null;
+
+    let map = null;
+    let marker = null;
 
     function setStatus(msg, isError = false) {
       statusEl.textContent = msg;
@@ -300,9 +394,6 @@
       const years = [];
       for (let y = currentYear; y >= currentYear - 4; y--) years.push(y);
 
-      const counts = new Array(12).fill(0);
-      let totalObs = 0;
-
       const baseParams = {
         lat: lat.toFixed(4),
         lng: lng.toFixed(4),
@@ -333,19 +424,134 @@
       });
 
       const allResults = (await Promise.all(promises)).flat();
-      totalObs = allResults.length;
-
-      allResults.forEach(obs => {
-        if (!obs.observed_on) return;
-        const parts = obs.observed_on.split("-");
-        if (parts.length >= 2) {
-          const m = parseInt(parts[1], 10);
-          if (m >= 1 && m <= 12) counts[m - 1]++;
-        }
-      });
-
-      return { counts, totalObs };
+      return allResults;
     }
+
+    function renderObservationsList(observations) {
+      if (!observations || observations.length === 0) return "";
+      // Tri : plus récentes d'abord
+      const sorted = [...observations].sort((a, b) => (b.observed_on || "").localeCompare(a.observed_on || ""));
+
+      const cards = sorted.slice(0, 60).map(o => {
+        const commonName = getCommonName(o.taxon);
+        const sciName = o.taxon?.name || "";
+        const photo = o.photos && o.photos.length > 0 ? o.photos[0].url.replace("square", "medium") : null;
+        return `
+          <div class="obs-card" data-id="${o.id}">
+            ${photo ? `<img src="${photo}" alt="" onerror="this.style.display='none'">` : `<img style="display:none">`}
+            <div class="obs-info">
+              <div class="obs-name">${SHARED.escapeHtml(commonName)}</div>
+              <div class="obs-sci">${SHARED.escapeHtml(sciName)}</div>
+              <div class="obs-meta">
+                ${o.observed_on ? "Observé le " + o.observed_on : ""}
+                ${o.place_guess ? " · " + SHARED.escapeHtml(o.place_guess) : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const moreNote = sorted.length > 60 ? `<div class="legend">Affichage des 60 observations les plus récentes sur ${sorted.length}.</div>` : "";
+
+      return `
+        <div class="obs-section-title">🔍 Observations correspondantes (${observations.length})</div>
+        <div class="obs-list" id="obsList">${cards}</div>
+        ${moreNote}
+      `;
+    }
+
+    function attachObservationClicks(observations) {
+      const byId = new Map(observations.map(o => [String(o.id), o]));
+      document.querySelectorAll(".obs-card").forEach(el => {
+        const id = el.dataset.id;
+        if (!id) return;
+        const obs = byId.get(id);
+        if (obs) el.addEventListener("click", () => openModal(obs));
+      });
+    }
+
+    function openModal(obs) {
+      const commonName = getCommonName(obs.taxon);
+      const sciName = obs.taxon?.name || "";
+      modalCommon.textContent = commonName;
+      modalSci.textContent = sciName;
+
+      const photoUrl = obs.photos && obs.photos.length > 0 ? obs.photos[0].url.replace("square", "large") : null;
+      if (photoUrl) {
+        modalPhoto.src = photoUrl;
+        modalPhoto.style.display = "block";
+      } else {
+        modalPhoto.style.display = "none";
+      }
+
+      const metaLines = [];
+      if (obs.observed_on) metaLines.push(`📅 Observé le : ${obs.observed_on}`);
+      if (obs.place_guess) metaLines.push(`📍 Lieu : ${obs.place_guess}`);
+      if (obs.user?.login) metaLines.push(`👤 Observateur : ${obs.user.login}`);
+      if (obs.taxon?.iconic_taxon_name) metaLines.push(`🧬 Groupe : ${obs.taxon.iconic_taxon_name}`);
+      if (obs.quality_grade) metaLines.push(`✅ Qualité : ${obs.quality_grade}`);
+      if (obs.description) {
+        modalDesc.textContent = obs.description;
+        modalDesc.style.display = "block";
+      } else {
+        modalDesc.style.display = "none";
+      }
+      modalMeta.innerHTML = metaLines.map(l => `<div>${SHARED.escapeHtml(l)}</div>`).join("");
+
+      if (obs.id) {
+        modalInatLink.href = `https://www.inaturalist.org/observations/${obs.id}`;
+        modalInatLink.style.display = "inline-block";
+      } else {
+        modalInatLink.style.display = "none";
+      }
+
+      const geo = obs.geojson?.coordinates;
+      const lat = geo ? geo[1] : (obs.location?.split(",")[0] ? parseFloat(obs.location.split(",")[0]) : null);
+      const lng = geo ? geo[0] : (obs.location?.split(",")[1] ? parseFloat(obs.location.split(",")[1]) : null);
+
+      if (lat && lng) {
+        modalMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, lat, lng);
+        modalMeteoLink.style.display = "inline-block";
+        modalSpotLink.style.display = "inline-block";
+        modalSpotLink.onclick = (e) => {
+          e.preventDefault();
+          const res = SHARED.addSpot({
+            name: commonName,
+            lat, lng,
+            type: "autre",
+            notes: `Observation (iNat) : ${commonName} (${sciName})${obs.observed_on ? " le " + obs.observed_on : ""}`
+          });
+          modalSpotLink.textContent = res.added ? "✅ Ajouté" : "ℹ️ Déjà dans mes spots";
+          setTimeout(() => { modalSpotLink.textContent = "⭐ Ajouter à mes spots"; }, 2000);
+        };
+      } else {
+        modalMeteoLink.style.display = "none";
+        modalSpotLink.style.display = "none";
+      }
+
+      modalOverlay.classList.add("open");
+
+      setTimeout(() => {
+        if (!lat || !lng) return;
+        if (!map) {
+          map = L.map("modalMap").setView([lat, lng], 12);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19, attribution: "© OpenStreetMap"
+          }).addTo(map);
+        } else {
+          map.setView([lat, lng], 12);
+        }
+        if (marker) marker.remove();
+        marker = L.marker([lat, lng]).addTo(map);
+        marker.bindPopup(`<strong>${SHARED.escapeHtml(commonName)}</strong>`).openPopup();
+        map.invalidateSize();
+      }, 100);
+    }
+
+    function closeModal() { modalOverlay.classList.remove("open"); }
+    modalClose.addEventListener("click", closeModal);
+    modalCloseBtn2.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
 
     async function loadHistogram() {
       if (!lastCoords) {
@@ -357,9 +563,18 @@
       setStatus("Chargement du calendrier (5 dernières années)…");
 
       try {
-        const { counts, totalObs } = await fetchAllYears(latitude, longitude, radius);
-        const total = counts.reduce((a, b) => a + b, 0);
+        const allResults = await fetchAllYears(latitude, longitude, radius);
+        const counts = new Array(12).fill(0);
+        allResults.forEach(obs => {
+          if (!obs.observed_on) return;
+          const parts = obs.observed_on.split("-");
+          if (parts.length >= 2) {
+            const m = parseInt(parts[1], 10);
+            if (m >= 1 && m <= 12) counts[m - 1]++;
+          }
+        });
 
+        const total = counts.reduce((a, b) => a + b, 0);
         if (total === 0) {
           setStatus("Aucune observation trouvée pour ce groupe dans ce rayon sur 5 ans.");
           resultEl.innerHTML = "";
@@ -381,14 +596,14 @@
         const sciName = selectedTaxon ? (selectedTaxon.name || "") : "";
         const imgUrl = selectedTaxon?.default_photo?.square_url || "";
 
-        renderHistogram(title, sciName, imgUrl, counts, totalObs, radius);
-        setStatus(`Calendrier chargé : ${title} (${totalObs} observations sur 5 ans dans un rayon de ${radius} km${currentPlace ? " autour de " + currentPlace : ""}).`);
+        renderHistogram(title, sciName, imgUrl, counts, allResults.length, radius, allResults);
+        setStatus(`Calendrier chargé : ${title} (${allResults.length} observations sur 5 ans dans un rayon de ${radius} km${currentPlace ? " autour de " + currentPlace : ""}).`);
       } catch (err) {
         setStatus("Erreur : " + err.message, true);
       }
     }
 
-    function renderHistogram(title, sciName, imgUrl, counts, totalObs, radius) {
+    function renderHistogram(title, sciName, imgUrl, counts, totalObs, radius, allResults) {
       const max = Math.max(...counts);
       const peakMonths = counts
         .map((c, i) => ({ c, i }))
@@ -423,7 +638,10 @@
             Basé sur ${totalObs} observations iNaturalist (5 dernières années) dans un rayon de ${radius} km${currentPlace ? " autour de " + currentPlace : ""}.
           </div>
         </div>
+        ${renderObservationsList(allResults)}
       `;
+
+      attachObservationClicks(allResults);
     }
 
     function handleLocate() {
@@ -457,7 +675,6 @@
     locateBtn.addEventListener("click", handleLocate);
     validateBtn.addEventListener("click", loadHistogram);
 
-    // Recherche de lieu (BAN) avec code postal
     placeInput.addEventListener("input", () => {
       const q = placeInput.value.trim();
       if (placeTimeout) clearTimeout(placeTimeout);
