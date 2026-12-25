@@ -16,67 +16,30 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     }
-    .spot-card:hover, .spot-card:active {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
-    }
-    .spot-main { min-width: 0; }
-    .spot-card-map {
-      grid-column: 1 / -1; width: 100%; height: 190px;
-      border-radius: 9px; border: 1px solid #d0dfd0; overflow: hidden;
-      cursor: grab; z-index: 0;
-    }
-    .spot-card-map:active { cursor: grabbing; }
-    .spot-card-hint { grid-column: 1 / -1; font-size: .78rem; color: #6a8a6a; margin-top: -5px; }
+    .spot-card:hover, .spot-card:active { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
+    .spot-main { flex: 1; min-width: 0; }
     .spot-name { font-weight: 600; font-size: 1rem; color: #1a2e1a; }
     .spot-coords { font-size: 0.8rem; color: #6a8a6a; margin-top: 2px; }
-    .spot-type {
-      display: inline-block; margin-top: 6px; background: #e0f0e0; color: #2d6a2d;
-      font-size: 0.78rem; font-weight: 500; padding: 2px 8px; border-radius: 10px;
-    }
-    .spot-notes-preview {
-      margin-top: 6px; font-size: 0.85rem; color: #3a5a3a;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .spot-arrow {
-      font-size: 1.2rem; color: #6a8a6a; flex-shrink: 0; align-self: center;
-    }
+    .spot-type { display: inline-block; margin-top: 6px; background: #e0f0e0; color: #2d6a2d; font-size: 0.78rem; font-weight: 500; padding: 2px 8px; border-radius: 10px; }
+    .spot-notes-preview { margin-top: 6px; font-size: 0.85rem; color: #3a5a3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spot-arrow { font-size: 1.2rem; color: #6a8a6a; flex-shrink: 0; align-self: center; }
 
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
-      align-items: flex-start; justify-content: center; padding: 16px;
-      z-index: 1000; overflow-y: auto;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
     .modal-overlay.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 640px;
-      margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-      animation: fadeIn 0.15s ease;
-    }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: fadeIn 0.15s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 16px 16px 8px; gap: 12px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 8px; gap: 12px; }
     .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
     .modal-header .sub { font-size: 0.9rem; color: #4a6a4a; margin-top: 2px; }
-    .close-btn {
-      background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px;
-      border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
-    }
+    .close-btn { background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
     .close-btn:hover { background: #d8e4d8; }
     .modal-body { padding: 16px; display: grid; gap: 12px; }
-    .modal-desc {
-      font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line;
-      background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0;
-    }
+    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0; }
     #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
-    .modal-actions a, .modal-actions button {
-      font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; text-decoration: none; cursor: pointer;
-    }
+    .modal-actions a, .modal-actions button { font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; text-decoration: none; cursor: pointer; }
     .btn-go { background: #2d6a2d; color: #fff; border: none; }
     .btn-go:hover { background: #1f4f1f; }
     .btn-edit { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; }
@@ -88,10 +51,7 @@
     .modal-form h3 { font-size: 1.1rem; margin-bottom: 12px; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.85rem; color: #4a6a4a; margin-bottom: 4px; }
-    .field input, .field textarea, .field select {
-      width: 100%; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid #b0c4b0; font-size: 0.95rem; font-family: inherit; background: #fff;
-    }
+    .field input, .field textarea, .field select { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; font-family: inherit; background: #fff; }
     .field textarea { min-height: 70px; resize: vertical; }
     #formMap { width: 100%; height: 180px; border-radius: 10px; border: 1px solid #d0dfd0; margin-top: 6px; display: none; }
     #formMap.visible { display: block; }
@@ -106,14 +66,13 @@
   <div class="controls">
     <button id="addHereBtn">📍 Ajouter ma position</button>
     <button id="addManualBtn" class="btn-secondary">➕ Ajouter un spot</button>
-    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
     <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
 
   <div id="status"></div>
   <div id="spotList" class="spot-list"></div>
 
-  <!-- MODALE 1 : Détail d'un spot avec carte -->
   <div class="modal-overlay" id="detailOverlay">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
@@ -137,17 +96,14 @@
     </div>
   </div>
 
-  <!-- MODALE 2 : Formulaire d'ajout / édition -->
   <div class="modal-overlay" id="formOverlay">
     <div class="modal">
       <div class="modal-form">
         <h3 id="formTitle">Ajouter un spot</h3>
-
         <div class="field">
           <label for="spotName">Nom du spot</label>
           <input type="text" id="spotName" placeholder="Ex. Affût du héron" />
         </div>
-
         <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div class="field">
             <label for="spotLat">Latitude</label>
@@ -158,9 +114,7 @@
             <input type="number" id="spotLng" step="0.0001" />
           </div>
         </div>
-
         <div id="formMap"></div>
-
         <div class="field" style="margin-top:10px;">
           <label for="spotType">Type</label>
           <select id="spotType">
@@ -172,12 +126,10 @@
             <option value="autre">Autre</option>
           </select>
         </div>
-
         <div class="field">
           <label for="spotNotes">Notes</label>
           <textarea id="spotNotes" placeholder="Remarques personnelles…"></textarea>
         </div>
-
         <div class="modal-actions" style="padding:12px 0 0 0;">
           <button id="formCancel" class="btn-secondary">Annuler</button>
           <button id="formSave" class="btn-go">Enregistrer</button>
@@ -218,7 +170,6 @@
     let currentDetailSpot = null;
     let modalMap = null;
     let modalMarker = null;
-    let spotCardMaps = [];
     let formMap = null;
     let formMarker = null;
 
@@ -228,10 +179,6 @@
     }
 
     function renderSpotList() {
-      // Détruire les anciennes instances Leaflet avant de reconstruire les fiches.
-      spotCardMaps.forEach(map => map.remove());
-      spotCardMaps = [];
-
       const spots = SHARED.getSpots();
       spotListEl.innerHTML = "";
       if (spots.length === 0) {
@@ -239,10 +186,9 @@
         return;
       }
 
-      spots.forEach((spot, index) => {
+      spots.forEach(spot => {
         const card = document.createElement("div");
         card.className = "spot-card";
-
         const main = document.createElement("div");
         main.className = "spot-main";
         main.innerHTML = `
@@ -251,47 +197,13 @@
           ${spot.type ? `<div class="spot-type">${SHARED.escapeHtml(spot.type)}</div>` : ""}
           ${spot.notes ? `<div class="spot-notes-preview">${SHARED.escapeHtml(spot.notes)}</div>` : ""}
         `;
-
         const arrow = document.createElement("div");
         arrow.className = "spot-arrow";
         arrow.textContent = "›";
-
-        const mapEl = document.createElement("div");
-        mapEl.className = "spot-card-map";
-        mapEl.id = `spot-card-map-${index}`;
-        mapEl.setAttribute("role", "img");
-        mapEl.setAttribute("aria-label", `Carte du spot ${spot.name || "Sans nom"}`);
-
-        const hint = document.createElement("div");
-        hint.className = "spot-card-hint";
-        hint.textContent = "Carte du spot · Touchez la fiche pour afficher les détails";
-
         card.appendChild(main);
         card.appendChild(arrow);
-        card.appendChild(mapEl);
-        card.appendChild(hint);
         card.addEventListener("click", () => openDetail(spot));
         spotListEl.appendChild(card);
-
-        // Chaque fiche possède sa propre carte, centrée sur ses coordonnées.
-        const map = L.map(mapEl, {
-          scrollWheelZoom: false,
-          dragging: true,
-          tap: true
-        }).setView([spot.lat, spot.lng], 14);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "© OpenStreetMap"
-        }).addTo(map);
-        L.marker([spot.lat, spot.lng])
-          .addTo(map)
-          .bindPopup(`<strong>${SHARED.escapeHtml(spot.name || "Sans nom")}</strong>`);
-
-        // Les interactions avec la carte ne doivent pas ouvrir la fiche modale.
-        L.DomEvent.disableClickPropagation(mapEl);
-        L.DomEvent.disableScrollPropagation(mapEl);
-        spotCardMaps.push(map);
-        requestAnimationFrame(() => map.invalidateSize());
       });
     }
 
@@ -299,17 +211,14 @@
       currentDetailSpot = spot;
       detailName.textContent = spot.name || "Sans nom";
       detailCoords.textContent = `${spot.lat.toFixed(4)}, ${spot.lng.toFixed(4)}` + (spot.type ? " · " + spot.type : "");
-
       if (spot.notes) {
         detailNotes.textContent = spot.notes;
         detailNotes.style.display = "block";
       } else {
         detailNotes.style.display = "none";
       }
-
       detailMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, spot.lat, spot.lng);
       detailNatLink.href = SHARED.buildUrl(SHARED.URLS.naturalist, spot.lat, spot.lng);
-
       detailOverlay.classList.add("open");
 
       setTimeout(() => {
@@ -391,7 +300,6 @@
       spotLng.value = spot?.lng ?? (presetLng !== undefined ? presetLng.toFixed(4) : "");
       spotType.value = spot?.type || "affût";
       spotNotes.value = spot?.notes || "";
-
       formOverlay.classList.add("open");
 
       const lat = parseFloat(spotLat.value);
@@ -432,14 +340,12 @@
         alert("Coordonnées hors limites.");
         return;
       }
-
       const data = {
         name: spotName.value.trim() || "Sans nom",
         lat, lng,
         type: spotType.value,
         notes: spotNotes.value.trim()
       };
-
       if (editingId) {
         SHARED.updateSpot(editingId, data);
         setStatus("Spot mis à jour.");
