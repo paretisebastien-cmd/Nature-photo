@@ -13,6 +13,25 @@
     .tab { flex: 1 1 auto; padding: 10px 8px; border: none; background: transparent; border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #3a5a3a; font-weight: 500; white-space: nowrap; }
     .tab.active { background: #2d6a2d; color: #fff; }
 
+    .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
+    .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
+    #placeInput { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
+    .place-suggestions {
+      position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8;
+      border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
+    }
+    .place-suggestions.open { display: block; }
+    .place-suggestion { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
+    .place-suggestion:last-child { border-bottom: none; }
+    .place-suggestion:hover { background: #f0f8f0; }
+    .place-badge {
+      background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 8px;
+      padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px;
+    }
+    .place-badge.visible { display: inline-flex; }
+    .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+
     .search-wrapper { position: relative; margin-bottom: 12px; display: none; }
     .search-wrapper.visible { display: block; }
     .search-input-row { display: flex; gap: 6px; }
@@ -42,9 +61,7 @@
     .badge-inat { background: #e0f0e0; color: #2d6a2d; }
     .badge-gbif { background: #e0e8f0; color: #2d4a6a; }
     .badge-ebird { background: #e8f0e0; color: #4a6a2d; }
-    .card.translating .common::after {
-      content: "⏳"; font-size: 0.75rem; margin-left: 4px;
-    }
+    .card.translating .common::after { content: "⏳"; font-size: 0.75rem; margin-left: 4px; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
     .modal-overlay.open { display: flex; }
@@ -76,6 +93,14 @@
     <button class="tab" id="tabEBird">🐦 Oiseaux (eBird)</button>
   </div>
 
+  <div class="place-row">
+    <div class="place-input-wrap">
+      <input type="text" id="placeInput" placeholder="🔍 Ville ou code postal (ex. 70210, Ambiévillers)" autocomplete="off" />
+      <div class="place-suggestions" id="placeSuggestions"></div>
+    </div>
+    <span class="place-badge" id="placeBadge"></span>
+  </div>
+
   <div class="search-wrapper" id="searchWrapper">
     <div class="search-input-row">
       <input type="text" id="plantSearch" placeholder="🔍 Rechercher une espèce (tapez puis sélectionnez dans la liste)" autocomplete="off" />
@@ -85,7 +110,7 @@
   </div>
 
   <div class="controls">
-    <button id="locateBtn">📍 Me localiser et chercher</button>
+    <button id="locateBtn">📍 Autour de moi (GPS)</button>
     <select id="radiusSelect">
       <option value="5">Rayon 5 km</option>
       <option value="10" selected>Rayon 10 km</option>
@@ -100,7 +125,7 @@
     <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:#3a5a3a;cursor:pointer;">
       <input type="checkbox" id="ebirdToggle" checked /> eBird
     </label>
-    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
     <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
 
@@ -152,6 +177,10 @@
     const gbifToggle = document.getElementById("gbifToggle");
     const ebirdToggle = document.getElementById("ebirdToggle");
 
+    const placeInput = document.getElementById("placeInput");
+    const placeSuggestions = document.getElementById("placeSuggestions");
+    const placeBadge = document.getElementById("placeBadge");
+
     const tabFaune = document.getElementById("tabFaune");
     const tabPlantesRecent = document.getElementById("tabPlantesRecent");
     const tabPlantesAll = document.getElementById("tabPlantesAll");
@@ -183,10 +212,11 @@
     let selectedTaxonName = null;
     let selectedTaxonSci = null;
     let lastCoords = null;
+    let currentPlace = null;
     let suggestTimeout = null;
+    let placeTimeout = null;
 
     const translationCache = {};
-
     const escapeHtml = SHARED.escapeHtml;
 
     function setStatus(msg, isError = false) {
@@ -241,42 +271,27 @@
       return out;
     }
 
-    // Traduction via l'API taxa d'iNaturalist (nom scientifique -> nom français + photo)
     async function translateSciName(sciName) {
       if (!sciName) return null;
       const key = cleanSciName(sciName);
       if (translationCache[key]) return translationCache[key];
-
       try {
-        const params = new URLSearchParams({
-          q: sciName,
-          locale: "fr",
-          per_page: 5
-        });
+        const params = new URLSearchParams({ q: sciName, locale: "fr", per_page: 5 });
         const res = await fetch(`${TAXA_API}?${params.toString()}`);
         if (!res.ok) return null;
         const data = await res.json();
         const results = data.results || [];
         const match = results.find(t => cleanSciName(t.name || "") === key) || results[0];
         if (!match) return null;
-
         const frName = getCommonName(match);
-        const photo = match.default_photo?.square_url
-          ? match.default_photo.square_url.replace("square", "medium")
-          : null;
-        const photoLarge = match.default_photo?.square_url
-          ? match.default_photo.square_url.replace("square", "large")
-          : null;
-
+        const photo = match.default_photo?.square_url ? match.default_photo.square_url.replace("square", "medium") : null;
+        const photoLarge = match.default_photo?.square_url ? match.default_photo.square_url.replace("square", "large") : null;
         const info = { fr: frName, photo, photoLarge };
         translationCache[key] = info;
         return info;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
-    // Rendu immédiat, puis traduction progressive sans bloquer
     function renderObservations(observations) {
       resultsEl.innerHTML = "";
       if (!observations || observations.length === 0) {
@@ -331,7 +346,6 @@
         card.addEventListener("click", () => openModal(obs));
         resultsEl.appendChild(card);
 
-        // Traduction progressive pour les sources non iNaturalist
         if (obs.source !== "inat") {
           const key = cleanSciName(sciName);
           if (key && !translationCache[key] && !seenTranslations.has(key)) {
@@ -346,7 +360,6 @@
                 obs.taxon = obs.taxon || {};
                 obs.taxon.preferred_common_name = infoTrans.fr;
                 commonEl.innerHTML = `${escapeHtml(infoTrans.fr)} ${badge}`;
-                // Mise à jour de la modale si ouverte sur cet obs
                 if (modalOverlay.classList.contains("open") && modalSci.textContent === sciName) {
                   modalCommon.textContent = infoTrans.fr;
                 }
@@ -600,7 +613,7 @@
 
     async function runSearchForCurrentCoords() {
       if (!lastCoords) {
-        setStatus("Position inconnue : cliquez d'abord sur « Me localiser ».", true);
+        setStatus("Position inconnue : cliquez sur « Autour de moi » ou choisissez une ville.", true);
         return;
       }
       const { latitude, longitude } = lastCoords;
@@ -618,6 +631,7 @@
       if (currentMode === "plantesAll") label = "espèces de plantes connues autour de vous";
       if (currentMode === "ebird") label = "oiseaux (iNaturalist + GBIF + eBird, 10 derniers jours)";
       if (selectedTaxonName) label = `« ${selectedTaxonName} »`;
+      if (currentPlace) label += ` — autour de ${currentPlace}`;
 
       setStatus(`Recherche : ${label} — rayon ${radius} km…`);
 
@@ -686,6 +700,9 @@
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           lastCoords = position.coords;
+          currentPlace = null;
+          placeBadge.classList.remove("visible");
+          SHARED.saveLastPlace(null);
           locateBtn.disabled = false;
           await runSearchForCurrentCoords();
         },
@@ -701,17 +718,54 @@
       );
     }
 
+    // --- Recherche de lieu (BAN) ---
+    placeInput.addEventListener("input", () => {
+      const q = placeInput.value.trim();
+      if (placeTimeout) clearTimeout(placeTimeout);
+      if (q.length < 2) { placeSuggestions.classList.remove("open"); return; }
+      placeTimeout = setTimeout(async () => {
+        try {
+          const results = await SHARED.searchPlace(q);
+          placeSuggestions.innerHTML = "";
+          if (!results.length) { placeSuggestions.classList.remove("open"); return; }
+          results.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "place-suggestion";
+            div.textContent = r.label;
+            div.addEventListener("click", async () => {
+              placeInput.value = r.label;
+              placeSuggestions.classList.remove("open");
+              lastCoords = { latitude: r.lat, longitude: r.lng };
+              currentPlace = `${r.name} (${r.postcode})`;
+              placeBadge.innerHTML = `Recherche autour de : <strong>${SHARED.escapeHtml(r.label)}</strong> <button title="Effacer">✕</button>`;
+              placeBadge.classList.add("visible");
+              placeBadge.querySelector("button").addEventListener("click", () => {
+                currentPlace = null;
+                placeBadge.classList.remove("visible");
+                placeInput.value = "";
+                SHARED.saveLastPlace(null);
+              });
+              SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
+              await runSearchForCurrentCoords();
+            });
+            placeSuggestions.appendChild(div);
+          });
+          placeSuggestions.classList.add("open");
+        } catch (e) {
+          placeSuggestions.classList.remove("open");
+        }
+      }, 300);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
+    });
+
     async function fetchSuggestions(query) {
-      const params = new URLSearchParams({
-        q: query, locale: "fr", per_page: 10
-      });
-      if (currentMode === "plantes10" || currentMode === "plantesAll") {
-        params.append("taxon_id", PLANTAE_ID);
-      } else if (currentMode === "faune10") {
-        params.append("without_taxon_id", PLANTAE_ID);
-      } else if (currentMode === "ebird") {
-        params.append("taxon_id", AVES_ID);
-      }
+      const params = new URLSearchParams({ q: query, locale: "fr", per_page: 10 });
+      if (currentMode === "plantes10" || currentMode === "plantesAll") params.append("taxon_id", PLANTAE_ID);
+      else if (currentMode === "faune10") params.append("without_taxon_id", PLANTAE_ID);
+      else if (currentMode === "ebird") params.append("taxon_id", AVES_ID);
       const url = `${AUTOCOMPLETE_API}?${params.toString()}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error("Erreur autocomplete");
@@ -802,10 +856,10 @@
       else plantSearch.placeholder = "🔍 Rechercher une plante (sélectionnez dans la liste)";
 
       resultsEl.innerHTML = "";
-      if (mode === "faune10") setStatus("Onglet Faune (10 derniers jours). Cliquez sur « Me localiser ».");
-      if (mode === "plantes10") setStatus("Onglet Plantes (10 derniers jours). Cliquez sur « Me localiser » ou recherchez une plante.");
-      if (mode === "plantesAll") setStatus("Onglet Plantes (toutes périodes). Cliquez sur « Me localiser » ou recherchez une plante.");
-      if (mode === "ebird") setStatus("Onglet Oiseaux (iNaturalist + GBIF + eBird). Cliquez sur « Me localiser ».");
+      if (mode === "faune10") setStatus("Onglet Faune (10 derniers jours). Cliquez sur « Autour de moi » ou choisissez une ville.");
+      if (mode === "plantes10") setStatus("Onglet Plantes (10 derniers jours). Cliquez sur « Autour de moi » ou choisissez une ville.");
+      if (mode === "plantesAll") setStatus("Onglet Plantes (toutes périodes). Cliquez sur « Autour de moi » ou choisissez une ville.");
+      if (mode === "ebird") setStatus("Onglet Oiseaux (iNaturalist + GBIF + eBird). Cliquez sur « Autour de moi » ou choisissez une ville.");
 
       if (lastCoords) runSearchForCurrentCoords();
     }
@@ -823,10 +877,17 @@
       if (lastCoords) runSearchForCurrentCoords();
     });
 
-    setStatus("Cliquez sur « Me localiser » pour chercher autour de vous.");
-    if (typeof SHARED.initBackupBanner === "function") {
-      SHARED.initBackupBanner();
-    }
+    // Init : coordonnées URL ou dernier lieu
+    (async function init() {
+      if (typeof SHARED.initBackupBanner === "function") SHARED.initBackupBanner();
+      const urlCoords = SHARED.getUrlCoords();
+      if (urlCoords) {
+        lastCoords = urlCoords;
+        await runSearchForCurrentCoords();
+      } else {
+        setStatus("Cliquez sur « Autour de moi » ou tapez une ville / code postal.");
+      }
+    })();
   </script>
 
   <script>
