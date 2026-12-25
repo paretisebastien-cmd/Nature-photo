@@ -40,6 +40,7 @@
     <a class="btn-secondary" href="index.html">🏠 Accueil</a>
     <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
     <a class="btn-secondary" href="journal.html">📓 Journal</a>
+    <a class="btn-secondary" href="pieges.html">📷 Pièges</a>
   </div>
 
   <div id="status"></div>
@@ -55,14 +56,22 @@
       </label>
     </div>
     <div class="info-box">
-      L'export contient vos spots, votre journal et vos réglages dans un seul fichier JSON.
-      L'import fusionne les spots et le journal, et remplace les réglages (clé eBird incluse).
+      L'export contient vos spots, votre journal, vos pièges et vos réglages dans un seul fichier JSON.
+      L'import fusionne les spots, le journal et les pièges, et remplace les réglages (clé eBird incluse).
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📷 Mes pièges photo</h2>
+    <div class="stats" id="piegeStats"></div>
+    <div class="btn-row">
+      <a class="btn-secondary" href="pieges.html">Gérer mes pièges</a>
     </div>
   </div>
 
   <div class="section">
     <h2>💾 Sauvegarde automatique dans un fichier local</h2>
-    <p>Choisissez une fois un fichier JSON dans vos Documents. L'application le met à jour automatiquement à chaque modification (spots, journal, réglages).</p>
+    <p>Choisissez une fois un fichier JSON dans vos Documents. L'application le met à jour automatiquement à chaque modification (spots, journal, pièges, réglages).</p>
     <div class="btn-row">
       <button id="chooseFileBtn">📁 Choisir le fichier de sauvegarde</button>
       <button id="writeNowBtn" class="btn-secondary">✍️ Écrire maintenant</button>
@@ -126,7 +135,7 @@
 
   <div class="section">
     <h2>🗑️ Zone sensible</h2>
-    <p>Efface définitivement les spots, le journal et les réglages stockés sur cet appareil.</p>
+    <p>Efface définitivement les spots, le journal, les pièges et les réglages stockés sur cet appareil.</p>
     <div class="btn-row">
       <button id="clearAllBtn" class="btn-danger">Effacer toutes mes données</button>
     </div>
@@ -143,15 +152,34 @@
     function refreshStats() {
       const spots = SHARED.getSpots();
       const journal = SHARED.getJournal();
+      const pieges = SHARED.getPieges();
       const last = SHARED.getSetting("lastBackupDate", null);
       const lastTxt = last ? new Date(last).toLocaleString("fr-FR") : "jamais";
       document.getElementById("dataStats").innerHTML = `
         <div class="stat"><strong>${spots.length}</strong> spot(s)</div>
         <div class="stat"><strong>${journal.length}</strong> sortie(s)</div>
+        <div class="stat"><strong>${pieges.length}</strong> piège(s)</div>
         <div class="stat">Dernière sauvegarde : <strong>${lastTxt}</strong></div>
       `;
       document.getElementById("lastBackupInfo").textContent =
         last ? `Dernière sauvegarde : ${lastTxt}` : "Aucune sauvegarde effectuée pour le moment.";
+
+      const actifs = pieges.filter(p => p.actif !== false);
+      const today = new Date().toISOString().split("T")[0];
+      const late = pieges.filter(p => p.actif !== false && p.releve && p.releve < today);
+      const next = actifs
+        .filter(p => p.releve && p.releve >= today)
+        .sort((a, b) => a.releve.localeCompare(b.releve))[0];
+
+      let html = `<div class="stat"><strong>${actifs.length}</strong> piège(s) actif(s)</div>`;
+      if (next) {
+        const d = new Date(next.releve + "T12:00:00").toLocaleDateString("fr-FR");
+        html += `<div class="stat">Prochain relevé : <strong>${d}</strong> (${SHARED.escapeHtml(next.name || "Sans nom")})</div>`;
+      }
+      if (late.length) {
+        html += `<div class="stat" style="background:#fdecec;color:#8b1a1a;"><strong>${late.length}</strong> à relever</div>`;
+      }
+      document.getElementById("piegeStats").innerHTML = html;
     }
 
     function loadSettings() {
@@ -172,7 +200,7 @@
       if (!file) return;
       try {
         const res = await SHARED.importBackup(file);
-        setStatus(`Import : ${res.spotsAdded} spot(s), ${res.journalAdded} sortie(s) ajoutés.`);
+        setStatus(`Import : ${res.spotsAdded} spot(s), ${res.journalAdded} sortie(s), ${res.piegesAdded} piège(s) ajoutés.`);
         loadSettings();
         refreshStats();
       } catch (err) {
@@ -317,7 +345,7 @@
     });
 
     document.getElementById("clearAllBtn").addEventListener("click", () => {
-      if (!confirm("Effacer TOUTES vos données locales (spots + journal + réglages) ?")) return;
+      if (!confirm("Effacer TOUTES vos données locales (spots + journal + pièges + réglages) ?")) return;
       if (!confirm("Confirmez une dernière fois : cette action est irréversible.")) return;
       SHARED.clearAllData();
       setStatus("Toutes les données locales ont été effacées.");
