@@ -133,7 +133,6 @@ const SHARED = {
   setSetting(key, value) {
     const s = this.getSettings();
     s[key] = value;
-    // Évite la boucle infinie si on met à jour lastFileWrite
     if (key === "lastFileWrite" || key === "lastBackupDate") {
       localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(s));
     } else {
@@ -213,9 +212,9 @@ const SHARED = {
             localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(merged));
           }
 
+          // ⚠️ Modification : l'import écrase les réglages existants (clé eBird incluse)
           if (data.settings && typeof data.settings === "object") {
-            const existing = this.getSettings();
-            localStorage.setItem(this.SETTINGS_KEY, JSON.stringify({ ...data.settings, ...existing }));
+            localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(data.settings));
           }
 
           this.triggerAutoBackup();
@@ -362,11 +361,10 @@ const SHARED = {
     }));
   },
 
-  // --- Sauvegarde automatique fichier local (File System Access API) ---
+  // --- Sauvegarde automatique fichier local ---
   _backupHandle: null,
 
   async initAutoBackupHandle() {
-    // Récupère le handle stocké en IndexedDB si déjà autorisé
     if (!("showSaveFilePicker" in window)) return null;
     if (this._backupHandle) return this._backupHandle;
 
@@ -418,7 +416,6 @@ const SHARED = {
   },
 
   async triggerAutoBackup() {
-    // Sauvegarde dans le fichier local si un handle est actif et autorisé
     if (!("showSaveFilePicker" in window)) return;
     try {
       let handle = this._backupHandle;
