@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .btn-validate { background: #1f4f1f; color: #fff; font-weight: 600; }
+    .btn-validate:hover { background: #153815; }
     .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
     .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
     #placeInput { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
@@ -129,6 +131,7 @@
 
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
+    <button id="validateBtn" class="btn-validate">🔍 Valider</button>
     <select id="radiusSelect">
       <option value="10">Rayon 10 km</option>
       <option value="25" selected>Rayon 25 km</option>
@@ -177,6 +180,7 @@
     const suggestionsBox = document.getElementById("suggestions");
     const clearSpecies = document.getElementById("clearSpecies");
     const locateBtn = document.getElementById("locateBtn");
+    const validateBtn = document.getElementById("validateBtn");
     const radiusSelect = document.getElementById("radiusSelect");
     const groupPills = document.getElementById("groupPills");
 
@@ -227,8 +231,7 @@
       selectedTaxon = null;
       speciesSearch.value = "";
       suggestionsBox.classList.remove("open");
-      if (lastCoords) loadHistogram();
-      else setStatus("Groupe sélectionné. Cliquez sur « Autour de moi » ou choisissez une ville.");
+      setStatus("Groupe sélectionné. Cliquez sur « 🔍 Valider » pour lancer la recherche.");
     });
 
     async function fetchSuggestions(query) {
@@ -264,7 +267,7 @@
           selectedTaxon = taxon;
           speciesSearch.value = commonName;
           suggestionsBox.classList.remove("open");
-          if (lastCoords) loadHistogram();
+          setStatus("Espèce sélectionnée. Cliquez sur « 🔍 Valider » pour lancer la recherche.");
         });
         suggestionsBox.appendChild(item);
       });
@@ -286,8 +289,6 @@
       speciesSearch.value = "";
       selectedTaxon = null;
       suggestionsBox.classList.remove("open");
-      if (lastCoords) loadHistogram();
-      else resultEl.innerHTML = "";
     });
 
     document.addEventListener("click", (e) => {
@@ -425,10 +426,6 @@
       `;
     }
 
-    radiusSelect.addEventListener("change", () => {
-      if (lastCoords) loadHistogram();
-    });
-
     function handleLocate() {
       if (!navigator.geolocation) {
         setStatus("La géolocalisation n'est pas supportée.", true);
@@ -458,6 +455,7 @@
     }
 
     locateBtn.addEventListener("click", handleLocate);
+    validateBtn.addEventListener("click", loadHistogram);
 
     // Recherche de lieu (BAN) avec code postal
     placeInput.addEventListener("input", () => {
@@ -491,7 +489,7 @@
                 SHARED.saveLastPlace(null);
               });
               SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
-              await loadHistogram();
+              setStatus("Lieu défini. Ajustez rayon/groupe puis cliquez sur « 🔍 Valider ».");
             });
             placeSuggestions.appendChild(div);
           });
@@ -505,7 +503,15 @@
     });
 
     SHARED.initBackupBanner();
-    setStatus("Choisissez un groupe ou une espèce, puis cliquez sur « Autour de moi » ou tapez une ville.");
+    setStatus("Choisissez un lieu (GPS ou ville), un groupe ou une espèce, puis cliquez sur « 🔍 Valider ».");
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
