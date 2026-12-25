@@ -14,23 +14,15 @@
     .spot-card {
       background: #fff; border-radius: 10px; padding: 12px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-      display: grid; gap: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     }
-    .spot-main { min-width: 0; cursor: pointer; }
-    .spot-main:hover .spot-name { text-decoration: underline; }
-    .spot-map {
-      width: 100%; height: 190px; border-radius: 9px;
-      border: 1px solid #d0dfd0; overflow: hidden;
+    .spot-card:hover, .spot-card:active {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
     }
-    .spot-card-actions {
-      display: flex; justify-content: flex-end; align-items: center;
-      gap: 8px; flex-wrap: wrap;
-    }
-    .spot-open-detail {
-      display: inline-block; border: 1px solid #c8dcc8; background: #eef3ee;
-      color: #1a2e1a; border-radius: 8px; padding: 7px 10px;
-      cursor: pointer; font-size: .85rem; text-decoration: none;
-    }
+    .spot-main { flex: 1; min-width: 0; }
     .spot-name { font-weight: 600; font-size: 1rem; color: #1a2e1a; }
     .spot-coords { font-size: 0.8rem; color: #6a8a6a; margin-top: 2px; }
     .spot-type {
@@ -219,7 +211,6 @@
     let currentDetailSpot = null;
     let modalMap = null;
     let modalMarker = null;
-    const spotMaps = new Map();
     let formMap = null;
     let formMarker = null;
 
@@ -229,10 +220,6 @@
     }
 
     function renderSpotList() {
-      // Détruire les cartes précédentes avant de reconstruire la liste.
-      spotMaps.forEach(map => map.remove());
-      spotMaps.clear();
-
       const spots = SHARED.getSpots();
       spotListEl.innerHTML = "";
       if (spots.length === 0) {
@@ -240,54 +227,27 @@
         return;
       }
 
-      spots.forEach((spot, index) => {
-        const card = document.createElement("article");
+      spots.forEach(spot => {
+        const card = document.createElement("div");
         card.className = "spot-card";
 
         const main = document.createElement("div");
         main.className = "spot-main";
         main.innerHTML = `
           <div class="spot-name">${SHARED.escapeHtml(spot.name || "Sans nom")}</div>
-          <div class="spot-coords">${Number(spot.lat).toFixed(4)}, ${Number(spot.lng).toFixed(4)}</div>
+          <div class="spot-coords">${spot.lat.toFixed(4)}, ${spot.lng.toFixed(4)}</div>
           ${spot.type ? `<div class="spot-type">${SHARED.escapeHtml(spot.type)}</div>` : ""}
           ${spot.notes ? `<div class="spot-notes-preview">${SHARED.escapeHtml(spot.notes)}</div>` : ""}
         `;
-        main.addEventListener("click", () => openDetail(spot));
 
-        const mapEl = document.createElement("div");
-        mapEl.className = "spot-map";
-        mapEl.id = `spot-map-${index}`;
+        const arrow = document.createElement("div");
+        arrow.className = "spot-arrow";
+        arrow.textContent = "›";
 
-        const actions = document.createElement("div");
-        actions.className = "spot-card-actions";
-
-        const detailButton = document.createElement("button");
-        detailButton.className = "spot-open-detail";
-        detailButton.type = "button";
-        detailButton.textContent = "Détails du spot";
-        detailButton.addEventListener("click", () => openDetail(spot));
-
-        const directionsLink = document.createElement("a");
-        directionsLink.className = "spot-open-detail";
-        directionsLink.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(spot.lat)},${encodeURIComponent(spot.lng)}`;
-        directionsLink.target = "_blank";
-        directionsLink.rel = "noopener";
-        directionsLink.textContent = "Itinéraire";
-
-        actions.append(detailButton, directionsLink);
-        card.append(main, mapEl, actions);
+        card.appendChild(main);
+        card.appendChild(arrow);
+        card.addEventListener("click", () => openDetail(spot));
         spotListEl.appendChild(card);
-
-        // Une carte Leaflet indépendante pour chaque spot.
-        const map = L.map(mapEl, { scrollWheelZoom: false }).setView([spot.lat, spot.lng], 14);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "© OpenStreetMap"
-        }).addTo(map);
-        L.marker([spot.lat, spot.lng])
-          .addTo(map)
-          .bindPopup(`<strong>${SHARED.escapeHtml(spot.name || "Sans nom")}</strong>`);
-        spotMaps.set(mapEl.id, map);
       });
     }
 
