@@ -32,8 +32,7 @@
     .place-badge.visible { display: inline-flex; }
     .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
 
-    .search-wrapper { position: relative; margin-bottom: 12px; display: none; }
-    .search-wrapper.visible { display: block; }
+    .search-wrapper { position: relative; margin-bottom: 12px; }
     .search-input-row { display: flex; gap: 6px; }
     #plantSearch { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
     #clearSearch { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; border-radius: 8px; width: 42px; font-size: 1rem; cursor: pointer; }
@@ -84,20 +83,20 @@
 </head>
 <body>
   <h1>🐾 Naturalist</h1>
-  <p class="subtitle">Faune & plantes autour de vous · iNaturalist + GBIF + eBird</p>
+  <p class="subtitle">Faune, plantes & oiseaux autour de vous · iNaturalist + GBIF + eBird</p>
 
   <div class="backup-banner" id="backupBanner"></div>
 
+  <!-- 3 onglets seulement -->
   <div class="tabs">
-    <button class="tab active" id="tabFaune">🐾 Faune (10 j)</button>
-    <button class="tab" id="tabPlantesRecent">🌱 Plantes (10 j)</button>
-    <button class="tab" id="tabPlantesAll">🌿 Plantes (toutes)</button>
-    <button class="tab" id="tabEBird">🐦 Oiseaux (eBird)</button>
+    <button class="tab active" id="tabFaune">🐾 Faune</button>
+    <button class="tab" id="tabPlantes">🌿 Plantes</button>
+    <button class="tab" id="tabOiseaux">🐦 Oiseaux (eBird)</button>
   </div>
 
   <div class="place-row">
     <div class="place-input-wrap">
-      <input type="text" id="placeInput" placeholder="🔍 Ville ou code postal (ex. 70210, Ambiévillers)" autocomplete="off" />
+      <input type="text" id="placeInput" placeholder="🔍 Ville ou code postal (ex. 70210)" autocomplete="off" />
       <div class="place-suggestions" id="placeSuggestions"></div>
     </div>
     <span class="place-badge" id="placeBadge"></span>
@@ -114,6 +113,13 @@
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
     <button id="validateBtn" class="btn-validate">🔍 Valider la recherche</button>
+
+    <!-- Période : 10 jours ou toutes périodes -->
+    <select id="periodSelect">
+      <option value="10">10 derniers jours</option>
+      <option value="all">Toutes périodes</option>
+    </select>
+
     <select id="radiusSelect">
       <option value="5">Rayon 5 km</option>
       <option value="10" selected>Rayon 10 km</option>
@@ -122,6 +128,7 @@
       <option value="100">Rayon 100 km</option>
       <option value="200">Rayon 200 km</option>
     </select>
+
     <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:#3a5a3a;cursor:pointer;">
       <input type="checkbox" id="gbifToggle" checked /> GBIF
     </label>
@@ -175,6 +182,7 @@
 
     const locateBtn = document.getElementById("locateBtn");
     const validateBtn = document.getElementById("validateBtn");
+    const periodSelect = document.getElementById("periodSelect");
     const radiusSelect = document.getElementById("radiusSelect");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
@@ -186,9 +194,8 @@
     const placeBadge = document.getElementById("placeBadge");
 
     const tabFaune = document.getElementById("tabFaune");
-    const tabPlantesRecent = document.getElementById("tabPlantesRecent");
-    const tabPlantesAll = document.getElementById("tabPlantesAll");
-    const tabEBird = document.getElementById("tabEBird");
+    const tabPlantes = document.getElementById("tabPlantes");
+    const tabOiseaux = document.getElementById("tabOiseaux");
 
     const searchWrapper = document.getElementById("searchWrapper");
     const plantSearch = document.getElementById("plantSearch");
@@ -211,7 +218,7 @@
 
     let map = null;
     let marker = null;
-    let currentMode = "faune10";
+    let currentCategory = "faune"; // 'faune' | 'plantes' | 'oiseaux'
     let selectedTaxonId = null;
     let selectedTaxonName = null;
     let selectedTaxonSci = null;
@@ -226,6 +233,10 @@
     function setStatus(msg, isError = false) {
       statusEl.textContent = msg;
       statusEl.className = isError ? "error" : "";
+    }
+
+    function getPeriod() {
+      return periodSelect.value; // "10" ou "all"
     }
 
     function getCommonName(taxon) {
@@ -300,10 +311,10 @@
       resultsEl.innerHTML = "";
       if (!observations || observations.length === 0) {
         let label = "d'observations";
-        if (currentMode === "faune10") label = "d'observations de faune";
-        if (currentMode.startsWith("plantes")) label = "de plantes";
-        if (currentMode === "ebird") label = "d'oiseaux";
-        resultsEl.innerHTML = `<div class="empty">Aucun résultat ${label} dans ce rayon. Essayez un rayon plus large ou une autre espèce.</div>`;
+        if (currentCategory === "faune") label = "d'observations de faune";
+        if (currentCategory === "plantes") label = "de plantes";
+        if (currentCategory === "oiseaux") label = "d'oiseaux";
+        resultsEl.innerHTML = `<div class="empty">Aucun résultat ${label} dans ce rayon. Essayez un rayon plus large, une autre période ou une autre espèce.</div>`;
         return;
       }
 
@@ -484,6 +495,7 @@
     modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
 
     async function fetchInatNearby(lat, lng, radiusKm) {
+      const period = getPeriod();
       const params = new URLSearchParams({
         lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radiusKm,
         per_page: 50, order_by: "observed_on", locale: "fr"
@@ -492,19 +504,19 @@
       if (selectedTaxonId) {
         params.append("taxon_id", selectedTaxonId);
       } else {
-        if (currentMode === "faune10") params.append("without_taxon_id", PLANTAE_ID);
-        else if (currentMode === "plantes10" || currentMode === "plantesAll") params.append("taxon_id", PLANTAE_ID);
-        else if (currentMode === "ebird") params.append("taxon_id", AVES_ID);
+        if (currentCategory === "faune") params.append("without_taxon_id", PLANTAE_ID);
+        else if (currentCategory === "plantes") params.append("taxon_id", PLANTAE_ID);
+        else if (currentCategory === "oiseaux") params.append("taxon_id", AVES_ID);
         else return [];
       }
 
-      if (currentMode === "faune10" || currentMode === "plantes10" || currentMode === "ebird") {
+      if (period === "10") {
         const d = new Date(); d.setDate(d.getDate() - 10);
         params.append("d1", d.toISOString().split("T")[0]);
         params.append("quality_grade", "research");
-      } else if (currentMode === "plantesAll") {
+      } else if (period === "all") {
         params.append("order_by", "species_guess");
-      } else return [];
+      }
 
       const url = `${API_BASE}?${params.toString()}`;
       const response = await fetch(url);
@@ -530,19 +542,20 @@
     }
 
     async function fetchGbifNearby(lat, lng, radiusKm) {
+      const period = getPeriod();
       const geoDistance = `${lat.toFixed(4)},${lng.toFixed(4)},${radiusKm}km`;
       const params = new URLSearchParams({
         geoDistance: geoDistance, hasCoordinate: "true", limit: 50,
         notDatasetKey: INAT_GBIF_DATASET
       });
 
-      if (currentMode === "plantes10" || currentMode === "plantesAll") {
+      if (currentCategory === "plantes") {
         params.append("taxonKey", "6");
-      } else if (currentMode === "ebird") {
+      } else if (currentCategory === "oiseaux") {
         params.append("taxonKey", "3");
       }
 
-      if (currentMode === "faune10" || currentMode === "plantes10" || currentMode === "ebird") {
+      if (period === "10") {
         const d = new Date(); d.setDate(d.getDate() - 10);
         const d1 = d.toISOString().split("T")[0];
         const today = new Date().toISOString().split("T")[0];
@@ -555,7 +568,7 @@
       const data = await response.json();
 
       let results = data.results || [];
-      if (currentMode === "faune10" && !selectedTaxonId) {
+      if (currentCategory === "faune" && !selectedTaxonId) {
         results = results.filter(o => o.kingdomKey !== 6);
       }
 
@@ -622,6 +635,7 @@
       }
       const { latitude, longitude } = lastCoords;
       const radius = parseInt(radiusSelect.value, 10);
+      const period = getPeriod();
 
       const typed = plantSearch.value.trim();
       if (typed && !selectedTaxonId) {
@@ -629,12 +643,12 @@
         return;
       }
 
-      let label = "observations";
-      if (currentMode === "faune10") label = "observations de faune (10 derniers jours)";
-      if (currentMode === "plantes10") label = "plantes (10 derniers jours)";
-      if (currentMode === "plantesAll") label = "espèces de plantes connues autour de vous";
-      if (currentMode === "ebird") label = "oiseaux (iNaturalist + GBIF + eBird, 10 derniers jours)";
-      if (selectedTaxonName) label = `« ${selectedTaxonName} »`;
+      let label = currentCategory;
+      if (currentCategory === "faune") label = "faune";
+      if (currentCategory === "plantes") label = "plantes";
+      if (currentCategory === "oiseaux") label = "oiseaux";
+      label += period === "10" ? " (10 derniers jours)" : " (toutes périodes)";
+      if (selectedTaxonName) label += ` — « ${selectedTaxonName} »`;
       if (currentPlace) label += ` — autour de ${currentPlace}`;
 
       setStatus(`Recherche : ${label} — rayon ${radius} km…`);
@@ -642,13 +656,16 @@
       try {
         let promises = [];
 
-        if (currentMode === "ebird") {
+        if (currentCategory === "oiseaux") {
           promises.push(fetchInatNearby(latitude, longitude, radius).catch(() => []));
           if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(() => []));
-          if (ebirdToggle.checked) promises.push(fetchEBirdDirect(latitude, longitude, radius, 10).catch(err => {
-            console.warn("eBird indisponible :", err.message);
-            return [];
-          }));
+          if (ebirdToggle.checked && period === "10") {
+            promises.push(fetchEBirdDirect(latitude, longitude, radius, 10).catch(err => {
+              console.warn("eBird indisponible :", err.message);
+              return [];
+            }));
+          }
+          // eBird ne fournit que le récent : en mode "toutes périodes", on garde iNat + GBIF.
         } else {
           promises.push(fetchInatNearby(latitude, longitude, radius));
           if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
@@ -753,7 +770,7 @@
                 SHARED.saveLastPlace(null);
               });
               SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
-              setStatus("Lieu défini. Ajustez rayon/sources puis cliquez sur « 🔍 Valider la recherche ».");
+              setStatus("Lieu défini. Ajustez période/rayon/sources puis cliquez sur « 🔍 Valider la recherche ».");
             });
             placeSuggestions.appendChild(div);
           });
@@ -770,9 +787,9 @@
 
     async function fetchSuggestions(query) {
       const params = new URLSearchParams({ q: query, locale: "fr", per_page: 10 });
-      if (currentMode === "plantes10" || currentMode === "plantesAll") params.append("taxon_id", PLANTAE_ID);
-      else if (currentMode === "faune10") params.append("without_taxon_id", PLANTAE_ID);
-      else if (currentMode === "ebird") params.append("taxon_id", AVES_ID);
+      if (currentCategory === "plantes") params.append("taxon_id", PLANTAE_ID);
+      else if (currentCategory === "faune") params.append("without_taxon_id", PLANTAE_ID);
+      else if (currentCategory === "oiseaux") params.append("taxon_id", AVES_ID);
       const url = `${AUTOCOMPLETE_API}?${params.toString()}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error("Erreur autocomplete");
@@ -845,10 +862,10 @@
       if (!searchWrapper.contains(e.target)) suggestionsBox.classList.remove("open");
     });
 
-    function setActiveTab(activeTab, mode) {
-      [tabFaune, tabPlantesRecent, tabPlantesAll, tabEBird].forEach(t => t.classList.remove("active"));
+    function setActiveCategory(category, activeTab) {
+      [tabFaune, tabPlantes, tabOiseaux].forEach(t => t.classList.remove("active"));
       activeTab.classList.add("active");
-      currentMode = mode;
+      currentCategory = category;
 
       selectedTaxonId = null;
       selectedTaxonName = null;
@@ -856,30 +873,37 @@
       plantSearch.value = "";
       suggestionsBox.classList.remove("open");
 
-      searchWrapper.classList.add("visible");
-      if (mode === "ebird") plantSearch.placeholder = "🔍 Rechercher un oiseau (sélectionnez dans la liste)";
-      else if (mode === "faune10") plantSearch.placeholder = "🔍 Rechercher un animal (sélectionnez dans la liste)";
-      else plantSearch.placeholder = "🔍 Rechercher une plante (sélectionnez dans la liste)";
+      if (category === "oiseaux") {
+        plantSearch.placeholder = "🔍 Rechercher un oiseau (sélectionnez dans la liste)";
+        periodSelect.value = "10";
+        ebirdToggle.disabled = false;
+      } else if (category === "faune") {
+        plantSearch.placeholder = "🔍 Rechercher un animal (sélectionnez dans la liste)";
+        ebirdToggle.disabled = true;
+      } else {
+        plantSearch.placeholder = "🔍 Rechercher une plante (sélectionnez dans la liste)";
+        ebirdToggle.disabled = true;
+      }
 
       resultsEl.innerHTML = "";
-      setStatus("Onglet changé. Configurez vos filtres puis cliquez sur « 🔍 Valider la recherche ».");
+      setStatus(`Onglet ${category}. Choisissez lieu, période, rayon puis « 🔍 Valider la recherche ».`);
     }
 
-    tabFaune.addEventListener("click", () => setActiveTab(tabFaune, "faune10"));
-    tabPlantesRecent.addEventListener("click", () => setActiveTab(tabPlantesRecent, "plantes10"));
-    tabPlantesAll.addEventListener("click", () => setActiveTab(tabPlantesAll, "plantesAll"));
-    tabEBird.addEventListener("click", () => setActiveTab(tabEBird, "ebird"));
+    tabFaune.addEventListener("click", () => setActiveCategory("faune", tabFaune));
+    tabPlantes.addEventListener("click", () => setActiveCategory("plantes", tabPlantes));
+    tabOiseaux.addEventListener("click", () => setActiveCategory("oiseaux", tabOiseaux));
     locateBtn.addEventListener("click", handleLocate);
     validateBtn.addEventListener("click", runSearchForCurrentCoords);
 
     (async function init() {
       if (typeof SHARED.initBackupBanner === "function") SHARED.initBackupBanner();
+      ebirdToggle.disabled = true;
       const urlCoords = SHARED.getUrlCoords();
       if (urlCoords) {
         lastCoords = urlCoords;
         await runSearchForCurrentCoords();
       } else {
-        setStatus("Choisissez une ville / code postal ou cliquez sur « Autour de moi », puis « 🔍 Valider la recherche ».");
+        setStatus("Choisissez un lieu (GPS ou ville), une période et un rayon, puis « 🔍 Valider la recherche ».");
       }
     })();
   </script>
