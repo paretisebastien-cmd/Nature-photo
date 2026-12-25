@@ -16,13 +16,20 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px;
     }
     .spot-card:hover, .spot-card:active {
       transform: translateY(-1px);
       box-shadow: 0 3px 8px rgba(0,0,0,0.12);
     }
-    .spot-main { flex: 1; min-width: 0; }
+    .spot-main { min-width: 0; }
+    .spot-card-map {
+      grid-column: 1 / -1; width: 100%; height: 190px;
+      border-radius: 9px; border: 1px solid #d0dfd0; overflow: hidden;
+      cursor: grab; z-index: 0;
+    }
+    .spot-card-map:active { cursor: grabbing; }
+    .spot-card-hint { grid-column: 1 / -1; font-size: .78rem; color: #6a8a6a; margin-top: -5px; }
     .spot-name { font-weight: 600; font-size: 1rem; color: #1a2e1a; }
     .spot-coords { font-size: 0.8rem; color: #6a8a6a; margin-top: 2px; }
     .spot-type {
@@ -211,6 +218,7 @@
     let currentDetailSpot = null;
     let modalMap = null;
     let modalMarker = null;
+    let spotCardMaps = [];
     let formMap = null;
     let formMarker = null;
 
@@ -220,6 +228,10 @@
     }
 
     function renderSpotList() {
+      // Détruire les anciennes instances Leaflet avant de reconstruire les fiches.
+      spotCardMaps.forEach(map => map.remove());
+      spotCardMaps = [];
+
       const spots = SHARED.getSpots();
       spotListEl.innerHTML = "";
       if (spots.length === 0) {
@@ -227,7 +239,7 @@
         return;
       }
 
-      spots.forEach(spot => {
+      spots.forEach((spot, index) => {
         const card = document.createElement("div");
         card.className = "spot-card";
 
@@ -244,10 +256,42 @@
         arrow.className = "spot-arrow";
         arrow.textContent = "›";
 
+        const mapEl = document.createElement("div");
+        mapEl.className = "spot-card-map";
+        mapEl.id = `spot-card-map-${index}`;
+        mapEl.setAttribute("role", "img");
+        mapEl.setAttribute("aria-label", `Carte du spot ${spot.name || "Sans nom"}`);
+
+        const hint = document.createElement("div");
+        hint.className = "spot-card-hint";
+        hint.textContent = "Carte du spot · Touchez la fiche pour afficher les détails";
+
         card.appendChild(main);
         card.appendChild(arrow);
+        card.appendChild(mapEl);
+        card.appendChild(hint);
         card.addEventListener("click", () => openDetail(spot));
         spotListEl.appendChild(card);
+
+        // Chaque fiche possède sa propre carte, centrée sur ses coordonnées.
+        const map = L.map(mapEl, {
+          scrollWheelZoom: false,
+          dragging: true,
+          tap: true
+        }).setView([spot.lat, spot.lng], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "© OpenStreetMap"
+        }).addTo(map);
+        L.marker([spot.lat, spot.lng])
+          .addTo(map)
+          .bindPopup(`<strong>${SHARED.escapeHtml(spot.name || "Sans nom")}</strong>`);
+
+        // Les interactions avec la carte ne doivent pas ouvrir la fiche modale.
+        L.DomEvent.disableClickPropagation(mapEl);
+        L.DomEvent.disableScrollPropagation(mapEl);
+        spotCardMaps.push(map);
+        requestAnimationFrame(() => map.invalidateSize());
       });
     }
 
