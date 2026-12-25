@@ -42,6 +42,9 @@
     .badge-inat { background: #e0f0e0; color: #2d6a2d; }
     .badge-gbif { background: #e0e8f0; color: #2d4a6a; }
     .badge-ebird { background: #e8f0e0; color: #4a6a2d; }
+    .card.translating .common::after {
+      content: "⏳"; font-size: 0.75rem; margin-left: 4px;
+    }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
     .modal-overlay.open { display: flex; }
@@ -182,7 +185,6 @@
     let lastCoords = null;
     let suggestTimeout = null;
 
-    // Cache de traduction nom scientifique -> {fr, photo}
     const translationCache = {};
 
     const escapeHtml = SHARED.escapeHtml;
@@ -239,7 +241,7 @@
       return out;
     }
 
-    // Traduit un nom scientifique en nom français + photo via l'API iNaturalist (taxa)
+    // Traduction via l'API taxa d'iNaturalist (nom scientifique -> nom français + photo)
     async function translateSciName(sciName) {
       if (!sciName) return null;
       const key = cleanSciName(sciName);
@@ -255,7 +257,6 @@
         if (!res.ok) return null;
         const data = await res.json();
         const results = data.results || [];
-        // On prend le premier résultat dont le nom scientifique correspond
         const match = results.find(t => cleanSciName(t.name || "") === key) || results[0];
         if (!match) return null;
 
@@ -275,51 +276,7 @@
       }
     }
 
-    // Enrichit une liste d'observations (surtout eBird/GBIF) avec les noms français et photos
-    async function enrichWithTranslations(observations) {
-      const toTranslate = [];
-      const seenSci = new Set();
-
-      observations.forEach(obs => {
-        if (obs.source === "inat") return; // iNat est déjà en français
-        const sci = cleanSciName(obs.taxon?.name || "");
-        if (!sci) return;
-        if (translationCache[sci]) {
-          applyTranslation(obs, translationCache[sci]);
-        } else if (!seenSci.has(sci)) {
-          seenSci.add(sci);
-          toTranslate.push({ sci, obs });
-        }
-      });
-
-      // On traduit par lots de 5 pour ne pas surcharger l'API
-      const batchSize = 5;
-      for (let i = 0; i < toTranslate.length; i += batchSize) {
-        const batch = toTranslate.slice(i, i + batchSize);
-        await Promise.all(batch.map(async ({ sci, obs }) => {
-          const info = await translateSciName(sci);
-          if (info) {
-            // Applique à toutes les observations ayant ce nom scientifique
-            observations.forEach(o => {
-              if (cleanSciName(o.taxon?.name || "") === sci) applyTranslation(o, info);
-            });
-          }
-        }));
-      }
-      return observations;
-    }
-
-    function applyTranslation(obs, info) {
-      if (info.fr) {
-        obs.taxon = obs.taxon || {};
-        // On garde le nom anglais en secours si pas de fr
-        if (!obs.taxon._enName) obs.taxon._enName = obs.taxon.preferred_common_name || "";
-        obs.taxon.preferred_common_name = info.fr;
-      }
-      if (info.photo && !obs.photo) obs.photo = info.photo;
-      if (info.photoLarge && !obs.photoLarge) obs.photoLarge = info.photoLarge;
-    }
-
+    // Rendu immédiat, puis traduction progressive sans bloquer
     function renderObservations(observations) {
       resultsEl.innerHTML = "";
       if (!observations || observations.length === 0) {
@@ -330,6 +287,9 @@
         resultsEl.innerHTML = `<div class="empty">Aucun résultat ${label} dans ce rayon. Essayez un rayon plus large ou une autre espèce.</div>`;
         return;
       }
+
+      const seenTranslations = new Set();
+
       observations.forEach(obs => {
         const card = document.createElement("div");
         card.className = "card";
@@ -347,19 +307,61 @@
         if (obs.source === "gbif") badge = '<span class="source-badge badge-gbif">GBIF</span>';
         if (obs.source === "ebird") badge = '<span class="source-badge badge-ebird">eBird</span>';
 
-        info.innerHTML = `
-          <div class="common">${escapeHtml(commonName)} ${badge}</div>
-          <div class="sci">${escapeHtml(sciName)}</div>
-          <div class="meta">
-            ${obs.observed_on ? "Observé le " + obs.observed_on : ""}
-            ${obs.place_guess ? " · " + escapeHtml(obs.place_guess) : ""}
-          </div>
+        const commonEl = document.createElement("div");
+        commonEl.className = "common";
+        commonEl.innerHTML = `${escapeHtml(commonName)} ${badge}`;
+
+        const sciEl = document.createElement("div");
+        sciEl.className = "sci";
+        sciEl.textContent = sciName;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "meta";
+        metaEl.innerHTML = `
+          ${obs.observed_on ? "Observé le " + obs.observed_on : ""}
+          ${obs.place_guess ? " · " + escapeHtml(obs.place_guess) : ""}
         `;
+
+        info.appendChild(commonEl);
+        info.appendChild(sciEl);
+        info.appendChild(metaEl);
 
         card.appendChild(img);
         card.appendChild(info);
         card.addEventListener("click", () => openModal(obs));
         resultsEl.appendChild(card);
+
+        // Traduction progressive pour les sources non iNaturalist
+        if (obs.source !== "inat") {
+          const key = cleanSciName(sciName);
+          if (key && !translationCache[key] && !seenTranslations.has(key)) {
+            seenTranslations.add(key);
+            card.classList.add("translating");
+          }
+          if (key) {
+            translateSciName(sciName).then(infoTrans => {
+              if (!infoTrans) return;
+              card.classList.remove("translating");
+              if (infoTrans.fr) {
+                obs.taxon = obs.taxon || {};
+                obs.taxon.preferred_common_name = infoTrans.fr;
+                commonEl.innerHTML = `${escapeHtml(infoTrans.fr)} ${badge}`;
+                // Mise à jour de la modale si ouverte sur cet obs
+                if (modalOverlay.classList.contains("open") && modalSci.textContent === sciName) {
+                  modalCommon.textContent = infoTrans.fr;
+                }
+              }
+              if (infoTrans.photo && !obs.photo) {
+                obs.photo = infoTrans.photo;
+                img.src = infoTrans.photo;
+                img.style.display = "block";
+              }
+              if (infoTrans.photoLarge && !obs.photoLarge) {
+                obs.photoLarge = infoTrans.photoLarge;
+              }
+            });
+          }
+        }
       });
     }
 
@@ -655,10 +657,6 @@
           renderObservations([]);
           return;
         }
-
-        // Traduction des noms anglais (eBird/GBIF) vers le français
-        setStatus(`Traduction des noms d'espèces…`);
-        await enrichWithTranslations(deduped);
 
         const inatCount = rawList.filter(o => o.source === "inat").length;
         const gbifCount = rawList.filter(o => o.source === "gbif").length;
