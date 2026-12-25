@@ -20,9 +20,7 @@
     .hub-card h2 { font-size: 1.2rem; margin-bottom: 6px; }
     .hub-card p { font-size: 0.92rem; color: #4a6a4a; }
     .hub-icon { font-size: 2rem; margin-bottom: 8px; }
-    .offline-note {
-      font-size: 0.8rem; color: #6a8a6a; margin-top: 12px; text-align: center;
-    }
+    .offline-note { font-size: 0.8rem; color: #6a8a6a; margin-top: 12px; text-align: center; }
   </style>
 </head>
 <body>
@@ -67,6 +65,12 @@
       <h2>Paramètres</h2>
       <p>Export / import de vos données, sauvegarde hebdomadaire, clé eBird.</p>
     </a>
+
+    <a class="hub-card" href="tuto.html">
+      <div class="hub-icon">📖</div>
+      <h2>Tuto</h2>
+      <p>Guide complet : installation, paramétrage, utilisation, hors-ligne et FAQ.</p>
+    </a>
   </div>
 
   <p class="offline-note">📲 Ajoutez ce site à votre écran d'accueil pour l'utiliser même sans réseau.</p>
@@ -74,7 +78,6 @@
   <script src="shared.js"></script>
   <script>
     SHARED.initBackupBanner();
-
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
