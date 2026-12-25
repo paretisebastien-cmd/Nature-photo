@@ -1,4 +1,4 @@
-// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird, météo, fichier local auto, BAN
+// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird, météo, BAN, pièges
 
 const SHARED = {
   URLS: {
@@ -7,6 +7,7 @@ const SHARED = {
     spots: "https://paretisebastien-cmd.github.io/Nature-photo/spots.html",
     journal: "https://paretisebastien-cmd.github.io/Nature-photo/journal.html",
     calendrier: "https://paretisebastien-cmd.github.io/Nature-photo/calendrier.html",
+    pieges: "https://paretisebastien-cmd.github.io/Nature-photo/pieges.html",
     parametres: "https://paretisebastien-cmd.github.io/Nature-photo/parametres.html",
     photometeo: "https://paretisebastien-cmd.github.io/meteo-photographe-v2/"
   },
@@ -110,6 +111,65 @@ const SHARED = {
     return entries;
   },
 
+  // --- Pièges photo ---
+  PIEGES_KEY: "nature_pieges_v1",
+
+  getPieges() {
+    try {
+      const raw = localStorage.getItem(this.PIEGES_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  },
+
+  savePieges(pieges) {
+    localStorage.setItem(this.PIEGES_KEY, JSON.stringify(pieges));
+    this.triggerAutoBackup();
+  },
+
+  addPiege(piege) {
+    const pieges = this.getPieges();
+    piege.id = "piege_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    piege.createdAt = new Date().toISOString();
+    piege.observations = Array.isArray(piege.observations) ? piege.observations : [];
+    pieges.unshift(piege);
+    this.savePieges(pieges);
+    return { added: true, pieges };
+  },
+
+  updatePiege(id, patch) {
+    const pieges = this.getPieges().map(p => p.id === id ? { ...p, ...patch } : p);
+    this.savePieges(pieges);
+    return pieges;
+  },
+
+  deletePiege(id) {
+    const pieges = this.getPieges().filter(p => p.id !== id);
+    this.savePieges(pieges);
+    return pieges;
+  },
+
+  addObservationToPiege(piegeId, obs) {
+    const pieges = this.getPieges();
+    const piege = pieges.find(p => p.id === piegeId);
+    if (!piege) return null;
+    if (!Array.isArray(piege.observations)) piege.observations = [];
+    obs.id = "obs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    piege.observations.unshift(obs);
+    this.savePieges(pieges);
+    return piege;
+  },
+
+  deleteObservationFromPiege(piegeId, obsId) {
+    const pieges = this.getPieges();
+    const piege = pieges.find(p => p.id === piegeId);
+    if (!piege || !Array.isArray(piege.observations)) return null;
+    piege.observations = piege.observations.filter(o => o.id !== obsId);
+    this.savePieges(pieges);
+    return piege;
+  },
+
   // --- Réglages ---
   SETTINGS_KEY: "nature_settings_v1",
 
@@ -144,10 +204,11 @@ const SHARED = {
   buildBackupObject() {
     return {
       app: "Nature & Photo",
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       spots: this.getSpots(),
       journal: this.getJournal(),
+      pieges: this.getPieges(),
       settings: this.getSettings()
     };
   },
@@ -212,6 +273,25 @@ const SHARED = {
             localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(merged));
           }
 
+          let piegesAdded = 0;
+          if (Array.isArray(data.pieges)) {
+            const existing = this.getPieges();
+            const existingIds = new Set(existing.map(p => p.id));
+            const merged = [...existing];
+            data.pieges.forEach(p => {
+              if (p && typeof p === "object") {
+                const id = p.id || ("piege_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8));
+                if (!existingIds.has(id)) {
+                  p.id = id;
+                  if (!Array.isArray(p.observations)) p.observations = [];
+                  merged.push(p);
+                  piegesAdded++;
+                }
+              }
+            });
+            localStorage.setItem(this.PIEGES_KEY, JSON.stringify(merged));
+          }
+
           // L'import remplace les réglages existants (clé eBird incluse)
           if (data.settings && typeof data.settings === "object") {
             localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(data.settings));
@@ -222,7 +302,9 @@ const SHARED = {
             spotsAdded,
             totalSpots: this.getSpots().length,
             journalAdded,
-            totalJournal: this.getJournal().length
+            totalJournal: this.getJournal().length,
+            piegesAdded,
+            totalPieges: this.getPieges().length
           });
         } catch (err) { reject(err); }
       };
@@ -234,6 +316,7 @@ const SHARED = {
   clearAllData() {
     localStorage.removeItem(this.SPOTS_KEY);
     localStorage.removeItem(this.JOURNAL_KEY);
+    localStorage.removeItem(this.PIEGES_KEY);
     localStorage.removeItem(this.SETTINGS_KEY);
   },
 
@@ -282,6 +365,7 @@ const SHARED = {
     const subject = `Sauvegarde Nature & Photo — ${new Date().toLocaleDateString("fr-FR")}`;
     const spots = this.getSpots();
     const journal = this.getJournal();
+    const pieges = this.getPieges();
     const body = [
       "Bonjour,",
       "",
@@ -290,6 +374,7 @@ const SHARED = {
       `Date : ${new Date().toLocaleString("fr-FR")}`,
       `Spots : ${spots.length}`,
       `Sorties : ${journal.length}`,
+      `Pièges : ${pieges.length}`,
       "",
       "Pensez à joindre le fichier JSON qui vient d'être téléchargé par l'application.",
       "",
@@ -361,7 +446,7 @@ const SHARED = {
     }));
   },
 
-  // --- Recherche de lieu via Base Adresse Nationale (France) ---
+  // --- Recherche de lieu via BAN ---
   async searchPlace(query) {
     if (!query || query.trim().length < 2) return [];
     const url = `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query.trim())}&limit=6&type=municipality`;
@@ -386,7 +471,7 @@ const SHARED = {
     return this.getSetting("lastPlace", null);
   },
 
-  // --- Sauvegarde automatique fichier local (File System Access API) ---
+  // --- Sauvegarde automatique fichier local ---
   _backupHandle: null,
 
   async initAutoBackupHandle() {
