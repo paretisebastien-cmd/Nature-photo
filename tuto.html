@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuto — Nature & Photo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tuto-section {
+      background: #fff; border-radius: 14px; padding: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px;
+    }
+    .tuto-section h2 { font-size: 1.1rem; margin-bottom: 10px; color: #2d6a2d; }
+    .tuto-section h3 { font-size: 1rem; margin: 12px 0 6px; color: #1a2e1a; }
+    .tuto-section p { font-size: 0.92rem; color: #3a5a3a; margin-bottom: 8px; line-height: 1.5; }
+    .tuto-section ul, .tuto-section ol { padding-left: 20px; margin-bottom: 10px; }
+    .tuto-section li { font-size: 0.92rem; color: #1a2e1a; margin-bottom: 4px; line-height: 1.45; }
+    .tuto-tip {
+      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.86rem; color: #3a5a3a; margin: 8px 0;
+    }
+    .tuto-warn {
+      background: #fff7e0; border: 1px solid #e6c86a; border-radius: 8px;
+      padding: 10px 12px; font-size: 0.86rem; color: #6a4a00; margin: 8px 0;
+    }
+    .tuto-link {
+      display: inline-block; margin-top: 6px; font-size: 0.88rem;
+      color: #2d6a2d; text-decoration: underline; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>📖 Tuto — Nature & Photo</h1>
+  <p class="subtitle">Guide complet d'installation, de paramétrage et d'utilisation.</p>
+
+  <div class="btn-row">
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
+    <a class="btn-secondary" href="naturalist.html">🐾 Naturalist</a>
+    <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
+    <a class="btn-secondary" href="journal.html">📓 Journal</a>
+    <a class="btn-secondary" href="calendrier.html">📅 Calendrier</a>
+    <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
+  </div>
+
+  <div class="tuto-section">
+    <h2>1. Installation sur votre téléphone</h2>
+    <p>L'application s'installe directement depuis le navigateur, sans passer par un magasin.</p>
+    <h3>📱 Android (Chrome)</h3>
+    <ol>
+      <li>Ouvrez <strong>https://paretisebastien-cmd.github.io/Nature-photo/</strong></li>
+      <li>Menu <strong>⋮</strong> en haut à droite → <strong>« Installer l'application »</strong> (ou « Ajouter à l'écran d'accueil »).</li>
+      <li>L'icône 🌿 apparaît sur votre écran d'accueil.</li>
+    </ol>
+    <h3>🍎 iPhone (Safari)</h3>
+    <ol>
+      <li>Ouvrez le site dans Safari.</li>
+      <li>Bouton <strong>Partager</strong> (carré avec flèche) → <strong>« Sur l'écran d'accueil »</strong>.</li>
+      <li>Confirmez : l'icône 🌿 est ajoutée.</li>
+    </ol>
+    <h3>💻 PC (Chrome / Edge)</h3>
+    <ol>
+      <li>Ouvrez le site.</li>
+      <li>Cliquez sur l'icône d'installation dans la barre d'adresse (écran avec flèche).</li>
+      <li>Confirmez.</li>
+    </ol>
+    <div class="tuto-tip">Une fois installée, l'app se lance en plein écran et garde son icône, même sans réseau pour vos données locales.</div>
+  </div>
+
+  <div class="tuto-section">
+    <h2>2. L'Accueil</h2>
+    <p>L'Accueil regroupe tous les outils :</p>
+    <ul>
+      <li><strong>🐾 Naturalist</strong> : faune, plantes et oiseaux autour de vous (ou d'une ville / code postal).</li>
+      <li><strong>⭐ Mes spots</strong> : vos affûts, terriers, coins secrets.</li>
+      <li><strong>📓 Journal de sortie</strong> : vos sorties, espèces vues et météo.</li>
+      <li><strong>📅 Calendrier des espèces</strong> : les mois où une espèce est observée autour de vous.</li>
+      <li><strong>🌤️ PhotoMétéo</strong> : météo du spot, lumière, lune, vent.</li>
+      <li><strong>⚙️ Paramètres</strong> : sauvegarde, clé eBird, effacement.</li>
+    </ul>
+    <div class="tuto-tip">Un bandeau jaune en haut vous rappelle quand il est temps de sauvegarder vos données (tous les 7 jours par défaut).</div>
+  </div>
+
+  <div class="tuto-section">
+    <h2>3. Naturalist : faune, plantes & oiseaux</h2>
+    <h3>Choisir une catégorie</h3>
+    <p>Quatre onglets : <strong>Faune (10 j)</strong>, <strong>Plantes (10 j)</strong>, <strong>Plantes (toutes)</strong>, <strong>Oiseaux (eBird)</strong>.</p>
+    <h3>Se localiser</h3>
+    <ul>
+      <li><strong>📍 Autour de moi (GPS)</strong> : utilise la position du téléphone.</li>
+      <li><strong>🔍 Ville ou code postal</strong> : tapez par exemple « 70210 » ou « Ambiévillers » et sélectionnez la suggestion. Un bandeau « Recherche autour de… » s'affiche avec un ✕ pour revenir au GPS.</li>
+      <li><strong>Rayon</strong> : de 5 km à 200 km (eBird est plafonné à 50 km par son API).</li>
+    </ul>
+    <h3>Sources de données</h3>
+    <ul>
+      <li><strong>iNat</strong> : iNaturalist (photos, noms français, observations citoyennes).</li>
+      <li><strong>GBIF</strong> : agrégateur mondial (données historiques, institutions).</li>
+      <li><strong>eBird</strong> : oiseaux, très frais, noms anglais traduits automatiquement.</li>
+    </ul>
+    <p>Les doublons entre sources sont éliminés automatiquement (même lieu, même date, même espèce).</p>
+    <h3>Rechercher une espèce précise</h3>
+    <ol>
+      <li>Tapez un nom (ex. « Moineau friquet »).</li>
+      <li><strong>Attendez la liste de suggestions</strong> sous le champ.</li>
+      <li><strong>Cliquez sur la suggestion</strong> (indispensable pour filtrer précisément).</li>
+      <li>La recherche filtre alors les 3 sources sur le nom scientifique exact.</li>
+    </ol>
+    <div class="tuto-warn">⚠️ Si vous tapez un nom sans choisir dans la liste, l'application vous demande de sélectionner une suggestion pour éviter des résultats hors-sujet.</div>
+    <h3>Détail d'une observation</h3>
+    <p>Cliquez sur une carte : la fiche affiche la photo, le lieu, la date, l'observateur, une carte du point et des boutons :</p>
+    <ul>
+      <li><strong>Voir sur iNaturalist / GBIF / eBird</strong> (selon la source)</li>
+      <li><strong>🌤️ Météo sur ce lieu</strong> (ouvre PhotoMétéo)</li>
+      <li><strong>⭐ Ajouter à mes spots</strong> (enregistre ce point)</li>
+    </ul>
+  </div>
+
+  <div class="tuto-section">
+    <h2>4. Mes spots</h2>
+    <p>Chaque spot est une fiche (nom, coordonnées, type, notes) avec sa propre carte.</p>
+    <h3>Ajouter un spot</h3>
+    <ul>
+      <li><strong>📍 Ajouter ma position</strong> : pré-remplit avec votre GPS actuel.</li>
+      <li><strong>➕ Ajouter un spot</strong> : saisie manuelle (nom, latitude, longitude, type, notes).</li>
+      <li>Dans le formulaire, <strong>cliquez sur la carte</strong> ou <strong>déplacez le marqueur</strong> pour ajuster le point.</li>
+    </ul>
+    <h3>Consulter un spot</h3>
+    <p>Cliquez sur un spot dans la liste : la fiche s'ouvre avec sa carte centrée, le popup, les notes complètes et les boutons <strong>PhotoMétéo / Faune / Modifier / Supprimer</strong>.</p>
+  </div>
+
+  <div class="tuto-section">
+    <h2>5. Journal de sortie</h2>
+    <p>Pour garder la mémoire de vos sorties.</p>
+    <ul>
+      <li><strong>➕ Nouvelle sortie</strong> : date, heure, lieu, coordonnées, espèce(s), notes.</li>
+      <li><strong>📍 Sortie ici</strong> : pré-remplit avec la position actuelle.</li>
+      <li><strong>Météo automatique</strong> : dès que des coordonnées sont saisies, la météo (température, vent, rafales, nuages, pluie) est récupérée via Open-Meteo et enregistrée avec la sortie.</li>
+    </ul>
+    <p>Chaque sortie s'ouvre sur une fiche détaillée avec <strong>sa propre carte</strong>, les liens vers PhotoMétéo / Naturalist sur ce point, et les boutons Modifier / Supprimer.</p>
+  </div>
+
+  <div class="tuto-section">
+    <h2>6. Calendrier des espèces</h2>
+    <p>Pour savoir <strong>quand</strong> chercher une espèce autour de vous.</p>
+    <ol>
+      <li>Choisissez un groupe (Tous, Faune, Plantes, Oiseaux, Mammifères, Papillons, Orchidées) ou une espèce précise via le champ de recherche.</li>
+      <li>Cliquez sur <strong>📍 Autour de moi</strong> ou choisissez une <strong>ville / code postal</strong>.</li>
+      <li>Sélectionnez un rayon (10 à 100 km).</li>
+    </ol>
+    <p>L'application interroge les 5 dernières années d'observations iNaturalist dans la zone et affiche un histogramme par mois avec les <strong>meilleurs mois</strong> mis en évidence.</p>
+  </div>
+
+  <div class="tuto-section">
+    <h2>7. Paramètres & sauvegarde</h2>
+    <h3>Clé API eBird</h3>
+    <ol>
+      <li>Créez un compte gratuit sur <strong>ebird.org</strong>.</li>
+      <li>Connectez-vous puis allez sur <strong>ebird.org/api/keygen</strong>.</li>
+      <li>Copiez votre clé et collez-la dans <strong>Paramètres → Clé API eBird</strong>, puis « Enregistrer la clé ».</li>
+    </ol>
+    <h3>Export / Import manuel</h3>
+    <p>Un seul fichier JSON contient <strong>spots + journal + réglages</strong> (dont la clé eBird). L'import fusionne les spots et le journal, et remplace les réglages.</p>
+    <h3>Sauvegarde automatique dans un fichier local (Chrome / Edge)</h3>
+    <ol>
+      <li>Dans Paramètres, cliquez sur <strong>📁 Choisir le fichier de sauvegarde</strong>.</li>
+      <li>Choisissez un fichier JSON dans vos Documents.</li>
+      <li>Chaque modification (spot, sortie, réglage) réécrit automatiquement ce fichier, sans téléchargement manuel.</li>
+    </ol>
+    <div class="tuto-tip">Le navigateur peut redemander l'autorisation d'écriture à la réouverture, par sécurité. Acceptez-la pour réactiver l'écriture automatique.</div>
+    <h3>Envoi par e-mail</h3>
+    <p>Renseignez votre adresse : le bouton télécharge le JSON et ouvre un brouillon d'e-mail pré-rempli. Sur mobile, joignez le fichier manuellement.</p>
+    <h3>Effacer toutes mes données</h3>
+    <p>Efface définitivement spots, journal et réglages de cet appareil. À utiliser avec précaution.</p>
+  </div>
+
+  <div class="tuto-section">
+    <h2>8. Hors-ligne (PWA)</h2>
+    <p>Une fois l'application installée et ouverte au moins une fois avec réseau, les pages (HTML, CSS, JS) sont mises en cache.</p>
+    <ul>
+      <li><strong>Fonctionne hors-ligne</strong> : Accueil, Mes spots, Journal de sortie, Paramètres, consultation et ajout de vos données locales.</li>
+      <li><strong>Nécessite du réseau</strong> : Naturalist, Calendrier (API externes), PhotoMétéo, météo automatique du journal, tuiles de carte non encore chargées.</li>
+    </ul>
+    <div class="tuto-tip">En mode avion, vos ajouts de spots/sorties restent enregistrés localement et seront sauvegardés dès le retour du réseau (si la sauvegarde fichier est activée).</div>
+  </div>
+
+  <div class="tuto-section">
+    <h2>9. FAQ</h2>
+    <h3>Pourquoi je ne vois pas une observation vue sur NaturaList ?</h3>
+    <p>NaturaList / Faune-France utilise sa propre base régionale (VisioNature), sans API publique ouverte. Votre application interroge iNaturalist, GBIF et eBird. Les données Faune-France ne remontent vers GBIF qu'avec un décalage (souvent annuel) et parfois floutées pour les espèces sensibles.</p>
+    <h3>Pourquoi la météo est indisponible hors-ligne ?</h3>
+    <p>La météo vient d'Open-Meteo, une API externe : sans réseau, elle ne peut pas être récupérée. La note reste enregistrée, la météo sera vide.</p>
+    <h3>Pourquoi les oiseaux eBird n'ont pas de photo au départ ?</h3>
+    <p>eBird ne fournit pas de photo. L'application traduit le nom en français et récupère une photo via iNaturalist dès qu'elle arrive (petit ⏳ pendant la traduction).</p>
+    <h3>Pourquoi eBird est plafonné à 50 km ?</h3>
+    <p>L'API eBird n'autorise pas plus de 50 km par requête. Au-delà, l'application le signale et utilise 50 km pour eBird, tout en gardant 100/200 km pour iNaturalist et GBIF.</p>
+    <h3>Mes données sont-elles envoyées en ligne ?</h3>
+    <p>Non. Vos spots, sorties et réglages restent dans le stockage local de votre navigateur (localStorage / fichier JSON que vous choisissez). Seules les requêtes API (iNaturalist, GBIF, eBird, Open-Meteo, BAN, tuiles OSM) sont envoyées en ligne.</p>
+  </div>
+
+  <div class="tuto-section">
+    <h2>🔗 Liens utiles</h2>
+    <ul>
+      <li><a class="tuto-link" href="index.html">🏠 Accueil</a></li>
+      <li><a class="tuto-link" href="naturalist.html">🐾 Naturalist</a></li>
+      <li><a class="tuto-link" href="spots.html">⭐ Mes spots</a></li>
+      <li><a class="tuto-link" href="journal.html">📓 Journal de sortie</a></li>
+      <li><a class="tuto-link" href="calendrier.html">📅 Calendrier des espèces</a></li>
+      <li><a class="tuto-link" href="parametres.html">⚙️ Paramètres</a></li>
+      <li><a class="tuto-link" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/" target="_blank" rel="noopener">🌤️ PhotoMétéo</a></li>
+    </ul>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    SHARED.initBackupBanner();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
