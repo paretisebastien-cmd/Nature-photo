@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Journal de sortie — Nature & Photo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="shared.css" />
   <style>
@@ -79,7 +81,6 @@
     .btn-delete { background: #fdecec; color: #8b1a1a; border: 1px solid #f0c8c8; }
     .btn-delete:hover { background: #f9dada; }
 
-    /* Modale du formulaire d'ajout / édition */
     .modal-form { padding: 16px; }
     .modal-form h3 { font-size: 1.1rem; margin-bottom: 12px; }
     .field { margin-bottom: 10px; }
@@ -115,7 +116,6 @@
   <div id="status"></div>
   <div id="entryList" class="entry-list"></div>
 
-  <!-- MODALE 1 : Détail d'une sortie (avec carte) -->
   <div class="modal-overlay" id="detailOverlay">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
@@ -140,7 +140,6 @@
     </div>
   </div>
 
-  <!-- MODALE 2 : Formulaire d'ajout / édition -->
   <div class="modal-overlay" id="formOverlay">
     <div class="modal">
       <div class="modal-form">
@@ -201,7 +200,6 @@
     const statusEl = document.getElementById("status");
     const entryListEl = document.getElementById("entryList");
 
-    // Éléments modale détail
     const detailOverlay = document.getElementById("detailOverlay");
     const detailDate = document.getElementById("detailDate");
     const detailPlace = document.getElementById("detailPlace");
@@ -214,7 +212,6 @@
     const detailClose = document.getElementById("detailClose");
     const detailCloseBtn2 = document.getElementById("detailCloseBtn2");
 
-    // Éléments modale formulaire
     const formOverlay = document.getElementById("formOverlay");
     const formTitle = document.getElementById("formTitle");
     const entryDate = document.getElementById("entryDate");
@@ -254,7 +251,6 @@
       return parts.join(" · ");
     }
 
-    // --- Rendu de la liste ---
     function renderEntries() {
       const entries = SHARED.getJournal();
       entryListEl.innerHTML = "";
@@ -292,7 +288,6 @@
       });
     }
 
-    // --- Modale Détail ---
     function openDetail(entry) {
       currentDetailEntry = entry;
       const dateStr = entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("fr-FR", {
@@ -327,7 +322,6 @@
 
       detailOverlay.classList.add("open");
 
-      // Carte
       const mapDiv = document.getElementById("modalMap");
       if (hasCoords) {
         mapDiv.style.display = "block";
@@ -376,7 +370,6 @@
       }
     });
 
-    // --- Modale Formulaire ---
     function initFormMap(lat, lng) {
       formMapEl.classList.add("visible");
       if (!formMap) {
@@ -523,6 +516,14 @@
 
     renderEntries();
     SHARED.initBackupBanner();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
