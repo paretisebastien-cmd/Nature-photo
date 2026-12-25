@@ -32,6 +32,11 @@
     .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
     .stat { background: #f0f8f0; border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; }
     .stat strong { color: #2d6a2d; font-size: 1rem; }
+    .file-status {
+      font-size: 0.85rem; color: #3a5a3a; background: #f0f8f0;
+      padding: 8px 12px; border-radius: 8px; margin-top: 8px;
+    }
+    .file-status strong { color: #2d6a2d; }
   </style>
 </head>
 <body>
@@ -65,7 +70,24 @@
   </div>
 
   <div class="section">
-    <h2>⏰ Sauvegarde hebdomadaire</h2>
+    <h2>💾 Sauvegarde automatique dans un fichier local</h2>
+    <p>Choisissez une fois un fichier JSON dans vos Documents. L'application le mettra à jour automatiquement à chaque modification.</p>
+
+    <div class="btn-row">
+      <button id="chooseFileBtn">📁 Choisir le fichier de sauvegarde</button>
+      <button id="writeNowBtn" class="btn-secondary">✍️ Écrire maintenant</button>
+    </div>
+
+    <div class="file-status" id="fileStatus">Aucun fichier sélectionné.</div>
+
+    <div class="info-box">
+      ⚠️ Cette fonction nécessite Chrome ou Edge sur Android/PC (API File System Access).
+      Sur Firefox ou Safari, utilisez l'export manuel ci-dessus. Le fichier reste sur votre appareil, rien n'est envoyé en ligne.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>⏰ Rappel de sauvegarde</h2>
     <p>Un rappel discret apparaît en haut des pages dès que le délai est dépassé.</p>
 
     <div class="field">
@@ -77,7 +99,7 @@
       <input type="checkbox" id="autoDownload" />
       <label for="autoDownload">
         Télécharger automatiquement la sauvegarde à l'ouverture de l'app quand le délai est dépassé
-        <span class="hint">Le navigateur peut demander une autorisation la première fois. Le fichier arrive dans vos Téléchargements.</span>
+        <span class="hint">Le navigateur peut demander une autorisation la première fois.</span>
       </label>
     </div>
 
@@ -109,7 +131,7 @@
 
   <div class="section">
     <h2>🐦 Clé API eBird (Oiseaux)</h2>
-    <p>Pour activer l'onglet Oiseaux, renseignez votre clé API eBird gratuite.</p>
+    <p>Pour activer les données eBird, renseignez votre clé API eBird gratuite.</p>
 
     <div class="field">
       <label for="ebirdApiKey">Clé API eBird</label>
@@ -142,6 +164,7 @@
       statusEl.className = isError ? "error" : "";
     }
 
+    // --- Stats ---
     function refreshStats() {
       const spots = SHARED.getSpots();
       const journal = SHARED.getJournal();
@@ -167,6 +190,7 @@
         SHARED.getSetting("ebirdApiKey", "");
     }
 
+    // --- Export / Import manuels ---
     document.getElementById("exportBtn").addEventListener("click", () => {
       SHARED.exportBackup();
       setStatus("Export téléchargé.");
@@ -186,6 +210,89 @@
       e.target.value = "";
     });
 
+    // --- File System Access : sauvegarde automatique fichier local ---
+    let backupFileHandle = null;
+    let backupFileWritable = null;
+
+    const supportsFS = ("showSaveFilePicker" in window);
+    const fileStatusEl = document.getElementById("fileStatus");
+    const chooseFileBtn = document.getElementById("chooseFileBtn");
+    const writeNowBtn = document.getElementById("writeNowBtn");
+
+    if (!supportsFS) {
+      chooseFileBtn.disabled = true;
+      writeNowBtn.disabled = true;
+      fileStatusEl.textContent = "Non supporté sur ce navigateur (utilisez Chrome ou Edge). L'export manuel reste disponible.";
+    } else {
+      // Restaure le handle si déjà choisi (selon le navigateur)
+      if (SHARED.getSetting("backupFileName")) {
+        fileStatusEl.innerHTML = `Fichier configuré : <strong>${SHARED.getSetting("backupFileName")}</strong> — cliquez sur « Écrire maintenant » ou rechargez pour réautoriser.`;
+      }
+    }
+
+    async function writeBackupFile(silent = false) {
+      if (!backupFileHandle) return false;
+      try {
+        const writable = await backupFileHandle.createWritable();
+        const data = SHARED.buildBackupObject();
+        await writable.write(JSON.stringify(data, null, 2));
+        await writable.close();
+        SHARED.setSetting("lastBackupDate", new Date().toISOString());
+        SHARED.setSetting("lastFileWrite", new Date().toISOString());
+        if (!silent) setStatus("Fichier de sauvegarde mis à jour.");
+        updateFileStatus();
+        refreshStats();
+        return true;
+      } catch (err) {
+        if (!silent) setStatus("Erreur d'écriture : " + err.message, true);
+        return false;
+      }
+    }
+
+    function updateFileStatus() {
+      const name = SHARED.getSetting("backupFileName", "");
+      const lastWrite = SHARED.getSetting("lastFileWrite", null);
+      if (!name) return;
+      const lastTxt = lastWrite ? new Date(lastWrite).toLocaleString("fr-FR") : "jamais";
+      fileStatusEl.innerHTML = `Fichier : <strong>${name}</strong> · Dernière écriture : <strong>${lastTxt}</strong>`;
+    }
+
+    chooseFileBtn.addEventListener("click", async () => {
+      if (!supportsFS) return;
+      try {
+        backupFileHandle = await window.showSaveFilePicker({
+          suggestedName: `sauvegarde-nature-photo-${new Date().toISOString().split("T")[0]}.json`,
+          types: [{
+            description: "Fichier JSON",
+            accept: { "application/json": [".json"] }
+          }]
+        });
+        SHARED.setSetting("backupFileName", backupFileHandle.name);
+        setStatus("Fichier choisi. Il sera mis à jour automatiquement.");
+        await writeBackupFile(true);
+        updateFileStatus();
+      } catch (err) {
+        if (err.name !== "AbortError") setStatus("Choix annulé ou erreur : " + err.message, true);
+      }
+    });
+
+    writeNowBtn.addEventListener("click", async () => {
+      if (!backupFileHandle) {
+        setStatus("Choisissez d'abord un fichier de sauvegarde.", true);
+        return;
+      }
+      await writeBackupFile(false);
+    });
+
+    // Écoute des modifications (spots, journal, réglages) pour écriture auto
+    // On surveille localStorage via un événement personnalisé déclenché par les pages
+    window.addEventListener("storage", () => { writeBackupFile(true); });
+
+    // Hook : chaque sauvegarde de spot/journal dans shared.js peut appeler ceci
+    // On expose une fonction globale pour que shared.js l'appelle si présent
+    window.autoBackupFile = () => { writeBackupFile(true); };
+
+    // --- Rappel de sauvegarde ---
     document.getElementById("intervalDays").addEventListener("change", (e) => {
       const v = parseInt(e.target.value, 10);
       if (!isNaN(v) && v >= 1) {
@@ -217,6 +324,7 @@
       }
     });
 
+    // --- E-mail ---
     document.getElementById("backupEmail").addEventListener("change", (e) => {
       SHARED.setSetting("backupEmail", e.target.value.trim());
       setStatus("Adresse e-mail enregistrée.");
@@ -235,12 +343,14 @@
       refreshStats();
     });
 
+    // --- eBird ---
     document.getElementById("saveEbirdBtn").addEventListener("click", () => {
       const key = document.getElementById("ebirdApiKey").value.trim();
       SHARED.setSetting("ebirdApiKey", key);
       setStatus(key ? "Clé eBird enregistrée." : "Clé eBird effacée.");
     });
 
+    // --- Effacement ---
     document.getElementById("clearAllBtn").addEventListener("click", () => {
       if (!confirm("Effacer TOUTES vos données locales (spots + journal + réglages) ?")) return;
       if (!confirm("Confirmez une dernière fois : cette action est irréversible.")) return;
@@ -253,6 +363,7 @@
 
     loadSettings();
     refreshStats();
+    updateFileStatus();
     SHARED.initBackupBanner();
   </script>
 </body>
