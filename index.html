@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nature & Photo — Hub</title>
+  <title>Nature & Photo — Accueil</title>
   <meta name="theme-color" content="#2d6a2d" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
@@ -35,13 +35,13 @@
     <a class="hub-card" href="naturalist.html">
       <div class="hub-icon">🐾</div>
       <h2>Naturalist</h2>
-      <p>Faune, plantes et oiseaux autour de vous (iNaturalist + GBIF + eBird).</p>
+      <p>Faune, plantes et oiseaux autour de vous (iNaturalist + GBIF + eBird), par ville ou par GPS.</p>
     </a>
 
     <a class="hub-card" href="spots.html">
       <div class="hub-icon">⭐</div>
       <h2>Mes spots</h2>
-      <p>Vos affûts, terriers, coins secrets : carte et notes personnelles.</p>
+      <p>Vos affûts, terriers, coins secrets : fiche et carte pour chaque spot.</p>
     </a>
 
     <a class="hub-card" href="journal.html">
@@ -53,7 +53,7 @@
     <a class="hub-card" href="calendrier.html">
       <div class="hub-icon">📅</div>
       <h2>Calendrier des espèces</h2>
-      <p>Pour une espèce, les mois où elle est observée autour de vous.</p>
+      <p>Pour une espèce ou un groupe, les mois où il est observé autour de vous.</p>
     </a>
 
     <a class="hub-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/">
@@ -75,12 +75,9 @@
   <script>
     SHARED.initBackupBanner();
 
-    // Enregistre le service worker pour le hors-ligne
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").catch((err) => {
-          console.warn("Service worker non enregistré :", err);
-        });
+        navigator.serviceWorker.register("sw.js").catch(() => {});
       });
     }
   </script>
