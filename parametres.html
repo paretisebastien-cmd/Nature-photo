@@ -8,10 +8,7 @@
   <meta name="theme-color" content="#2d6a2d" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    .section {
-      background: #fff; border-radius: 12px; padding: 16px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px;
-    }
+    .section { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
     .section h2 { font-size: 1.05rem; margin-bottom: 10px; color: #2d6a2d; }
     .section p { font-size: 0.9rem; color: #4a6a4a; margin-bottom: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
@@ -22,22 +19,14 @@
       border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff;
     }
     .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-    .checkbox-row input[type="checkbox"] {
-      width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0;
-    }
+    .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
     .checkbox-row label { font-size: 0.9rem; color: #1a2e1a; cursor: pointer; }
     .checkbox-row .hint { font-size: 0.8rem; color: #6a8a6a; display: block; margin-top: 2px; }
-    .info-box {
-      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
-      padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px;
-    }
+    .info-box { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px; }
     .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
     .stat { background: #f0f8f0; border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; }
     .stat strong { color: #2d6a2d; font-size: 1rem; }
-    .file-status {
-      font-size: 0.85rem; color: #3a5a3a; background: #f0f8f0;
-      padding: 8px 12px; border-radius: 8px; margin-top: 8px;
-    }
+    .file-status { font-size: 0.85rem; color: #3a5a3a; background: #f0f8f0; padding: 8px 12px; border-radius: 8px; margin-top: 8px; }
     .file-status strong { color: #2d6a2d; }
   </style>
 </head>
@@ -48,7 +37,7 @@
   <div class="backup-banner" id="backupBanner"></div>
 
   <div class="btn-row" style="margin-bottom:16px;">
-    <a class="btn-secondary" href="index.html">🏠 Hub</a>
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
     <a class="btn-secondary" href="spots.html">⭐ Mes spots</a>
     <a class="btn-secondary" href="journal.html">📓 Journal</a>
   </div>
@@ -74,29 +63,23 @@
   <div class="section">
     <h2>💾 Sauvegarde automatique dans un fichier local</h2>
     <p>Choisissez une fois un fichier JSON dans vos Documents. L'application le met à jour automatiquement à chaque modification (spots, journal, réglages).</p>
-
     <div class="btn-row">
       <button id="chooseFileBtn">📁 Choisir le fichier de sauvegarde</button>
       <button id="writeNowBtn" class="btn-secondary">✍️ Écrire maintenant</button>
     </div>
-
     <div class="file-status" id="fileStatus">Aucun fichier sélectionné.</div>
-
     <div class="info-box">
       ⚠️ Nécessite Chrome ou Edge (API File System Access). Le fichier reste sur votre appareil, rien n'est envoyé en ligne.
-      L'autorisation d'écriture peut être redemandée par le navigateur à la réouverture, par sécurité.
     </div>
   </div>
 
   <div class="section">
     <h2>⏰ Rappel de sauvegarde</h2>
     <p>Un rappel discret apparaît en haut des pages dès que le délai est dépassé.</p>
-
     <div class="field">
       <label for="intervalDays">Rappel tous les (jours)</label>
       <input type="number" id="intervalDays" min="1" max="90" value="7" />
     </div>
-
     <div class="checkbox-row">
       <input type="checkbox" id="autoDownload" />
       <label for="autoDownload">
@@ -104,7 +87,6 @@
         <span class="hint">Le navigateur peut demander une autorisation la première fois.</span>
       </label>
     </div>
-
     <div class="field" id="lastBackupInfo"></div>
     <div class="btn-row">
       <button id="backupNowBtn">💾 Sauvegarder maintenant</button>
@@ -115,38 +97,30 @@
   <div class="section">
     <h2>📧 Envoi par e-mail (manuel)</h2>
     <p>Renseignez votre adresse : un bouton préparera un e-mail avec un résumé et téléchargera la sauvegarde à joindre.</p>
-
     <div class="field">
       <label for="backupEmail">Adresse e-mail</label>
       <input type="email" id="backupEmail" placeholder="vous@exemple.fr" />
     </div>
-
     <div class="btn-row">
       <button id="mailBackupBtn">📧 Préparer l'e-mail de sauvegarde</button>
     </div>
-
     <div class="info-box">
       ⚠️ Un site statique ne peut pas envoyer d'e-mail tout seul en arrière-plan.
-      Le bouton télécharge le fichier JSON puis ouvre votre messagerie avec un brouillon prêt.
     </div>
   </div>
 
   <div class="section">
     <h2>🐦 Clé API eBird (Oiseaux)</h2>
     <p>Pour activer les données eBird, renseignez votre clé API eBird gratuite.</p>
-
     <div class="field">
       <label for="ebirdApiKey">Clé API eBird</label>
       <input type="text" id="ebirdApiKey" placeholder="Votre clé eBird" autocomplete="off" />
     </div>
-
     <div class="btn-row">
       <button id="saveEbirdBtn">Enregistrer la clé</button>
     </div>
-
     <div class="info-box">
       Obtenez votre clé sur <strong>ebird.org/api/keygen</strong> (compte gratuit).
-      La clé est stockée uniquement dans votre navigateur (localStorage).
     </div>
   </div>
 
@@ -181,14 +155,10 @@
     }
 
     function loadSettings() {
-      document.getElementById("intervalDays").value =
-        SHARED.getSetting("backupIntervalDays", 7);
-      document.getElementById("autoDownload").checked =
-        SHARED.getSetting("autoDownloadBackup", false);
-      document.getElementById("backupEmail").value =
-        SHARED.getSetting("backupEmail", "");
-      document.getElementById("ebirdApiKey").value =
-        SHARED.getSetting("ebirdApiKey", "");
+      document.getElementById("intervalDays").value = SHARED.getSetting("backupIntervalDays", 7);
+      document.getElementById("autoDownload").checked = SHARED.getSetting("autoDownloadBackup", false);
+      document.getElementById("backupEmail").value = SHARED.getSetting("backupEmail", "");
+      document.getElementById("ebirdApiKey").value = SHARED.getSetting("ebirdApiKey", "");
     }
 
     document.getElementById("exportBtn").addEventListener("click", () => {
@@ -264,21 +234,14 @@
       try {
         const handle = await window.showSaveFilePicker({
           suggestedName: `sauvegarde-nature-photo-${new Date().toISOString().split("T")[0]}.json`,
-          types: [{
-            description: "Fichier JSON",
-            accept: { "application/json": [".json"] }
-          }]
+          types: [{ description: "Fichier JSON", accept: { "application/json": [".json"] } }]
         });
         SHARED._backupHandle = handle;
         await SHARED.storeHandle(handle);
         SHARED.setSetting("backupFileName", handle.name);
-
         const perm = await handle.requestPermission({ mode: "readwrite" });
-        if (perm === "granted") {
-          await writeBackupFile();
-        } else {
-          setStatus("Permission d'écriture refusée.", true);
-        }
+        if (perm === "granted") await writeBackupFile();
+        else setStatus("Permission d'écriture refusée.", true);
       } catch (err) {
         if (err.name !== "AbortError") setStatus("Erreur : " + err.message, true);
       }
@@ -310,9 +273,7 @@
 
     document.getElementById("autoDownload").addEventListener("change", (e) => {
       SHARED.setSetting("autoDownloadBackup", e.target.checked);
-      setStatus(e.target.checked
-        ? "Téléchargement automatique activé."
-        : "Téléchargement automatique désactivé.");
+      setStatus(e.target.checked ? "Téléchargement automatique activé." : "Téléchargement automatique désactivé.");
     });
 
     document.getElementById("backupNowBtn").addEventListener("click", () => {
@@ -369,7 +330,6 @@
       loadSettings();
       refreshStats();
       SHARED.initBackupBanner();
-
       if (supportsFS) {
         const handle = await SHARED.initAutoBackupHandle();
         if (handle) {
