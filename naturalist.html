@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Naturalist — Faune, Plantes & Oiseaux</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="shared.css" />
   <style>
@@ -433,7 +435,7 @@
       if (currentMode === "plantes10" || currentMode === "plantesAll") {
         params.append("taxonKey", "6");
       } else if (currentMode === "ebird") {
-        params.append("taxonKey", "3"); // Aves
+        params.append("taxonKey", "3");
       }
 
       if (currentMode === "faune10" || currentMode === "plantes10" || currentMode === "ebird") {
@@ -536,31 +538,23 @@
         let promises = [];
 
         if (currentMode === "ebird") {
-          // iNaturalist (Aves) + GBIF (Aves) + eBird
           promises.push(fetchInatNearby(latitude, longitude, radius).catch(() => []));
-          if (gbifToggle.checked) {
-            promises.push(fetchGbifNearby(latitude, longitude, radius).catch(() => []));
-          }
-          if (ebirdToggle.checked) {
-            promises.push(fetchEBirdDirect(latitude, longitude, radius, 10).catch(err => {
-              console.warn("eBird indisponible :", err.message);
-              return [];
-            }));
-          }
+          if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(() => []));
+          if (ebirdToggle.checked) promises.push(fetchEBirdDirect(latitude, longitude, radius, 10).catch(err => {
+            console.warn("eBird indisponible :", err.message);
+            return [];
+          }));
         } else {
           promises.push(fetchInatNearby(latitude, longitude, radius));
-          if (gbifToggle.checked) {
-            promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
-              console.warn("GBIF indisponible :", err.message);
-              return [];
-            }));
-          }
+          if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
+            console.warn("GBIF indisponible :", err.message);
+            return [];
+          }));
         }
 
         const results = await Promise.all(promises);
         let rawList = results.flat();
 
-        // Filtre sur l'espèce sélectionnée (nom scientifique)
         if (selectedTaxonSci) {
           const target = cleanSciName(selectedTaxonSci);
           rawList = rawList.filter(o => {
@@ -745,6 +739,14 @@
     setStatus("Cliquez sur « Me localiser » pour chercher autour de vous.");
     if (typeof SHARED.initBackupBanner === "function") {
       SHARED.initBackupBanner();
+    }
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
     }
   </script>
 </body>
