@@ -49,6 +49,8 @@
     .suggestion .s-sci { font-style: italic; font-size: 0.78rem; color: #4a6a4a; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .btn-validate { background: #1f4f1f; color: #fff; font-weight: 600; }
+    .btn-validate:hover { background: #153815; }
     #results { display: grid; gap: 12px; }
     .card { background: #fff; border-radius: 10px; padding: 12px; display: flex; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); align-items: flex-start; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; }
     .card:hover, .card:active { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
@@ -111,6 +113,7 @@
 
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
+    <button id="validateBtn" class="btn-validate">🔍 Valider la recherche</button>
     <select id="radiusSelect">
       <option value="5">Rayon 5 km</option>
       <option value="10" selected>Rayon 10 km</option>
@@ -171,6 +174,7 @@
     const INAT_GBIF_DATASET = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
 
     const locateBtn = document.getElementById("locateBtn");
+    const validateBtn = document.getElementById("validateBtn");
     const radiusSelect = document.getElementById("radiusSelect");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
@@ -613,7 +617,7 @@
 
     async function runSearchForCurrentCoords() {
       if (!lastCoords) {
-        setStatus("Position inconnue : cliquez sur « Autour de moi » ou choisissez une ville.", true);
+        setStatus("Position inconnue : choisissez une ville ou cliquez sur « Autour de moi ».", true);
         return;
       }
       const { latitude, longitude } = lastCoords;
@@ -695,7 +699,6 @@
       }
       locateBtn.disabled = true;
       setStatus("Localisation en cours…");
-      resultsEl.innerHTML = "";
 
       navigator.geolocation.getCurrentPosition(
         async (position) => {
@@ -750,7 +753,7 @@
                 SHARED.saveLastPlace(null);
               });
               SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
-              await runSearchForCurrentCoords();
+              setStatus("Lieu défini. Ajustez rayon/sources puis cliquez sur « 🔍 Valider la recherche ».");
             });
             placeSuggestions.appendChild(div);
           });
@@ -803,7 +806,7 @@
           selectedTaxonSci = taxon.name || "";
           plantSearch.value = commonName;
           suggestionsBox.classList.remove("open");
-          if (lastCoords) runSearchForCurrentCoords();
+          setStatus("Espèce sélectionnée. Cliquez sur « 🔍 Valider la recherche ».");
         });
         suggestionsBox.appendChild(item);
       });
@@ -825,7 +828,7 @@
       if (e.key === "Enter") {
         if (!selectedTaxonId) {
           setStatus("Sélectionnez une espèce dans la liste des suggestions.", true);
-        } else if (lastCoords) {
+        } else {
           suggestionsBox.classList.remove("open");
           runSearchForCurrentCoords();
         }
@@ -836,7 +839,6 @@
       plantSearch.value = "";
       selectedTaxonId = null; selectedTaxonName = null; selectedTaxonSci = null;
       suggestionsBox.classList.remove("open");
-      if (lastCoords) runSearchForCurrentCoords();
     });
 
     document.addEventListener("click", (e) => {
@@ -860,12 +862,7 @@
       else plantSearch.placeholder = "🔍 Rechercher une plante (sélectionnez dans la liste)";
 
       resultsEl.innerHTML = "";
-      if (mode === "faune10") setStatus("Onglet Faune (10 derniers jours). Cliquez sur « Autour de moi » ou choisissez une ville.");
-      if (mode === "plantes10") setStatus("Onglet Plantes (10 derniers jours). Cliquez sur « Autour de moi » ou choisissez une ville.");
-      if (mode === "plantesAll") setStatus("Onglet Plantes (toutes périodes). Cliquez sur « Autour de moi » ou choisissez une ville.");
-      if (mode === "ebird") setStatus("Onglet Oiseaux (iNaturalist + GBIF + eBird). Cliquez sur « Autour de moi » ou choisissez une ville.");
-
-      if (lastCoords) runSearchForCurrentCoords();
+      setStatus("Onglet changé. Configurez vos filtres puis cliquez sur « 🔍 Valider la recherche ».");
     }
 
     tabFaune.addEventListener("click", () => setActiveTab(tabFaune, "faune10"));
@@ -873,13 +870,7 @@
     tabPlantesAll.addEventListener("click", () => setActiveTab(tabPlantesAll, "plantesAll"));
     tabEBird.addEventListener("click", () => setActiveTab(tabEBird, "ebird"));
     locateBtn.addEventListener("click", handleLocate);
-
-    gbifToggle.addEventListener("change", () => {
-      if (lastCoords) runSearchForCurrentCoords();
-    });
-    ebirdToggle.addEventListener("change", () => {
-      if (lastCoords) runSearchForCurrentCoords();
-    });
+    validateBtn.addEventListener("click", runSearchForCurrentCoords);
 
     (async function init() {
       if (typeof SHARED.initBackupBanner === "function") SHARED.initBackupBanner();
@@ -888,7 +879,7 @@
         lastCoords = urlCoords;
         await runSearchForCurrentCoords();
       } else {
-        setStatus("Cliquez sur « Autour de moi » ou tapez une ville / code postal.");
+        setStatus("Choisissez une ville / code postal ou cliquez sur « Autour de moi », puis « 🔍 Valider la recherche ».");
       }
     })();
   </script>
