@@ -87,7 +87,6 @@
 
   <div class="backup-banner" id="backupBanner"></div>
 
-  <!-- 3 onglets seulement -->
   <div class="tabs">
     <button class="tab active" id="tabFaune">🐾 Faune</button>
     <button class="tab" id="tabPlantes">🌿 Plantes</button>
@@ -114,9 +113,9 @@
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
     <button id="validateBtn" class="btn-validate">🔍 Valider la recherche</button>
 
-    <!-- Période : 10 jours ou toutes périodes -->
     <select id="periodSelect">
-      <option value="10">10 derniers jours</option>
+      <option value="10" selected>10 derniers jours</option>
+      <option value="30">30 derniers jours</option>
       <option value="all">Toutes périodes</option>
     </select>
 
@@ -218,7 +217,7 @@
 
     let map = null;
     let marker = null;
-    let currentCategory = "faune"; // 'faune' | 'plantes' | 'oiseaux'
+    let currentCategory = "faune";
     let selectedTaxonId = null;
     let selectedTaxonName = null;
     let selectedTaxonSci = null;
@@ -236,7 +235,13 @@
     }
 
     function getPeriod() {
-      return periodSelect.value; // "10" ou "all"
+      return periodSelect.value;
+    }
+
+    function periodLabel(period) {
+      if (period === "10") return "10 derniers jours";
+      if (period === "30") return "30 derniers jours";
+      return "toutes périodes";
     }
 
     function getCommonName(taxon) {
@@ -510,8 +515,9 @@
         else return [];
       }
 
-      if (period === "10") {
-        const d = new Date(); d.setDate(d.getDate() - 10);
+      if (period === "10" || period === "30") {
+        const days = parseInt(period, 10);
+        const d = new Date(); d.setDate(d.getDate() - days);
         params.append("d1", d.toISOString().split("T")[0]);
         params.append("quality_grade", "research");
       } else if (period === "all") {
@@ -555,8 +561,9 @@
         params.append("taxonKey", "3");
       }
 
-      if (period === "10") {
-        const d = new Date(); d.setDate(d.getDate() - 10);
+      if (period === "10" || period === "30") {
+        const days = parseInt(period, 10);
+        const d = new Date(); d.setDate(d.getDate() - days);
         const d1 = d.toISOString().split("T")[0];
         const today = new Date().toISOString().split("T")[0];
         params.append("eventDate", `${d1},${today}`);
@@ -647,7 +654,7 @@
       if (currentCategory === "faune") label = "faune";
       if (currentCategory === "plantes") label = "plantes";
       if (currentCategory === "oiseaux") label = "oiseaux";
-      label += period === "10" ? " (10 derniers jours)" : " (toutes périodes)";
+      label += ` (${periodLabel(period)})`;
       if (selectedTaxonName) label += ` — « ${selectedTaxonName} »`;
       if (currentPlace) label += ` — autour de ${currentPlace}`;
 
@@ -659,13 +666,13 @@
         if (currentCategory === "oiseaux") {
           promises.push(fetchInatNearby(latitude, longitude, radius).catch(() => []));
           if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(() => []));
-          if (ebirdToggle.checked && period === "10") {
-            promises.push(fetchEBirdDirect(latitude, longitude, radius, 10).catch(err => {
+          if (ebirdToggle.checked && period !== "all") {
+            const days = period === "30" ? 30 : 10;
+            promises.push(fetchEBirdDirect(latitude, longitude, radius, days).catch(err => {
               console.warn("eBird indisponible :", err.message);
               return [];
             }));
           }
-          // eBird ne fournit que le récent : en mode "toutes périodes", on garde iNat + GBIF.
         } else {
           promises.push(fetchInatNearby(latitude, longitude, radius));
           if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
@@ -738,7 +745,6 @@
       );
     }
 
-    // --- Recherche de lieu (BAN) avec code postal ---
     placeInput.addEventListener("input", () => {
       const q = placeInput.value.trim();
       if (placeTimeout) clearTimeout(placeTimeout);
@@ -875,7 +881,6 @@
 
       if (category === "oiseaux") {
         plantSearch.placeholder = "🔍 Rechercher un oiseau (sélectionnez dans la liste)";
-        periodSelect.value = "10";
         ebirdToggle.disabled = false;
       } else if (category === "faune") {
         plantSearch.placeholder = "🔍 Rechercher un animal (sélectionnez dans la liste)";
