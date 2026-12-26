@@ -21,6 +21,68 @@
     .hub-card p { font-size: 0.92rem; color: #4a6a4a; }
     .hub-icon { font-size: 2rem; margin-bottom: 8px; }
     .offline-note { font-size: 0.8rem; color: #6a8a6a; margin-top: 12px; text-align: center; }
+
+    /* Splash screen animé */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(180deg, #e8f4e8 0%, #d4e8d4 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease;
+    }
+    #splash.hidden { opacity: 0; pointer-events: none; }
+    #splash svg { width: min(92vw, 420px); height: auto; display: block; }
+    #splash .splash-text {
+      margin-top: 18px; font-size: 1.05rem; color: #2d6a2d;
+      font-weight: 600; letter-spacing: 0.3px;
+    }
+    #splash .splash-skip {
+      margin-top: 16px; background: transparent; border: 1px solid #8ab08a;
+      color: #3a5a3a; padding: 6px 14px; border-radius: 20px;
+      font-size: 0.8rem; cursor: pointer;
+    }
+    #splash .splash-skip:hover { background: #dbeadb; }
+
+    @keyframes foxWalkIn {
+      0%   { transform: translateX(-260px); opacity: 0; }
+      15%  { opacity: 1; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes foxStop {
+      0%, 70% { transform: translateY(0); }
+      80%     { transform: translateY(-3px); }
+      90%     { transform: translateY(0); }
+      100%    { transform: translateY(0); }
+    }
+    @keyframes foxTail {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(-10deg); }
+    }
+    @keyframes photographerCrouch {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(2px); }
+    }
+    @keyframes flash {
+      0%, 62%, 100% { opacity: 0; }
+      65%           { opacity: 1; }
+      72%           { opacity: 0; }
+    }
+    @keyframes grassSway {
+      0%, 100% { transform: skewX(0deg); }
+      50%      { transform: skewX(4deg); }
+    }
+
+    #fox-group { animation: foxWalkIn 2.2s cubic-bezier(0.22, 0.8, 0.35, 1) forwards; transform-origin: 40% 90%; }
+    #fox-body { animation: foxStop 2.4s ease-in-out infinite; }
+    #fox-tail { transform-origin: 4px 60px; animation: foxTail 1.6s ease-in-out infinite; }
+    #photographer { animation: photographerCrouch 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
+    #flash-glow { animation: flash 3s ease-out forwards; }
+    #grass-left, #grass-right { transform-origin: bottom center; animation: grassSway 2.4s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #splash * { animation: none !important; }
+      #fox-group { transform: translateX(0) !important; opacity: 1 !important; }
+      #flash-glow { opacity: 0 !important; }
+    }
   </style>
 </head>
 <body>
@@ -35,43 +97,36 @@
       <h2>Naturalist</h2>
       <p>Faune, plantes et oiseaux autour de vous (iNaturalist + GBIF + eBird), par ville ou par GPS.</p>
     </a>
-
     <a class="hub-card" href="spots.html">
       <div class="hub-icon">⭐</div>
       <h2>Mes spots</h2>
       <p>Vos affûts, terriers, coins secrets : fiche et carte pour chaque spot.</p>
     </a>
-
     <a class="hub-card" href="journal.html">
       <div class="hub-icon">📓</div>
       <h2>Journal de sortie</h2>
       <p>Notez vos sorties, espèces vues et conditions météo automatiques.</p>
     </a>
-
     <a class="hub-card" href="calendrier.html">
       <div class="hub-icon">📅</div>
       <h2>Calendrier des espèces</h2>
       <p>Pour une espèce ou un groupe, les mois où il est observé autour de vous.</p>
     </a>
-
     <a class="hub-card" href="pieges.html">
       <div class="hub-icon">📷</div>
       <h2>Mes pièges photo</h2>
       <p>Emplacements, relevés et observations de vos caméras (Secacam, etc.).</p>
     </a>
-
     <a class="hub-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/">
       <div class="hub-icon">🌤️</div>
       <h2>PhotoMétéo</h2>
       <p>Météo du spot, heures bleue et dorée, lune, vent : les conditions avant de partir.</p>
     </a>
-
     <a class="hub-card" href="parametres.html">
       <div class="hub-icon">⚙️</div>
       <h2>Paramètres</h2>
       <p>Export / import de vos données, sauvegarde hebdomadaire, clé eBird.</p>
     </a>
-
     <a class="hub-card" href="tuto.html">
       <div class="hub-icon">📖</div>
       <h2>Tuto</h2>
@@ -81,9 +136,106 @@
 
   <p class="offline-note">📲 Ajoutez ce site à votre écran d'accueil pour l'utiliser même sans réseau.</p>
 
+  <div id="splash" aria-hidden="true">
+    <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Un photographe animalier observe un renard dans la nature">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#eaf5ea"/>
+          <stop offset="100%" stop-color="#cfe6cf"/>
+        </linearGradient>
+        <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6c8" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#fff6c8" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="420" height="260" fill="url(#sky)"/>
+      <circle cx="330" cy="70" r="42" fill="url(#sun)"/>
+      <path d="M0 200 Q70 170 140 195 T280 190 T420 200 L420 260 L0 260 Z" fill="#b9d9b9"/>
+      <path d="M0 220 Q90 200 180 220 T360 215 T420 225 L420 260 L0 260 Z" fill="#a6cfa6"/>
+
+      <g id="grass-left" stroke="#4f8a4f" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M30 230 Q28 212 34 200"/>
+        <path d="M40 232 Q42 214 38 202"/>
+        <path d="M50 230 Q54 214 50 204"/>
+      </g>
+      <g id="grass-right" stroke="#4f8a4f" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M380 232 Q378 214 384 202"/>
+        <path d="M390 232 Q392 214 388 202"/>
+        <path d="M400 232 Q404 216 400 204"/>
+      </g>
+
+      <g id="photographer" transform="translate(285, 150)">
+        <path d="M20 78 Q10 50 32 44 Q54 40 58 66 L58 80 L20 80 Z" fill="#3f6b3f"/>
+        <path d="M24 78 Q18 88 30 88 L52 88 Q60 86 58 78 Z" fill="#2f5130"/>
+        <circle cx="40" cy="34" r="14" fill="#e8c9a8"/>
+        <path d="M24 30 Q40 12 58 28 L60 33 L22 33 Z" fill="#2d6a2d"/>
+        <path d="M46 46 Q60 44 66 40" stroke="#3f6b3f" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="60" y="30" width="26" height="16" rx="3" fill="#1f2e1f"/>
+        <circle cx="73" cy="38" r="5" fill="#0d140d"/>
+        <circle cx="73" cy="38" r="2.4" fill="#4a7ab0"/>
+        <circle id="flash-glow" cx="82" cy="34" r="14" fill="#fffbe0"/>
+      </g>
+
+      <g id="fox-group" transform="translate(60, 168)">
+        <g id="fox-body">
+          <g id="fox-tail">
+            <path d="M-4 60 Q-34 46 -30 22 Q-14 38 6 46 Z" fill="#d96b2b"/>
+            <path d="M-30 22 Q-24 28 -20 32 Q-26 34 -30 30 Z" fill="#fff4e6"/>
+          </g>
+          <ellipse cx="34" cy="56" rx="30" ry="16" fill="#e07a3a"/>
+          <ellipse cx="40" cy="63" rx="20" ry="8" fill="#fff4e6"/>
+          <path d="M22 70 L22 84 Q22 88 26 88 L28 88 Q31 88 31 84 L31 70 Z" fill="#c75f22"/>
+          <path d="M42 70 L42 84 Q42 88 46 88 L48 88 Q51 88 51 84 L51 70 Z" fill="#c75f22"/>
+          <path d="M56 42 Q72 34 84 42 Q86 52 76 58 Q64 62 56 54 Z" fill="#e07a3a"/>
+          <path d="M60 36 L64 24 L70 36 Z" fill="#c75f22"/>
+          <path d="M74 36 L80 25 L84 38 Z" fill="#c75f22"/>
+          <path d="M82 48 Q92 50 94 54 Q86 58 80 54 Z" fill="#fff4e6"/>
+          <circle cx="94" cy="54" r="2.4" fill="#2a1a10"/>
+          <circle cx="78" cy="46" r="2.2" fill="#2a1a10"/>
+        </g>
+      </g>
+
+      <text x="210" y="248" text-anchor="middle" font-size="11" fill="#3a5a3a" font-family="system-ui, sans-serif" opacity="0.7">Nature &amp; Photo</text>
+    </svg>
+    <div class="splash-text">Bienvenue sur Nature &amp; Photo</div>
+    <button class="splash-skip" id="splashSkip">Passer</button>
+  </div>
+
   <script src="shared.js"></script>
   <script>
     SHARED.initBackupBanner();
+
+    (function initSplash() {
+      const splash = document.getElementById("splash");
+      if (!splash) return;
+
+      const alreadyShown = sessionStorage.getItem("splashShown") === "1";
+      if (alreadyShown) {
+        splash.classList.add("hidden");
+        setTimeout(() => splash.remove(), 600);
+        return;
+      }
+      sessionStorage.setItem("splashShown", "1");
+
+      function hideSplash() {
+        splash.classList.add("hidden");
+        setTimeout(() => splash.remove(), 600);
+      }
+
+      const autoTimer = setTimeout(hideSplash, 3200);
+
+      document.getElementById("splashSkip").addEventListener("click", () => {
+        clearTimeout(autoTimer);
+        hideSplash();
+      });
+
+      splash.addEventListener("click", (e) => {
+        if (e.target.id === "splashSkip") return;
+        clearTimeout(autoTimer);
+        hideSplash();
+      });
+    })();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
