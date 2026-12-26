@@ -2,7 +2,7 @@
 (function () {
   var FREQUENCE = 'session'; // 'session' | 'jour' | 'toujours'
   var KEY = 'splashVu';
-  var DUREE = 2200; // durée avant fermeture auto (ms)
+  var DUREE = 4600; // durée avant fermeture auto (ms)
 
   function dejaVu() {
     try {
