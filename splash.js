@@ -49,10 +49,19 @@
     // Clic dans l'iframe = fermeture (le splash d'origine a aussi son bouton « Passer »)
     iframe.addEventListener('load', function () {
       try {
-        iframe.contentDocument.body.addEventListener('click', function () {
-          clearTimeout(timer);
-          fermer();
-        });
+        iframe.addEventListener('load', function () {
+  try {
+    var doc = iframe.contentDocument;
+    doc.body.addEventListener('click', function (e) {
+      // Ignore les clics sur les boutons à l'intérieur du splash
+      if (e.target && (e.target.tagName === 'BUTTON' || e.target.closest('button'))) {
+        return;
+      }
+      clearTimeout(timer);
+      fermer();
+    });
+  } catch (e) { /* ignore si cross-origin */ }
+});
       } catch (e) { /* ignore si le navigateur bloque l'accès cross-origin */ }
     });
   }
