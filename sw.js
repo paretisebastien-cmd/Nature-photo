@@ -1,5 +1,5 @@
 // sw.js — service worker pour Nature & Photo
-const CACHE_NAME = "nature-photo-v2";
+const CACHE_NAME = "nature-photo-v3";
 
 const CORE_ASSETS = [
   "./",
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "./tuto.html",
   "./shared.css",
   "./shared.js",
+  "./splash.js",
   "./manifest.json"
 ];
 
@@ -51,7 +52,7 @@ self.addEventListener("fetch", (event) => {
 
   if (req.method !== "GET") return;
 
-  // Ne met pas en cache les appels API externes (iNaturalist, GBIF, eBird, météo, BAN, tuiles)
+  // Ne met pas en cache les appels API externes
   const isExternalApi =
     url.hostname.includes("inaturalist.org") ||
     url.hostname.includes("gbif.org") ||
@@ -62,7 +63,6 @@ self.addEventListener("fetch", (event) => {
     url.hostname.includes("unpkg.com");
 
   if (isExternalApi) {
-    // Réseau d'abord, pas de cache pour les données fraîches
     event.respondWith(
       fetch(req).catch(() =>
         new Response(
@@ -88,7 +88,6 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => {
-          // Si hors-ligne et rien en cache : fallback sur index.html pour la navigation
           if (req.mode === "navigate") {
             return caches.match("./index.html");
           }
