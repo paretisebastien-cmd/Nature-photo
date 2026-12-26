@@ -28,7 +28,7 @@
 <div id="splash">
   <div class="scene">
     <div class="vue">
-      <img alt="Photographe et renard au crépuscule" src="splash_bg.webp">
+      <img alt="Photographe et renard au crépuscule" src="splash-bg.webp">
       <div class="flash"></div>
     </div>
   </div>
