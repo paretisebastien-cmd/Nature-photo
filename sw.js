@@ -1,5 +1,5 @@
 // sw.js — service worker pour Nature & Photo
-const CACHE_NAME = "nature-photo-v3";
+const CACHE_NAME = "nature-photo-v4";
 
 const CORE_ASSETS = [
   "./",
@@ -17,15 +17,12 @@ const CORE_ASSETS = [
   "./manifest.json"
 ];
 
-// Installation : met en cache les fichiers de base
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.all(
         CORE_ASSETS.map(url =>
-          cache.add(url).catch(() => {
-            // Ignore les fichiers manquants sans bloquer l'installation
-          })
+          cache.add(url).catch(() => {})
         )
       );
     })
@@ -33,7 +30,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// Activation : supprime les anciens caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -45,14 +41,12 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Interception des requêtes
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
   if (req.method !== "GET") return;
 
-  // Ne met pas en cache les appels API externes
   const isExternalApi =
     url.hostname.includes("inaturalist.org") ||
     url.hostname.includes("gbif.org") ||
@@ -74,7 +68,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Fichiers locaux : cache d'abord, puis réseau
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
