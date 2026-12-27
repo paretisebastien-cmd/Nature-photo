@@ -1,8 +1,12 @@
-/* Affiche splash.html (votre fichier d'origine) en plein écran par-dessus l'Accueil. */
+/* Affiche splash.html en plein écran par-dessus l'Accueil.
+   - Se lance automatiquement selon FREQUENCE
+   - Le bouton « Passer » du splash.html ferme l'écran
+   - Le bouton « Rejouer l'animation » du splash.html rejoue sans fermer
+   - Fermeture automatique après DUREE ms */
 (function () {
   var FREQUENCE = 'session'; // 'session' | 'jour' | 'toujours'
   var KEY = 'splashVu';
-  var DUREE = 1600; // durée avant fermeture auto (ms)
+  var DUREE = 2600; // durée d'affichage avant fermeture auto (ms)
 
   function dejaVu() {
     try {
@@ -29,14 +33,18 @@
     var iframe = document.createElement('iframe');
     iframe.id = 'splash-frame';
     iframe.src = 'splash.html';
-    iframe.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#f1f6fa;';
+    iframe.style.cssText =
+      'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#f1f6fa;';
     iframe.setAttribute('title', "Écran d'ouverture");
     document.body.appendChild(iframe);
 
     var ferme = false;
+    var timer = null;
+
     function fermer() {
       if (ferme) return;
       ferme = true;
+      if (timer) clearTimeout(timer);
       iframe.style.transition = 'opacity 0.5s';
       iframe.style.opacity = '0';
       setTimeout(function () {
@@ -44,25 +52,30 @@
       }, 500);
     }
 
-    var timer = setTimeout(fermer, DUREE);
+    // Le splash.html gère lui-même son bouton « Passer ».
+    // On n'attache plus de clic sur le body pour éviter que « Rejouer » ferme l'iframe.
+    timer = setTimeout(fermer, DUREE);
 
-    // Clic dans l'iframe = fermeture (le splash d'origine a aussi son bouton « Passer »)
+    // On écoute uniquement le bouton « Passer » du splash.html s'il existe.
     iframe.addEventListener('load', function () {
       try {
-        iframe.addEventListener('load', function () {
-  try {
-    var doc = iframe.contentDocument;
-    doc.body.addEventListener('click', function (e) {
-      // Ignore les clics sur les boutons à l'intérieur du splash
-      if (e.target && (e.target.tagName === 'BUTTON' || e.target.closest('button'))) {
-        return;
+        var doc = iframe.contentDocument;
+        if (!doc) return;
+
+        // Le bouton « Passer » du splash.html a le texte « Passer »
+        var skipBtn = doc.getElementById('btn-skip-splash') ||
+                      Array.from(doc.querySelectorAll('button')).find(
+                        function (b) { return /passer/i.test(b.textContent || ''); }
+                      );
+        if (skipBtn) {
+          skipBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            fermer();
+          });
+        }
+      } catch (e) {
+        // Cross-origin bloqué : on laisse le timer fermer normalement.
       }
-      clearTimeout(timer);
-      fermer();
-    });
-  } catch (e) { /* ignore si cross-origin */ }
-});
-      } catch (e) { /* ignore si le navigateur bloque l'accès cross-origin */ }
     });
   }
 
