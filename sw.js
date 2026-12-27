@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   "./parametres.html",
   "./tuto.html",
   "./vent.html",
+  "./activite.html",
   "./splash.html",
   "./shared.css",
   "./shared.js",
