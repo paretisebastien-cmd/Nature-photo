@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>En activité — Nature & Photo</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2d6a2d" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="shared.css" />
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
+    .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
+    #placeInput { box-sizing: border-box; width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
+    .place-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
+    .place-suggestions.open { display: block; }
+    .place-suggestion { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
+    .place-suggestion:last-child { border-bottom: none; }
+    .place-suggestion:hover { background: #f0f8f0; }
+    .place-badge { background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px; }
+    .place-badge.visible { display: inline-flex; }
+    .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+
+    .species-list { display: grid; gap: 10px; }
+    .species-item { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; background: #f8fbf8; border: 1px solid #e8f0e8; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; }
+    .species-item:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+    .species-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #e0e8e0; }
+    .species-item .si-info { flex: 1; min-width: 0; }
+    .species-item .si-name { font-weight: 600; font-size: 0.95rem; color: #1a2e1a; }
+    .species-item .si-sci { font-style: italic; color: #4a6a4a; font-size: 0.8rem; }
+    .species-item .si-count { font-size: 0.82rem; color: #2d6a2d; font-weight: 600; margin-top: 2px; }
+    .species-item .si-peak { display: inline-block; margin-left: 6px; font-size: 0.75rem; background: #ffe0b0; color: #8a5a00; padding: 1px 6px; border-radius: 8px; font-weight: 600; }
+    .species-item .si-arrow { font-size: 1.2rem; color: #6a8a6a; flex-shrink: 0; }
+
+    .empty { text-align: center; padding: 30px 20px; color: #6a8a6a; }
+
+    /* Modale de détail */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 640px;
+      margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      animation: fadeIn 0.15s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 16px 16px 8px; gap: 12px;
+    }
+    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
+    .modal-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; margin-top: 2px; }
+    .close-btn {
+      background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px;
+      border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
+    }
+    .close-btn:hover { background: #d8e4d8; }
+    .modal-photo { width: 100%; max-height: 240px; object-fit: cover; background: #e0e8e0; display: none; }
+    .modal-body { padding: 16px; display: grid; gap: 12px; }
+    .modal-meta { font-size: 0.9rem; color: #3a5a3a; display: grid; gap: 4px; }
+    .modal-map-title { font-size: 0.85rem; color: #4a6a4a; font-weight: 600; margin-top: 4px; }
+    #modalMap { width: 100%; height: 280px; border-radius: 10px; border: 1px solid #d0dfd0; background: #e0e8e0; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+  </style>
+</head>
+<body>
+  <h1>🌿 En activité</h1>
+  <p class="subtitle">Les espèces les plus observées autour de vous en ce moment.</p>
+
+  <div class="backup-banner" id="backupBanner"></div>
+
+  <div class="controls">
+    <button id="locateBtn">📍 Autour de moi (GPS)</button>
+    <button id="validateBtn" class="btn-validate">🔍 Valider</button>
+    <a class="btn-secondary" href="index.html">🏠 Accueil</a>
+    <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
+  </div>
+
+  <div class="place-row">
+    <div class="place-input-wrap">
+      <input type="text" id="placeInput" placeholder="🔍 Ville ou code postal (ex. 70210)" autocomplete="off" />
+      <div class="place-suggestions" id="placeSuggestions"></div>
+    </div>
+    <span class="place-badge" id="placeBadge"></span>
+  </div>
+
+  <div id="status"></div>
+  <div id="speciesList" class="species-list"></div>
+
+  <!-- Modale de détail avec carte -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalCommon"></h2>
+          <div class="sci" id="modalSci"></div>
+        </div>
+        <button class="close-btn" id="modalClose" aria-label="Fermer">✕</button>
+      </div>
+      <img class="modal-photo" id="modalPhoto" alt="Photo de l'espèce" />
+      <div class="modal-body">
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="modal-map-title">📍 Points d'observation ce mois-ci</div>
+        <div id="modalMap"></div>
+      </div>
+      <div class="modal-actions">
+        <a id="modalNaturalistLink" class="btn-primary" target="_blank" rel="noopener">🐾 Voir sur Naturalist</a>
+        <a id="modalInatLink" class="btn-secondary" target="_blank" rel="noopener">🔗 Fiche iNaturalist</a>
+        <button id="modalCloseBtn2" class="btn-secondary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const API_BASE = "https://api.inaturalist.org/v1";
+    const statusEl = document.getElementById("status");
+    const speciesListEl = document.getElementById("speciesList");
+    const locateBtn = document.getElementById("locateBtn");
+    const validateBtn = document.getElementById("validateBtn");
+    const placeInput = document.getElementById("placeInput");
+    const placeSuggestions = document.getElementById("placeSuggestions");
+    const placeBadge = document.getElementById("placeBadge");
+
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalCommon = document.getElementById("modalCommon");
+    const modalSci = document.getElementById("modalSci");
+    const modalPhoto = document.getElementById("modalPhoto");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalNaturalistLink = document.getElementById("modalNaturalistLink");
+    const modalInatLink = document.getElementById("modalInatLink");
+    const modalClose = document.getElementById("modalClose");
+    const modalCloseBtn2 = document.getElementById("modalCloseBtn2");
+
+    let lastCoords = null;
+    let currentPlace = null;
+    let placeTimeout = null;
+    let modalMap = null;
+    let modalMarkersLayer = null;
+
+    const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin",
+                       "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    async function loadActivity() {
+      if (!lastCoords) {
+        setStatus("Choisissez un lieu ou cliquez sur « Autour de moi ».", true);
+        return;
+      }
+      const { latitude, longitude } = lastCoords;
+      const month = new Date().getMonth() + 1;
+      const monthName = MONTHS_FR[month - 1];
+      setStatus(`Recherche des espèces actives en ${monthName}…`);
+
+      try {
+        const params = new URLSearchParams({
+          lat: latitude.toFixed(4),
+          lng: longitude.toFixed(4),
+          radius: 25,
+          month: month,
+          per_page: 30,
+          order_by: "observations_count",
+          locale: "fr",
+          quality_grade: "research"
+        });
+        const url = `${API_BASE}/observations/species_counts?${params.toString()}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("iNaturalist " + res.status);
+        const data = await res.json();
+        const results = data.results || [];
+
+        if (results.length === 0) {
+          setStatus(`Aucune espèce observée en ${monthName} dans ce rayon.`);
+          speciesListEl.innerHTML = '<div class="empty">Aucune donnée pour ce mois dans ce secteur.</div>';
+          return;
+        }
+
+        // Enrichir : vérifier si le mois est proche du pic annuel
+        const enriched = await Promise.all(results.slice(0, 20).map(async (item) => {
+          const taxon = item.taxon;
+          let peak = false;
+          try {
+            const hUrl = `${API_BASE}/observations/histogram?taxon_id=${taxon.id}&lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}&radius=25&interval=month&quality_grade=research`;
+            const hRes = await fetch(hUrl);
+            if (hRes.ok) {
+              const hData = await hRes.json();
+              const months = (hData.results && hData.results.month) ? hData.results.month : {};
+              const counts = [];
+              for (let m = 1; m <= 12; m++) counts.push(months[m] || 0);
+              const max = Math.max(...counts);
+              const current = counts[month - 1] || 0;
+              if (max > 0 && current >= max * 0.7) peak = true;
+            }
+          } catch (e) {}
+          return { item, peak };
+        }));
+
+        renderSpecies(enriched, monthName);
+        setStatus(`${enriched.length} espèce(s) active(s) en ${monthName} autour de vous.`);
+      } catch (err) {
+        setStatus("Erreur : " + err.message, true);
+      }
+    }
+
+    function renderSpecies(enriched, monthName) {
+      speciesListEl.innerHTML = "";
+      enriched.forEach(({ item, peak }) => {
+        const taxon = item.taxon;
+        const commonName = taxon.preferred_common_name || taxon.name || "Espèce inconnue";
+        const sciName = taxon.name || "";
+        const count = item.count || 0;
+        const photo = taxon.default_photo?.square_url
+          ? taxon.default_photo.square_url.replace("square", "medium")
+          : null;
+
+        const div = document.createElement("div");
+        div.className = "species-item";
+        div.innerHTML = `
+          ${photo ? `<img src="${photo}" alt="" onerror="this.style.display='none'">` : `<img style="display:none">`}
+          <div class="si-info">
+            <div class="si-name">${SHARED.escapeHtml(commonName)}${peak ? '<span class="si-peak">🔥 En pleine activité</span>' : ""}</div>
+            <div class="si-sci">${SHARED.escapeHtml(sciName)}</div>
+            <div class="si-count">${count} observation(s) en ${monthName}</div>
+          </div>
+          <div class="si-arrow">›</div>
+        `;
+        div.addEventListener("click", () => openModal(taxon, peak, count, monthName));
+        speciesListEl.appendChild(div);
+      });
+    }
+
+    async function openModal(taxon, peak, count, monthName) {
+      const commonName = taxon.preferred_common_name || taxon.name || "Espèce inconnue";
+      const sciName = taxon.name || "";
+      modalCommon.textContent = commonName;
+      modalSci.textContent = sciName;
+
+      const photo = taxon.default_photo?.square_url
+        ? taxon.default_photo.square_url.replace("square", "large")
+        : null;
+      if (photo) {
+        modalPhoto.src = photo;
+        modalPhoto.style.display = "block";
+      } else {
+        modalPhoto.style.display = "none";
+      }
+
+      const metaLines = [];
+      metaLines.push(`🌿 ${count} observation(s) en ${monthName} dans un rayon de 25 km`);
+      if (peak) metaLines.push(`🔥 En pleine activité ce mois-ci`);
+      if (taxon.iconic_taxon_name) metaLines.push(`🧬 Groupe : ${taxon.iconic_taxon_name}`);
+      modalMeta.innerHTML = metaLines.map(l => `<div>${SHARED.escapeHtml(l)}</div>`).join("");
+
+      if (lastCoords) {
+        const url = `naturalist.html?lat=${lastCoords.latitude.toFixed(4)}&lng=${lastCoords.longitude.toFixed(4)}`;
+        modalNaturalistLink.href = url;
+      }
+      modalInatLink.href = `https://www.inaturalist.org/taxa/${taxon.id}`;
+
+      modalOverlay.classList.add("open");
+
+      // Charger la carte
+      setTimeout(async () => {
+        if (!modalMap) {
+          modalMap = L.map("modalMap").setView(
+            [lastCoords.latitude, lastCoords.longitude], 11);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19, attribution: "© OpenStreetMap"
+          }).addTo(modalMap);
+          modalMarkersLayer = L.layerGroup().addTo(modalMap);
+        } else {
+          modalMap.setView([lastCoords.latitude, lastCoords.longitude], 11);
+          modalMarkersLayer.clearLayers();
+        }
+        modalMap.invalidateSize();
+
+        // Charger les points d'observation du mois pour ce taxon
+        try {
+          const month = new Date().getMonth() + 1;
+          const params = new URLSearchParams({
+            taxon_id: taxon.id,
+            lat: lastCoords.latitude.toFixed(4),
+            lng: lastCoords.longitude.toFixed(4),
+            radius: 25,
+            month: month,
+            per_page: 50,
+            locale: "fr"
+          });
+          const res = await fetch(`${API_BASE}/observations?${params.toString()}`);
+          const data = await res.json();
+          const observations = data.results || [];
+
+          observations.forEach(obs => {
+            const geo = obs.geojson?.coordinates;
+            const lat = geo ? geo[1] : null;
+            const lng = geo ? geo[0] : null;
+            if (lat && lng) {
+              const m = L.marker([lat, lng]).addTo(modalMarkersLayer);
+              m.bindPopup(`
+                <strong>${SHARED.escapeHtml(commonName)}</strong><br>
+                ${obs.observed_on ? "📅 " + obs.observed_on : ""}
+                ${obs.place_guess ? "<br>📍 " + SHARED.escapeHtml(obs.place_guess) : ""}
+              `);
+            }
+          });
+        } catch (e) {
+          console.warn("Points non chargés :", e);
+        }
+      }, 150);
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove("open");
+    }
+    modalClose.addEventListener("click", closeModal);
+    modalCloseBtn2.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
+
+    function handleLocate() {
+      if (!navigator.geolocation) {
+        setStatus("Géolocalisation non supportée.", true);
+        return;
+      }
+      locateBtn.disabled = true;
+      setStatus("Localisation en cours…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          lastCoords = pos.coords;
+          currentPlace = null;
+          placeBadge.classList.remove("visible");
+          locateBtn.disabled = false;
+          loadActivity();
+        },
+        (err) => {
+          setStatus("Position impossible : " + err.message, true);
+          locateBtn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    placeInput.addEventListener("input", () => {
+      const q = placeInput.value.trim();
+      if (placeTimeout) clearTimeout(placeTimeout);
+      if (q.length < 2) { placeSuggestions.classList.remove("open"); return; }
+      placeTimeout = setTimeout(async () => {
+        try {
+          const results = await SHARED.searchPlace(q);
+          placeSuggestions.innerHTML = "";
+          if (!results.length) { placeSuggestions.classList.remove("open"); return; }
+          results.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "place-suggestion";
+            div.innerHTML = `
+              <strong>${SHARED.escapeHtml(r.name)}</strong>
+              <span style="color:#4a6a4a; margin-left:6px;">(${SHARED.escapeHtml(r.postcode)})</span>
+              <span style="color:#6a8a6a; font-size:0.82rem; display:block;">${SHARED.escapeHtml(r.label)}</span>
+            `;
+            div.addEventListener("click", async () => {
+              placeInput.value = `${r.name} (${r.postcode})`;
+              placeSuggestions.classList.remove("open");
+              lastCoords = { latitude: r.lat, longitude: r.lng };
+              currentPlace = `${r.name} (${r.postcode})`;
+              placeBadge.innerHTML = `Recherche autour de : <strong>${SHARED.escapeHtml(r.label)}</strong> <button title="Effacer">✕</button>`;
+              placeBadge.classList.add("visible");
+              placeBadge.querySelector("button").addEventListener("click", () => {
+                currentPlace = null;
+                placeBadge.classList.remove("visible");
+                placeInput.value = "";
+              });
+              setStatus("Lieu défini. Cliquez sur « 🔍 Valider ».");
+            });
+            placeSuggestions.appendChild(div);
+          });
+          placeSuggestions.classList.add("open");
+        } catch (e) { placeSuggestions.classList.remove("open"); }
+      }, 300);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
+    });
+
+    locateBtn.addEventListener("click", handleLocate);
+    validateBtn.addEventListener("click", loadActivity);
+
+    SHARED.initBackupBanner();
+    setStatus("Choisissez un lieu (GPS ou ville) puis cliquez sur « 🔍 Valider ».");
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
