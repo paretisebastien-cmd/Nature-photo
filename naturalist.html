@@ -10,34 +10,27 @@
   <link rel="stylesheet" href="shared.css" />
   <style>
     .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #e0ece0; border-radius: 10px; padding: 4px; flex-wrap: wrap; }
-    .tab { flex: 1 1 auto; padding: 10px 8px; border: none; background: transparent; border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #3a5a3a; font-weight: 500; white-space: nowrap; }
+    .tab { flex: 1 1 auto; padding: 10px 8px; border: none; background: transparent; border-radius: 8px; font-size: 0.9rem; cursor: pointer; color: #3a5a3a; font-weight: 600; white-space: nowrap; }
     .tab.active { background: #2d6a2d; color: #fff; }
 
     .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
     .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
-    #placeInput { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
-    .place-suggestions {
-      position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8;
-      border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
-    }
+    #placeInput { box-sizing: border-box; width: 100%; }
+    .place-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 10px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
     .place-suggestions.open { display: block; }
     .place-suggestion { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
     .place-suggestion:last-child { border-bottom: none; }
     .place-suggestion:hover { background: #f0f8f0; }
-    .place-badge {
-      background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 8px;
-      padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px;
-    }
+    .place-badge { background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 10px; padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px; font-weight: 600; }
     .place-badge.visible { display: inline-flex; }
     .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
 
     .search-wrapper { position: relative; margin-bottom: 12px; }
     .search-input-row { display: flex; gap: 6px; }
-    #plantSearch { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
-    #clearSearch { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; border-radius: 8px; width: 42px; font-size: 1rem; cursor: pointer; }
+    #plantSearch { flex: 1; box-sizing: border-box; }
+    #clearSearch { background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8; border-radius: 10px; width: 42px; font-size: 1rem; cursor: pointer; }
     #clearSearch:hover { background: #dfe9df; }
-    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px; max-height: 280px; overflow-y: auto; z-index: 500; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
+    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 10px; margin-top: 4px; max-height: 280px; overflow-y: auto; z-index: 500; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
     .suggestions.open { display: block; }
     .suggestion { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; }
     .suggestion:last-child { border-bottom: none; }
@@ -48,36 +41,30 @@
     .suggestion .s-sci { font-style: italic; font-size: 0.78rem; color: #4a6a4a; }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-    .btn-validate { background: #1f4f1f; color: #fff; font-weight: 600; }
-    .btn-validate:hover { background: #153815; }
     #results { display: grid; gap: 12px; }
-    .card { background: #fff; border-radius: 10px; padding: 12px; display: flex; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); align-items: flex-start; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; }
-    .card:hover, .card:active { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12); }
-    .card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #e0e8e0; }
+    .card { background: #fff; border-radius: 14px; padding: 12px; display: flex; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); align-items: flex-start; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; }
+    .card:hover, .card:active { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .card img { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; flex-shrink: 0; background: #e0e8e0; }
     .card .info { flex: 1; min-width: 0; }
-    .card .common { font-weight: 600; font-size: 1rem; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .card .common { font-weight: 700; font-size: 1rem; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .card .sci { font-style: italic; color: #4a6a4a; font-size: 0.85rem; margin-bottom: 4px; }
     .card .meta { font-size: 0.8rem; color: #6a8a6a; }
-    .source-badge { display: inline-block; font-size: 0.65rem; font-weight: 600; padding: 1px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
-    .badge-inat { background: #e0f0e0; color: #2d6a2d; }
-    .badge-gbif { background: #e0e8f0; color: #2d4a6a; }
-    .badge-ebird { background: #e8f0e0; color: #4a6a2d; }
     .card.translating .common::after { content: "⏳"; font-size: 0.75rem; margin-left: 4px; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
     .modal-overlay.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: fadeIn 0.15s ease; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 640px; margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: fadeIn 0.15s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 8px; gap: 12px; }
-    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
+    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; color: #1a2e1a; margin: 0; }
     .modal-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; margin-top: 2px; }
     .close-btn { background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
     .close-btn:hover { background: #d8e4d8; }
     .modal-photo { width: 100%; max-height: 260px; object-fit: cover; background: #e0e8e0; display: none; }
     .modal-body { padding: 16px; display: grid; gap: 12px; }
     .modal-meta { font-size: 0.9rem; color: #3a5a3a; display: grid; gap: 4px; }
-    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0; }
-    #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
+    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 10px; padding: 10px 12px; border: 1px solid #e0ece0; }
+    #modalMap { width: 100%; height: 240px; border-radius: 12px; border: 1px solid #d0dfd0; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
   </style>
 </head>
@@ -112,13 +99,11 @@
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
     <button id="validateBtn" class="btn-validate">🔍 Valider la recherche</button>
-
     <select id="periodSelect">
       <option value="10" selected>10 derniers jours</option>
       <option value="30">30 derniers jours</option>
       <option value="all">Toutes périodes</option>
     </select>
-
     <select id="radiusSelect">
       <option value="5">Rayon 5 km</option>
       <option value="10" selected>Rayon 10 km</option>
@@ -127,7 +112,6 @@
       <option value="100">Rayon 100 km</option>
       <option value="200">Rayon 200 km</option>
     </select>
-
     <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;color:#3a5a3a;cursor:pointer;">
       <input type="checkbox" id="gbifToggle" checked /> GBIF
     </label>
@@ -234,9 +218,7 @@
       statusEl.className = isError ? "error" : "";
     }
 
-    function getPeriod() {
-      return periodSelect.value;
-    }
+    function getPeriod() { return periodSelect.value; }
 
     function periodLabel(period) {
       if (period === "10") return "10 derniers jours";
@@ -283,10 +265,7 @@
       const out = [];
       for (const obs of sorted) {
         const key = makeDedupeKey(obs);
-        if (!seen.has(key)) {
-          seen.set(key, obs);
-          out.push(obs);
-        }
+        if (!seen.has(key)) { seen.set(key, obs); out.push(obs); }
       }
       return out;
     }
@@ -324,7 +303,6 @@
       }
 
       const seenTranslations = new Set();
-
       observations.forEach(obs => {
         const card = document.createElement("div");
         card.className = "card";
@@ -420,9 +398,7 @@
       if (obs.description) {
         modalDesc.textContent = obs.description;
         modalDesc.style.display = "block";
-      } else {
-        modalDesc.style.display = "none";
-      }
+      } else { modalDesc.style.display = "none"; }
       modalMeta.innerHTML = metaLines.map(line => `<div>${escapeHtml(line)}</div>`).join("");
 
       modalInatLink.style.display = "none";
@@ -446,9 +422,7 @@
       if (lat && lng) {
         modalMeteoLink.href = SHARED.buildUrl(SHARED.URLS.photometeo, parseFloat(lat), parseFloat(lng));
         modalMeteoLink.style.display = "inline-block";
-      } else {
-        modalMeteoLink.style.display = "none";
-      }
+      } else { modalMeteoLink.style.display = "none"; }
 
       if (lat && lng) {
         modalSpotLink.style.display = "inline-block";
@@ -470,9 +444,7 @@
             setTimeout(() => { modalSpotLink.textContent = "⭐ Ajouter à mes spots"; }, 2000);
           }
         };
-      } else {
-        modalSpotLink.style.display = "none";
-      }
+      } else { modalSpotLink.style.display = "none"; }
 
       modalOverlay.classList.add("open");
 
@@ -505,16 +477,13 @@
         lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radiusKm,
         per_page: 50, order_by: "observed_on", locale: "fr"
       });
-
-      if (selectedTaxonId) {
-        params.append("taxon_id", selectedTaxonId);
-      } else {
+      if (selectedTaxonId) params.append("taxon_id", selectedTaxonId);
+      else {
         if (currentCategory === "faune") params.append("without_taxon_id", PLANTAE_ID);
         else if (currentCategory === "plantes") params.append("taxon_id", PLANTAE_ID);
         else if (currentCategory === "oiseaux") params.append("taxon_id", AVES_ID);
         else return [];
       }
-
       if (period === "10" || period === "30") {
         const days = parseInt(period, 10);
         const d = new Date(); d.setDate(d.getDate() - days);
@@ -523,11 +492,9 @@
       } else if (period === "all") {
         params.append("order_by", "species_guess");
       }
-
-      const url = `${API_BASE}?${params.toString()}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`iNaturalist ${response.status}`);
-      const data = await response.json();
+      const res = await fetch(`${API_BASE}?${params.toString()}`);
+      if (!res.ok) throw new Error(`iNaturalist ${res.status}`);
+      const data = await res.json();
       return (data.results || []).map(o => {
         const geo = o.geojson?.coordinates;
         return {
@@ -554,13 +521,8 @@
         geoDistance: geoDistance, hasCoordinate: "true", limit: 50,
         notDatasetKey: INAT_GBIF_DATASET
       });
-
-      if (currentCategory === "plantes") {
-        params.append("taxonKey", "6");
-      } else if (currentCategory === "oiseaux") {
-        params.append("taxonKey", "3");
-      }
-
+      if (currentCategory === "plantes") params.append("taxonKey", "6");
+      else if (currentCategory === "oiseaux") params.append("taxonKey", "3");
       if (period === "10" || period === "30") {
         const days = parseInt(period, 10);
         const d = new Date(); d.setDate(d.getDate() - days);
@@ -568,17 +530,11 @@
         const today = new Date().toISOString().split("T")[0];
         params.append("eventDate", `${d1},${today}`);
       }
-
-      const url = `https://api.gbif.org/v1/occurrence/search?${params.toString()}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`GBIF ${response.status}`);
-      const data = await response.json();
-
+      const res = await fetch(`https://api.gbif.org/v1/occurrence/search?${params.toString()}`);
+      if (!res.ok) throw new Error(`GBIF ${res.status}`);
+      const data = await res.json();
       let results = data.results || [];
-      if (currentCategory === "faune" && !selectedTaxonId) {
-        results = results.filter(o => o.kingdomKey !== 6);
-      }
-
+      if (currentCategory === "faune" && !selectedTaxonId) results = results.filter(o => o.kingdomKey !== 6);
       return results.map(o => ({
         source: "gbif",
         id: o.key,
@@ -604,11 +560,10 @@
       const apiKey = SHARED.getSetting("ebirdApiKey", "");
       if (!apiKey) throw new Error("Clé API eBird manquante. Ouvrez ⚙️ Paramètres pour la renseigner.");
       const dist = Math.min(radiusKm, 50);
-      const params = new URLSearchParams({
-        lat: lat.toFixed(4), lng: lng.toFixed(4), dist: dist, back: days
+      const params = new URLSearchParams({ lat: lat.toFixed(4), lng: lng.toFixed(4), dist: dist, back: days });
+      const res = await fetch(`https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`, {
+        headers: { "X-eBirdApiToken": apiKey }
       });
-      const url = `https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`;
-      const res = await fetch(url, { headers: { "X-eBirdApiToken": apiKey } });
       if (!res.ok) {
         if (res.status === 403 || res.status === 401) throw new Error("Clé API eBird refusée (vérifiez la clé dans Paramètres).");
         throw new Error(`eBird HTTP ${res.status}`);
@@ -636,10 +591,7 @@
     }
 
     async function runSearchForCurrentCoords() {
-      if (!lastCoords) {
-        setStatus("Position inconnue : choisissez une ville ou cliquez sur « Autour de moi ».", true);
-        return;
-      }
+      if (!lastCoords) { setStatus("Position inconnue : cliquez sur « Autour de moi » ou choisissez une ville.", true); return; }
       const { latitude, longitude } = lastCoords;
       const radius = parseInt(radiusSelect.value, 10);
       const period = getPeriod();
@@ -662,28 +614,19 @@
 
       try {
         let promises = [];
-
         if (currentCategory === "oiseaux") {
           promises.push(fetchInatNearby(latitude, longitude, radius).catch(() => []));
           if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(() => []));
           if (ebirdToggle.checked && period !== "all") {
             const days = period === "30" ? 30 : 10;
-            promises.push(fetchEBirdDirect(latitude, longitude, radius, days).catch(err => {
-              console.warn("eBird indisponible :", err.message);
-              return [];
-            }));
+            promises.push(fetchEBirdDirect(latitude, longitude, radius, days).catch(() => []));
           }
         } else {
           promises.push(fetchInatNearby(latitude, longitude, radius));
-          if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(err => {
-            console.warn("GBIF indisponible :", err.message);
-            return [];
-          }));
+          if (gbifToggle.checked) promises.push(fetchGbifNearby(latitude, longitude, radius).catch(() => []));
         }
-
         const results = await Promise.all(promises);
         let rawList = results.flat();
-
         if (selectedTaxonSci) {
           const target = cleanSciName(selectedTaxonSci);
           rawList = rawList.filter(o => {
@@ -691,15 +634,12 @@
             return sn === target || sn.includes(target) || target.includes(sn);
           });
         }
-
         const deduped = dedupeObservations(rawList);
-
         if (deduped.length === 0 && selectedTaxonName) {
           setStatus(`Aucune observation trouvée pour « ${selectedTaxonName} » dans un rayon de ${radius} km.`, true);
           renderObservations([]);
           return;
         }
-
         const inatCount = rawList.filter(o => o.source === "inat").length;
         const gbifCount = rawList.filter(o => o.source === "gbif").length;
         const ebirdCount = rawList.filter(o => o.source === "ebird").length;
@@ -708,7 +648,6 @@
         if (gbifCount) extra.push(`${gbifCount} GBIF`);
         if (ebirdCount) extra.push(`${ebirdCount} eBird`);
         const extraTxt = extra.length ? `, ${extra.join(", ")}` : "";
-
         setStatus(`${deduped.length} résultat(s) uniques (${rawList.length} bruts${extraTxt}) — ${label} — rayon ${radius} km.`);
         renderObservations(deduped);
       } catch (err) {
@@ -717,13 +656,9 @@
     }
 
     function handleLocate() {
-      if (!navigator.geolocation) {
-        setStatus("La géolocalisation n'est pas supportée par votre navigateur.", true);
-        return;
-      }
+      if (!navigator.geolocation) { setStatus("Géolocalisation non supportée.", true); return; }
       locateBtn.disabled = true;
       setStatus("Localisation en cours…");
-
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           lastCoords = position.coords;
@@ -745,61 +680,14 @@
       );
     }
 
-    placeInput.addEventListener("input", () => {
-      const q = placeInput.value.trim();
-      if (placeTimeout) clearTimeout(placeTimeout);
-      if (q.length < 2) { placeSuggestions.classList.remove("open"); return; }
-      placeTimeout = setTimeout(async () => {
-        try {
-          const results = await SHARED.searchPlace(q);
-          placeSuggestions.innerHTML = "";
-          if (!results.length) { placeSuggestions.classList.remove("open"); return; }
-          results.forEach(r => {
-            const div = document.createElement("div");
-            div.className = "place-suggestion";
-            div.innerHTML = `
-              <strong>${SHARED.escapeHtml(r.name)}</strong>
-              <span style="color:#4a6a4a; margin-left:6px;">(${SHARED.escapeHtml(r.postcode)})</span>
-              <span style="color:#6a8a6a; font-size:0.82rem; display:block;">${SHARED.escapeHtml(r.label)}</span>
-            `;
-            div.addEventListener("click", async () => {
-              placeInput.value = `${r.name} (${r.postcode})`;
-              placeSuggestions.classList.remove("open");
-              lastCoords = { latitude: r.lat, longitude: r.lng };
-              currentPlace = `${r.name} (${r.postcode})`;
-              placeBadge.innerHTML = `Recherche autour de : <strong>${SHARED.escapeHtml(r.label)}</strong> <button title="Effacer">✕</button>`;
-              placeBadge.classList.add("visible");
-              placeBadge.querySelector("button").addEventListener("click", () => {
-                currentPlace = null;
-                placeBadge.classList.remove("visible");
-                placeInput.value = "";
-                SHARED.saveLastPlace(null);
-              });
-              SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
-              setStatus("Lieu défini. Ajustez période/rayon/sources puis cliquez sur « 🔍 Valider la recherche ».");
-            });
-            placeSuggestions.appendChild(div);
-          });
-          placeSuggestions.classList.add("open");
-        } catch (e) {
-          placeSuggestions.classList.remove("open");
-        }
-      }, 300);
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
-    });
-
     async function fetchSuggestions(query) {
       const params = new URLSearchParams({ q: query, locale: "fr", per_page: 10 });
       if (currentCategory === "plantes") params.append("taxon_id", PLANTAE_ID);
       else if (currentCategory === "faune") params.append("without_taxon_id", PLANTAE_ID);
       else if (currentCategory === "oiseaux") params.append("taxon_id", AVES_ID);
-      const url = `${AUTOCOMPLETE_API}?${params.toString()}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Erreur autocomplete");
-      const data = await response.json();
+      const res = await fetch(`${AUTOCOMPLETE_API}?${params.toString()}`);
+      if (!res.ok) throw new Error("Erreur autocomplete");
+      const data = await res.json();
       return data.results || [];
     }
 
@@ -813,7 +701,6 @@
         img.alt = taxon.name || "";
         if (taxon.default_photo?.square_url) img.src = taxon.default_photo.square_url;
         else img.style.display = "none";
-
         const text = document.createElement("div");
         text.className = "s-text";
         const commonName = taxon.preferred_common_name || taxon.name;
@@ -872,13 +759,11 @@
       [tabFaune, tabPlantes, tabOiseaux].forEach(t => t.classList.remove("active"));
       activeTab.classList.add("active");
       currentCategory = category;
-
       selectedTaxonId = null;
       selectedTaxonName = null;
       selectedTaxonSci = null;
       plantSearch.value = "";
       suggestionsBox.classList.remove("open");
-
       if (category === "oiseaux") {
         plantSearch.placeholder = "🔍 Rechercher un oiseau (sélectionnez dans la liste)";
         ebirdToggle.disabled = false;
@@ -889,7 +774,6 @@
         plantSearch.placeholder = "🔍 Rechercher une plante (sélectionnez dans la liste)";
         ebirdToggle.disabled = true;
       }
-
       resultsEl.innerHTML = "";
       setStatus(`Onglet ${category}. Choisissez lieu, période, rayon puis « 🔍 Valider la recherche ».`);
     }
@@ -899,6 +783,50 @@
     tabOiseaux.addEventListener("click", () => setActiveCategory("oiseaux", tabOiseaux));
     locateBtn.addEventListener("click", handleLocate);
     validateBtn.addEventListener("click", runSearchForCurrentCoords);
+
+    placeInput.addEventListener("input", () => {
+      const q = placeInput.value.trim();
+      if (placeTimeout) clearTimeout(placeTimeout);
+      if (q.length < 2) { placeSuggestions.classList.remove("open"); return; }
+      placeTimeout = setTimeout(async () => {
+        try {
+          const results = await SHARED.searchPlace(q);
+          placeSuggestions.innerHTML = "";
+          if (!results.length) { placeSuggestions.classList.remove("open"); return; }
+          results.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "place-suggestion";
+            div.innerHTML = `
+              <strong>${SHARED.escapeHtml(r.name)}</strong>
+              <span style="color:#4a6a4a; margin-left:6px;">(${SHARED.escapeHtml(r.postcode)})</span>
+              <span style="color:#6a8a6a; font-size:0.82rem; display:block;">${SHARED.escapeHtml(r.label)}</span>
+            `;
+            div.addEventListener("click", async () => {
+              placeInput.value = `${r.name} (${r.postcode})`;
+              placeSuggestions.classList.remove("open");
+              lastCoords = { latitude: r.lat, longitude: r.lng };
+              currentPlace = `${r.name} (${r.postcode})`;
+              placeBadge.innerHTML = `Recherche autour de : <strong>${SHARED.escapeHtml(r.label)}</strong> <button title="Effacer">✕</button>`;
+              placeBadge.classList.add("visible");
+              placeBadge.querySelector("button").addEventListener("click", () => {
+                currentPlace = null;
+                placeBadge.classList.remove("visible");
+                placeInput.value = "";
+                SHARED.saveLastPlace(null);
+              });
+              SHARED.saveLastPlace({ label: r.label, name: r.name, postcode: r.postcode, lat: r.lat, lng: r.lng });
+              setStatus("Lieu défini. Ajustez période/rayon/sources puis cliquez sur « 🔍 Valider la recherche ».");
+            });
+            placeSuggestions.appendChild(div);
+          });
+          placeSuggestions.classList.add("open");
+        } catch (e) { placeSuggestions.classList.remove("open"); }
+      }, 300);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
+    });
 
     (async function init() {
       if (typeof SHARED.initBackupBanner === "function") SHARED.initBackupBanner();
