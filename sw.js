@@ -11,7 +11,6 @@ const CORE_ASSETS = [
   "./pieges.html",
   "./parametres.html",
   "./tuto.html",
-  "./vent.html",
   "./splash.html",
   "./shared.css",
   "./shared.js",
