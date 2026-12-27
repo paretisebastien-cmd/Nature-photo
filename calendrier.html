@@ -10,25 +10,15 @@
   <link rel="stylesheet" href="shared.css" />
   <style>
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-    .btn-validate { background: #1f4f1f; color: #fff; font-weight: 600; }
-    .btn-validate:hover { background: #153815; }
-
     .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
     .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
-    #placeInput { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
-    .place-suggestions {
-      position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8;
-      border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
-    }
+    #placeInput { box-sizing: border-box; width: 100%; }
+    .place-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 10px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
     .place-suggestions.open { display: block; }
     .place-suggestion { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
     .place-suggestion:last-child { border-bottom: none; }
     .place-suggestion:hover { background: #f0f8f0; }
-    .place-badge {
-      background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 8px;
-      padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px;
-    }
+    .place-badge { background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 10px; padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px; font-weight: 600; }
     .place-badge.visible { display: inline-flex; }
     .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
 
@@ -36,146 +26,77 @@
     .pill {
       background: #e0ece0; color: #3a5a3a; border: 1px solid #c8dcc8;
       padding: 6px 12px; border-radius: 20px; font-size: 0.85rem;
-      cursor: pointer; font-weight: 500;
+      cursor: pointer; font-weight: 600;
     }
     .pill.active { background: #2d6a2d; color: #fff; border-color: #2d6a2d; }
 
     .search-wrapper { position: relative; margin-bottom: 16px; }
     .search-input-row { display: flex; gap: 6px; }
-    #speciesSearch {
-      flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0;
-      font-size: 0.95rem; background: #fff;
-    }
+    #speciesSearch { flex: 1; box-sizing: border-box; }
     #clearSpecies {
       background: #eef3ee; color: #1a2e1a; border: 1px solid #c8dcc8;
-      border-radius: 8px; width: 42px; font-size: 1rem; cursor: pointer;
+      border-radius: 10px; width: 42px; font-size: 1rem; cursor: pointer;
     }
     #clearSpecies:hover { background: #dfe9df; }
-    .suggestions {
-      position: absolute; top: 100%; left: 0; right: 0; background: #fff;
-      border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px;
-      max-height: 260px; overflow-y: auto; z-index: 500;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none;
-    }
+    .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 10px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 500; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
     .suggestions.open { display: block; }
-    .suggestion {
-      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
-      cursor: pointer; border-bottom: 1px solid #f0f4f0;
-    }
+    .suggestion { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; }
     .suggestion:last-child { border-bottom: none; }
     .suggestion:hover { background: #f0f8f0; }
-    .suggestion img {
-      width: 36px; height: 36px; object-fit: cover; border-radius: 6px;
-      background: #e0e8e0; flex-shrink: 0;
-    }
+    .suggestion img { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; background: #e0e8e0; flex-shrink: 0; }
     .suggestion .s-text { flex: 1; min-width: 0; }
     .suggestion .s-common { font-weight: 600; font-size: 0.9rem; }
     .suggestion .s-sci { font-style: italic; font-size: 0.78rem; color: #4a6a4a; }
 
     .card {
-      background: #fff; border-radius: 14px; padding: 18px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px;
+      background: #fff; border-radius: 16px; padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px;
     }
-    .species-header {
-      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
-    }
-    .species-header img {
-      width: 56px; height: 56px; object-fit: cover; border-radius: 8px;
-      background: #e0e8e0; flex-shrink: 0;
-    }
-    .species-header h2 { font-size: 1.15rem; margin-bottom: 2px; }
+    .species-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .species-header img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #e0e8e0; flex-shrink: 0; }
+    .species-header h2 { font-size: 1.15rem; margin-bottom: 2px; color: #1a2e1a; }
     .species-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; }
 
-    .chart {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 4px;
-      align-items: end;
-      height: 160px;
-      margin-top: 12px;
-      padding-bottom: 24px;
-      position: relative;
-    }
-    .bar-wrap {
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      height: 100%; position: relative;
-    }
-    .bar {
-      width: 100%;
-      background: #2d6a2d;
-      border-radius: 4px 4px 0 0;
-      min-height: 3px;
-      transition: height 0.3s ease;
-      position: relative;
-    }
+    .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 160px; margin-top: 12px; padding-bottom: 24px; position: relative; }
+    .bar-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+    .bar { width: 100%; background: #2d6a2d; border-radius: 4px 4px 0 0; min-height: 3px; transition: height 0.3s ease; position: relative; }
     .bar.peak { background: #1f4f1f; }
     .bar.empty { background: #e0ece0; }
     .bar-count { font-size: 0.65rem; color: #4a6a4a; margin-bottom: 2px; }
-    .month-label {
-      position: absolute; bottom: -22px;
-      font-size: 0.7rem; color: #4a6a4a; font-weight: 500;
-      text-transform: capitalize;
-    }
+    .month-label { position: absolute; bottom: -22px; font-size: 0.7rem; color: #4a6a4a; font-weight: 600; text-transform: capitalize; }
 
-    .legend {
-      font-size: 0.85rem; color: #3a5a3a; margin-top: 16px;
-      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .peak-months { font-weight: 600; color: #2d6a2d; }
+    .legend { font-size: 0.85rem; color: #3a5a3a; margin-top: 16px; background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 10px 12px; }
+    .peak-months { font-weight: 700; color: #2d6a2d; }
 
-    /* Liste des observations sous le calendrier */
-    .obs-section-title {
-      font-size: 1rem; color: #2d6a2d; margin: 18px 0 10px;
-      font-weight: 600;
-    }
+    .obs-section-title { font-size: 1rem; color: #2d6a2d; margin: 18px 0 10px; font-weight: 700; }
     .obs-list { display: grid; gap: 10px; }
     .obs-card {
-      background: #fff; border-radius: 10px; padding: 10px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      background: #fff; border-radius: 14px; padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
       display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-    .obs-card:hover, .obs-card:active {
-      transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.12);
-    }
-    .obs-card img {
-      width: 64px; height: 64px; object-fit: cover; border-radius: 8px;
-      flex-shrink: 0; background: #e0e8e0;
-    }
+    .obs-card:hover, .obs-card:active { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .obs-card img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex-shrink: 0; background: #e0e8e0; }
     .obs-card .obs-info { flex: 1; min-width: 0; }
-    .obs-card .obs-name { font-weight: 600; font-size: 0.95rem; color: #1a2e1a; }
+    .obs-card .obs-name { font-weight: 700; font-size: 0.95rem; color: #1a2e1a; }
     .obs-card .obs-sci { font-style: italic; color: #4a6a4a; font-size: 0.8rem; }
     .obs-card .obs-meta { font-size: 0.78rem; color: #6a8a6a; margin-top: 2px; }
 
-    /* Modale détail d'une observation */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
-      align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
     .modal-overlay.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 640px;
-      margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-      animation: fadeIn 0.15s ease;
-    }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 640px; margin: 24px auto; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.25); animation: fadeIn 0.15s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 16px 16px 8px; gap: 12px;
-    }
-    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 8px; gap: 12px; }
+    .modal-header h2 { font-size: 1.2rem; line-height: 1.3; color: #1a2e1a; margin: 0; }
     .modal-header .sci { font-style: italic; color: #4a6a4a; font-size: 0.9rem; margin-top: 2px; }
-    .close-btn {
-      background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px;
-      border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0;
-    }
+    .close-btn { background: #eef3ee; color: #1a2e1a; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
     .close-btn:hover { background: #d8e4d8; }
     .modal-photo { width: 100%; max-height: 260px; object-fit: cover; background: #e0e8e0; display: none; }
     .modal-body { padding: 16px; display: grid; gap: 12px; }
     .modal-meta { font-size: 0.9rem; color: #3a5a3a; display: grid; gap: 4px; }
-    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 8px; padding: 10px 12px; border: 1px solid #e0ece0; }
-    #modalMap { width: 100%; height: 240px; border-radius: 10px; border: 1px solid #d0dfd0; }
+    .modal-desc { font-size: 0.92rem; line-height: 1.45; color: #1a2e1a; white-space: pre-line; background: #f6faf6; border-radius: 10px; padding: 10px 12px; border: 1px solid #e0ece0; }
+    #modalMap { width: 100%; height: 240px; border-radius: 12px; border: 1px solid #d0dfd0; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
   </style>
 </head>
@@ -227,11 +148,13 @@
   <div id="status"></div>
   <div id="result"></div>
 
-  <!-- Modale détail observation -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <div><h2 id="modalCommon"></h2><div class="sci" id="modalSci"></div></div>
+        <div>
+          <h2 id="modalCommon"></h2>
+          <div class="sci" id="modalSci"></div>
+        </div>
         <button class="close-btn" id="modalClose" aria-label="Fermer">✕</button>
       </div>
       <img class="modal-photo" id="modalPhoto" alt="Photo" />
@@ -330,8 +253,7 @@
 
     async function fetchSuggestions(query) {
       const params = new URLSearchParams({ q: query, locale: "fr", per_page: 10 });
-      const url = `${API_BASE}/taxa/autocomplete?${params.toString()}`;
-      const res = await fetch(url);
+      const res = await fetch(`${API_BASE}/taxa/autocomplete?${params.toString()}`);
       if (!res.ok) throw new Error("Erreur autocomplete");
       const data = await res.json();
       return data.results || [];
@@ -393,45 +315,29 @@
       const currentYear = new Date().getFullYear();
       const years = [];
       for (let y = currentYear; y >= currentYear - 4; y--) years.push(y);
-
       const baseParams = {
-        lat: lat.toFixed(4),
-        lng: lng.toFixed(4),
-        radius: radius,
-        per_page: 200,
-        locale: "fr"
+        lat: lat.toFixed(4), lng: lng.toFixed(4), radius: radius,
+        per_page: 200, locale: "fr"
       };
-
-      if (selectedTaxon) {
-        baseParams.taxon_id = selectedTaxon.id;
-      } else {
+      if (selectedTaxon) baseParams.taxon_id = selectedTaxon.id;
+      else {
         const group = TAXON_GROUPS[selectedGroup];
         if (group?.id) baseParams.taxon_id = group.id;
         if (group?.exclude) baseParams.without_taxon_id = group.exclude;
       }
-
       const promises = years.map(async (y) => {
-        const params = new URLSearchParams({
-          ...baseParams,
-          d1: `${y}-01-01`,
-          d2: `${y}-12-31`
-        });
-        const url = `${API_BASE}/observations?${params.toString()}`;
-        const res = await fetch(url);
+        const params = new URLSearchParams({ ...baseParams, d1: `${y}-01-01`, d2: `${y}-12-31` });
+        const res = await fetch(`${API_BASE}/observations?${params.toString()}`);
         if (!res.ok) return [];
         const data = await res.json();
         return data.results || [];
       });
-
-      const allResults = (await Promise.all(promises)).flat();
-      return allResults;
+      return (await Promise.all(promises)).flat();
     }
 
     function renderObservationsList(observations) {
       if (!observations || observations.length === 0) return "";
-      // Tri : plus récentes d'abord
       const sorted = [...observations].sort((a, b) => (b.observed_on || "").localeCompare(a.observed_on || ""));
-
       const cards = sorted.slice(0, 60).map(o => {
         const commonName = getCommonName(o.taxon);
         const sciName = o.taxon?.name || "";
@@ -450,9 +356,7 @@
           </div>
         `;
       }).join("");
-
       const moreNote = sorted.length > 60 ? `<div class="legend">Affichage des 60 observations les plus récentes sur ${sorted.length}.</div>` : "";
-
       return `
         <div class="obs-section-title">🔍 Observations correspondantes (${observations.length})</div>
         <div class="obs-list" id="obsList">${cards}</div>
@@ -477,12 +381,8 @@
       modalSci.textContent = sciName;
 
       const photoUrl = obs.photos && obs.photos.length > 0 ? obs.photos[0].url.replace("square", "large") : null;
-      if (photoUrl) {
-        modalPhoto.src = photoUrl;
-        modalPhoto.style.display = "block";
-      } else {
-        modalPhoto.style.display = "none";
-      }
+      if (photoUrl) { modalPhoto.src = photoUrl; modalPhoto.style.display = "block"; }
+      else { modalPhoto.style.display = "none"; }
 
       const metaLines = [];
       if (obs.observed_on) metaLines.push(`📅 Observé le : ${obs.observed_on}`);
@@ -493,17 +393,13 @@
       if (obs.description) {
         modalDesc.textContent = obs.description;
         modalDesc.style.display = "block";
-      } else {
-        modalDesc.style.display = "none";
-      }
+      } else { modalDesc.style.display = "none"; }
       modalMeta.innerHTML = metaLines.map(l => `<div>${SHARED.escapeHtml(l)}</div>`).join("");
 
       if (obs.id) {
         modalInatLink.href = `https://www.inaturalist.org/observations/${obs.id}`;
         modalInatLink.style.display = "inline-block";
-      } else {
-        modalInatLink.style.display = "none";
-      }
+      } else { modalInatLink.style.display = "none"; }
 
       const geo = obs.geojson?.coordinates;
       const lat = geo ? geo[1] : (obs.location?.split(",")[0] ? parseFloat(obs.location.split(",")[0]) : null);
@@ -516,9 +412,7 @@
         modalSpotLink.onclick = (e) => {
           e.preventDefault();
           const res = SHARED.addSpot({
-            name: commonName,
-            lat, lng,
-            type: "autre",
+            name: commonName, lat, lng, type: "autre",
             notes: `Observation (iNat) : ${commonName} (${sciName})${obs.observed_on ? " le " + obs.observed_on : ""}`
           });
           modalSpotLink.textContent = res.added ? "✅ Ajouté" : "ℹ️ Déjà dans mes spots";
@@ -530,7 +424,6 @@
       }
 
       modalOverlay.classList.add("open");
-
       setTimeout(() => {
         if (!lat || !lng) return;
         if (!map) {
@@ -573,7 +466,6 @@
             if (m >= 1 && m <= 12) counts[m - 1]++;
           }
         });
-
         const total = counts.reduce((a, b) => a + b, 0);
         if (total === 0) {
           setStatus("Aucune observation trouvée pour ce groupe dans ce rayon sur 5 ans.");
@@ -581,18 +473,11 @@
           return;
         }
 
-        const title = selectedTaxon
-          ? getCommonName(selectedTaxon)
-          : {
-              all: "Toute la biodiversité",
-              faune: "Toute la faune",
-              plantes: "Toutes les plantes",
-              oiseaux: "Tous les oiseaux",
-              mammiferes: "Tous les mammifères",
-              papillons: "Tous les papillons",
-              orchidees: "Toutes les orchidées"
-            }[selectedGroup];
-
+        const title = selectedTaxon ? getCommonName(selectedTaxon) : {
+          all: "Toute la biodiversité", faune: "Toute la faune", plantes: "Toutes les plantes",
+          oiseaux: "Tous les oiseaux", mammiferes: "Tous les mammifères",
+          papillons: "Tous les papillons", orchidees: "Toutes les orchidées"
+        }[selectedGroup];
         const sciName = selectedTaxon ? (selectedTaxon.name || "") : "";
         const imgUrl = selectedTaxon?.default_photo?.square_url || "";
 
@@ -645,10 +530,7 @@
     }
 
     function handleLocate() {
-      if (!navigator.geolocation) {
-        setStatus("La géolocalisation n'est pas supportée.", true);
-        return;
-      }
+      if (!navigator.geolocation) { setStatus("Géolocalisation non supportée.", true); return; }
       locateBtn.disabled = true;
       setStatus("Localisation en cours…");
       navigator.geolocation.getCurrentPosition(
