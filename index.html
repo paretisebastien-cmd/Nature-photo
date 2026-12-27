@@ -9,76 +9,229 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    .hub-grid { display: grid; gap: 16px; margin-top: 24px; }
-    .hub-card {
-      background: #fff; border-radius: 14px; padding: 20px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-      text-decoration: none; color: inherit; display: block;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    /* Styles spécifiques à l'Accueil */
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    .hub-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-    .hub-card h2 { font-size: 1.2rem; margin-bottom: 6px; }
-    .hub-card p { font-size: 0.92rem; color: #4a6a4a; }
-    .hub-icon { font-size: 2rem; margin-bottom: 8px; }
-    .offline-note { font-size: 0.8rem; color: #6a8a6a; margin-top: 12px; text-align: center; }
+    .hero-date {
+      font-size: 0.85rem;
+      color: #4a6a4a;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .hero-greeting {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1a2e1a;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+    .hero-season {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      background: #e0f0e0;
+      color: #2d6a2d;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .weather-block {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .weather-half {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .weather-label {
+      font-size: 0.75rem;
+      color: #6a8a6a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .weather-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #1a2e1a;
+    }
+    .weather-sub {
+      font-size: 0.82rem;
+      color: #4a6a4a;
+    }
+    .weather-block .sun-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #eef3ee;
+      font-size: 0.85rem;
+      color: #3a5a3a;
+    }
+    .sun-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .sun-item .sun-icon { font-size: 1.1rem; }
+    .sun-item .sun-label { font-size: 0.68rem; color: #6a8a6a; text-transform: uppercase; }
+    .sun-item .sun-time { font-weight: 700; }
+
+    .week-list { display: grid; gap: 10px; margin-bottom: 8px; }
+    .week-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      text-decoration: none;
+      color: inherit;
+    }
+    .week-item .week-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .week-item .week-info { flex: 1; min-width: 0; }
+    .week-item .week-name { font-weight: 700; font-size: 0.98rem; color: #1a2e1a; }
+    .week-item .week-desc { font-size: 0.82rem; color: #6a8a6a; margin-top: 2px; }
+    .week-item .week-arrow { color: #6a8a6a; font-size: 1.1rem; }
+
+    .btn-week {
+      display: block;
+      text-align: center;
+      background: #2d6a2d;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+    .btn-week:hover { background: #1f4f1f; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (min-width: 600px) {
+      .tools-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .offline-note {
+      font-size: 0.78rem;
+      color: #6a8a6a;
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
   </style>
 </head>
 <body>
-  <h1>🌿 Nature & Photo</h1>
-  <p class="subtitle">Vos outils de terrain : faune, plantes, spots, journal, calendrier, pièges, météo photo.</p>
-
   <div class="backup-banner" id="backupBanner"></div>
 
-  <div class="hub-grid">
-    <a class="hub-card" href="naturalist.html">
-      <div class="hub-icon">🐾</div>
-      <h2>Naturalist</h2>
-      <p>Faune, plantes et oiseaux autour de vous (iNaturalist + GBIF + eBird), par ville ou par GPS.</p>
+  <header class="hero-header">
+    <div>
+      <div class="hero-date" id="heroDate">—</div>
+      <div class="hero-greeting">Bonjour,<br>bonne sortie !</div>
+      <div class="hero-season" id="heroSeason">—</div>
+    </div>
+  </header>
+
+  <section class="weather-block" id="weatherBlock">
+    <div class="weather-half">
+      <div class="weather-label">🌡️ Aujourd'hui</div>
+      <div class="weather-value" id="weatherTemp">—</div>
+      <div class="weather-sub" id="weatherDesc">Chargement…</div>
+    </div>
+    <div class="weather-half">
+      <div class="weather-label">💨 Vent</div>
+      <div class="weather-value" id="weatherWind">—</div>
+      <div class="weather-sub" id="weatherWindDir">—</div>
+    </div>
+    <div class="sun-row">
+      <div class="sun-item"><span class="sun-icon">🌅</span><span class="sun-label">Lever</span><span class="sun-time" id="sunrise">—</span></div>
+      <div class="sun-item"><span class="sun-icon">🌇</span><span class="sun-label">Coucher</span><span class="sun-time" id="sunset">—</span></div>
+      <div class="sun-item"><span class="sun-icon">🌙</span><span class="sun-label">Lune</span><span class="sun-time" id="moonPhase">—</span></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">🌿 Dans la nature cette semaine</h2>
+  <div class="week-list" id="weekList">
+    <div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">
+      Chargement des espèces actives…
+    </div>
+  </div>
+  <a class="btn-week" href="activite.html">Voir ma semaine →</a>
+
+  <h2 class="section-title">🧭 Mes outils</h2>
+  <div class="tools-grid">
+    <a class="tool-card" href="naturalist.html">
+      <span class="tool-icon">🐾</span>
+      <span class="tool-name">Naturalist</span>
+      <span class="tool-desc">Faune, plantes, oiseaux</span>
     </a>
-    <a class="hub-card" href="spots.html">
-      <div class="hub-icon">⭐</div>
-      <h2>Mes spots</h2>
-      <p>Vos affûts, terriers, coins secrets : fiche et carte pour chaque spot.</p>
+    <a class="tool-card" href="spots.html">
+      <span class="tool-icon">⭐</span>
+      <span class="tool-name">Mes spots</span>
+      <span class="tool-desc">Affûts & coins secrets</span>
     </a>
-    <a class="hub-card" href="journal.html">
-      <div class="hub-icon">📓</div>
-      <h2>Journal de sortie</h2>
-      <p>Notez vos sorties, espèces vues et conditions météo automatiques.</p>
+    <a class="tool-card" href="journal.html">
+      <span class="tool-icon">📓</span>
+      <span class="tool-name">Journal</span>
+      <span class="tool-desc">Sorties & notes</span>
     </a>
-    <a class="hub-card" href="calendrier.html">
-      <div class="hub-icon">📅</div>
-      <h2>Calendrier des espèces</h2>
-      <p>Pour une espèce ou un groupe, les mois où il est observé autour de vous.</p>
+    <a class="tool-card" href="calendrier.html">
+      <span class="tool-icon">📅</span>
+      <span class="tool-name">Calendrier</span>
+      <span class="tool-desc">Mois par espèce</span>
     </a>
-    <a class="hub-card" href="activite.html">
-      <div class="hub-icon">🌿</div>
-      <h2>En activité</h2>
-      <p>Les espèces les plus observées autour de vous en ce moment.</p>
+    <a class="tool-card" href="activite.html">
+      <span class="tool-icon">🌿</span>
+      <span class="tool-name">En activité</span>
+      <span class="tool-desc">Espèces du moment</span>
     </a>
-    <a class="hub-card" href="pieges.html">
-      <div class="hub-icon">📷</div>
-      <h2>Mes pièges photo</h2>
-      <p>Emplacements, relevés et observations de vos caméras (Secacam, etc.).</p>
+    <a class="tool-card" href="vent.html">
+      <span class="tool-icon">💨</span>
+      <span class="tool-name">Vent & Affût</span>
+      <span class="tool-desc">Direction & conseil</span>
     </a>
-    <a class="hub-card" href="vent.html">
-      <div class="hub-icon">💨</div>
-      <h2>Vent & Affût</h2>
-      <p>Direction du vent et conseil de placement pour ne pas être senti.</p>
+    <a class="tool-card" href="pieges.html">
+      <span class="tool-icon">📷</span>
+      <span class="tool-name">Pièges photo</span>
+      <span class="tool-desc">Relevés & observations</span>
     </a>
-    <a class="hub-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/">
-      <div class="hub-icon">🌤️</div>
-      <h2>PhotoMétéo</h2>
-      <p>Météo du spot, heures bleue et dorée, lune, vent : les conditions avant de partir.</p>
+    <a class="tool-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/">
+      <span class="tool-icon">🌤️</span>
+      <span class="tool-name">PhotoMétéo</span>
+      <span class="tool-desc">Lumière & créneau</span>
     </a>
-    <a class="hub-card" href="parametres.html">
-      <div class="hub-icon">⚙️</div>
-      <h2>Paramètres</h2>
-      <p>Export / import de vos données, sauvegarde hebdomadaire, clé eBird.</p>
+    <a class="tool-card" href="parametres.html">
+      <span class="tool-icon">⚙️</span>
+      <span class="tool-name">Paramètres</span>
+      <span class="tool-desc">Données & compte</span>
     </a>
-    <a class="hub-card" href="tuto.html">
-      <div class="hub-icon">📖</div>
-      <h2>Tuto</h2>
-      <p>Guide complet : installation, paramétrage, utilisation, hors-ligne et FAQ.</p>
+    <a class="tool-card" href="tuto.html">
+      <span class="tool-icon">📖</span>
+      <span class="tool-name">Tuto</span>
+      <span class="tool-desc">Guide & aide</span>
     </a>
   </div>
 
@@ -87,6 +240,153 @@
   <script src="shared.js"></script>
   <script>
     SHARED.initBackupBanner();
+
+    // Date + saison
+    (function initHeader() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("fr-FR", {
+        weekday: "long", day: "numeric", month: "long"
+      });
+      document.getElementById("heroDate").textContent = dateStr;
+
+      const m = now.getMonth();
+      let season = "Hiver";
+      if (m >= 2 && m <= 4) season = "Printemps";
+      else if (m >= 5 && m <= 7) season = "Été";
+      else if (m >= 8 && m <= 10) season = "Automne";
+      document.getElementById("heroSeason").textContent = season + " aujourd'hui";
+    })();
+
+    // Météo du jour via Open-Meteo
+    (async function initWeather() {
+      try {
+        const urlCoords = SHARED.getUrlCoords();
+        let lat, lng;
+        if (urlCoords) {
+          lat = urlCoords.latitude; lng = urlCoords.longitude;
+        } else {
+          if (!navigator.geolocation) return;
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+          }).catch(() => null);
+          if (!pos) {
+            document.getElementById("weatherDesc").textContent = "Localisation indisponible.";
+            return;
+          }
+          lat = pos.coords.latitude; lng = pos.coords.longitude;
+        }
+
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}` +
+          `&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover` +
+          `&daily=sunrise,sunset&timezone=auto`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Météo indisponible");
+        const data = await res.json();
+        const cur = data.current || {};
+        const daily = data.daily || {};
+
+        document.getElementById("weatherTemp").textContent =
+          cur.temperature_2m !== undefined ? `${cur.temperature_2m} °C` : "—";
+        document.getElementById("weatherDesc").textContent =
+          (cur.cloud_cover !== undefined ? `Nuages ${cur.cloud_cover} %` : "Conditions actuelles");
+
+        const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+        const wd = cur.wind_direction_10m !== undefined ? dirs[Math.round(cur.wind_direction_10m / 22.5) % 16] : "—";
+        document.getElementById("weatherWind").textContent =
+          cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m} km/h` : "—";
+        document.getElementById("weatherWindDir").textContent = `Vent du ${wd}`;
+
+        const fmt = (iso) => {
+          if (!iso) return "—";
+          const d = new Date(iso);
+          return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        };
+        document.getElementById("sunrise").textContent = fmt(daily.sunrise?.[0]);
+        document.getElementById("sunset").textContent = fmt(daily.sunset?.[0]);
+
+        // Phase lunaire simplifiée
+        const syn = 29.530588853;
+        const ref = new Date("2000-01-06T18:14:00Z").getTime();
+        const elapsed = (Date.now() - ref) / 86400000;
+        const phase = ((elapsed % syn) + syn) % syn / syn;
+        let moonTxt = "Nouvelle";
+        if (phase > 0.03 && phase < 0.22) moonTxt = "Croissant";
+        else if (phase >= 0.22 && phase <= 0.28) moonTxt = "1er quartier";
+        else if (phase > 0.28 && phase < 0.47) moonTxt = "Gibbeuse";
+        else if (phase >= 0.47 && phase <= 0.53) moonTxt = "Pleine";
+        else if (phase > 0.53 && phase < 0.72) moonTxt = "Gibbeuse";
+        else if (phase >= 0.72 && phase <= 0.78) moonTxt = "Dernier quartier";
+        else if (phase > 0.78) moonTxt = "Dernier croissant";
+        document.getElementById("moonPhase").textContent = moonTxt;
+      } catch (e) {
+        document.getElementById("weatherDesc").textContent = "Météo indisponible.";
+      }
+    })();
+
+    // Espèces actives du mois
+    (async function initWeekSpecies() {
+      const weekList = document.getElementById("weekList");
+      try {
+        const urlCoords = SHARED.getUrlCoords();
+        let lat, lng;
+        if (urlCoords) {
+          lat = urlCoords.latitude; lng = urlCoords.longitude;
+        } else {
+          if (!navigator.geolocation) return;
+          const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+          }).catch(() => null);
+          if (!pos) return;
+          lat = pos.coords.latitude; lng = pos.coords.longitude;
+        }
+
+        const month = new Date().getMonth() + 1;
+        const params = new URLSearchParams({
+          lat: lat.toFixed(4), lng: lng.toFixed(4),
+          radius: 25, month: month,
+          per_page: 3, order_by: "observations_count",
+          locale: "fr", quality_grade: "research"
+        });
+        const res = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?${params.toString()}`);
+        if (!res.ok) throw new Error("iNaturalist indisponible");
+        const data = await res.json();
+        const results = data.results || [];
+
+        if (results.length === 0) {
+          weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Aucune espèce active dans ce secteur en ce moment.</div>';
+          return;
+        }
+
+        weekList.innerHTML = "";
+        results.slice(0, 3).forEach((item) => {
+          const taxon = item.taxon;
+          const name = taxon.preferred_common_name || taxon.name || "Espèce";
+          const count = item.count || 0;
+          const icon = taxon.iconic_taxon_name === "Aves" ? "🐦"
+            : taxon.iconic_taxon_name === "Mammalia" ? "🦌"
+            : taxon.iconic_taxon_name === "Plantae" ? "🌿"
+            : taxon.iconic_taxon_name === "Insecta" ? "🦋"
+            : "🌱";
+          const desc = `${count} observation(s) ce mois-ci`;
+
+          const a = document.createElement("a");
+          a.className = "week-item";
+          a.href = `naturalist.html?taxon=${taxon.id}&lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`;
+          a.innerHTML = `
+            <span class="week-icon">${icon}</span>
+            <div class="week-info">
+              <div class="week-name">${SHARED.escapeHtml(name)}</div>
+              <div class="week-desc">${SHARED.escapeHtml(desc)}</div>
+            </div>
+            <span class="week-arrow">›</span>
+          `;
+          weekList.appendChild(a);
+        });
+      } catch (e) {
+        weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Espèces indisponibles pour le moment.</div>';
+      }
+    })();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
