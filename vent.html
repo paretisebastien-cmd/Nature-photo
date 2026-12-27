@@ -11,16 +11,17 @@
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
     .place-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; position: relative; }
     .place-input-wrap { position: relative; flex: 1; min-width: 220px; }
-    #placeInput { box-sizing: border-box; width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff; }
-    .place-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
+    #placeInput { box-sizing: border-box; width: 100%; }
+    .place-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #c8dcc8; border-radius: 10px; margin-top: 4px; max-height: 260px; overflow-y: auto; z-index: 600; box-shadow: 0 6px 18px rgba(0,0,0,0.15); display: none; }
     .place-suggestions.open { display: block; }
     .place-suggestion { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f4f0; font-size: 0.9rem; }
     .place-suggestion:last-child { border-bottom: none; }
     .place-suggestion:hover { background: #f0f8f0; }
-    .place-badge { background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px; }
+    .place-badge { background: #e8f4e8; border: 1px solid #c8dcc8; border-radius: 10px; padding: 6px 10px; font-size: 0.85rem; color: #2d6a2d; display: none; align-items: center; gap: 8px; font-weight: 600; }
     .place-badge.visible { display: inline-flex; }
     .place-badge button { background: transparent; border: none; color: #8b1a1a; cursor: pointer; font-size: 1rem; padding: 0 4px; }
-    .card { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 6px 24px rgba(20,60,30,0.08); margin-bottom: 16px; }
+
+    .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
     .card h2 { font-size: 1.1rem; color: #2d6a2d; margin-bottom: 10px; }
 
     .wind-compass { position: relative; width: min(290px, 100%); aspect-ratio: 1; margin: 22px auto 16px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff 0%, #f6fbf7 62%, #e9f4eb 100%); border: 7px solid #f2f8f3; box-sizing: border-box; box-shadow: 0 0 0 2px #87bc86, 0 12px 28px rgba(31,93,46,.13), inset 0 0 0 1px #d6e9d9; }
@@ -41,31 +42,22 @@
     .wind-center { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; background: linear-gradient(145deg,#57b64d,#246b35); border: 4px solid white; box-sizing: border-box; border-radius: 50%; transform: translate(-50%,-50%); z-index: 5; box-shadow: 0 3px 12px rgba(30,90,45,.25); display: grid; place-items: center; color: white; font-size: 22px; }
     .wind-info { text-align: center; margin: 16px 0; }
     .wind-speed { font-size: clamp(1.8rem, 7vw, 2.5rem); font-weight: 800; color: #163b24; letter-spacing: -.04em; }
-    .wind-dir { display: inline-block; font-size: .95rem; font-weight: 600; color: #246b35; margin-top: 9px; padding: 8px 14px; background: #eaf6eb; border-radius: 999px; }
-    .wind-hint { text-align: center; color: #66816d; font-size: .78rem; margin: -3px 0 6px; line-height: 1.5; }
-    .wind-hint em { font-style: normal; font-weight: 600; color: #2d6a2d; }
-
+    .wind-dir { display: inline-block; font-size: .95rem; font-weight: 700; color: #246b35; margin-top: 9px; padding: 8px 14px; background: #eaf6eb; border-radius: 999px; }
+    .wind-hint { text-align: center; color: #66816d; font-size: .82rem; margin: -3px 0 6px; line-height: 1.5; }
+    .wind-hint em { font-style: normal; font-weight: 700; color: #2d6a2d; }
     .advice { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 14px; font-size: 0.92rem; color: #1a2e1a; line-height: 1.55; margin-top: 12px; }
     .advice strong { color: #2d6a2d; }
     .advice.good { border-left: 4px solid #2d6a2d; }
     .advice.warn { border-left: 4px solid #b8860b; background: #fff7e0; border-color: #e6c86a; }
     .advice.bad { border-left: 4px solid #8b1a1a; background: #fdecec; border-color: #f0c8c8; }
-
-    /* Prévisions horaires */
-    .forecast-title { font-size: 1rem; color: #2d6a2d; font-weight: 700; margin: 6px 0 10px; }
+    .forecast-title { font-size: 0.95rem; color: #2d6a2d; font-weight: 700; margin: 6px 0 10px; }
     .forecast-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .forecast-item { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 10px; text-align: center; }
-    .forecast-item .fi-time { font-size: 0.8rem; color: #66816d; font-weight: 600; margin-bottom: 4px; }
+    .forecast-item .fi-time { font-size: 0.78rem; color: #66816d; font-weight: 700; margin-bottom: 4px; }
     .forecast-item .fi-speed { font-size: 1.05rem; font-weight: 700; color: #163b24; }
-    .forecast-item .fi-dir { font-size: 0.82rem; color: #2d6a2d; font-weight: 600; margin-top: 2px; }
-    .forecast-item .fi-arrow {
-      display: inline-block; font-size: 1.1rem; margin-top: 4px;
-      transition: transform 0.4s ease;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .wind-arrow, .forecast-item .fi-arrow { transition: none; }
-    }
+    .forecast-item .fi-dir { font-size: 0.82rem; color: #2d6a2d; font-weight: 700; margin-top: 2px; }
+    .forecast-item .fi-arrow { display: inline-block; font-size: 1.1rem; margin-top: 4px; transition: transform 0.4s ease; }
+    @media (prefers-reduced-motion: reduce) { .wind-arrow, .forecast-item .fi-arrow { transition: none; } }
   </style>
 </head>
 <body>
@@ -93,7 +85,6 @@
 
   <div class="card" id="windCard" style="display:none;">
     <h2>💨 Vent actuel</h2>
-
     <div class="wind-compass" role="img" aria-label="Rose des vents, aiguille indiquant la provenance du vent" id="windCompass">
       <span class="compass-label n">N</span><span class="compass-label ne">NE</span>
       <span class="compass-label e">E</span><span class="compass-label se">SE</span>
@@ -102,17 +93,14 @@
       <div class="wind-arrow" id="windArrow"></div>
       <div class="wind-center" aria-hidden="true">≋</div>
     </div>
-
     <p class="wind-hint">
       La flèche pointe vers <em>l'origine</em> du vent (comme une girouette).<br>
       Votre odeur, elle, part dans la direction <em>opposée</em>.
     </p>
-
     <div class="wind-info">
       <div class="wind-speed" id="windSpeed">— km/h</div>
       <div class="wind-dir" id="windDir">—</div>
     </div>
-
     <div class="advice" id="advice"></div>
   </div>
 
@@ -157,7 +145,6 @@
       return COMPASS[idx];
     }
 
-    // Opacité de la flèche selon la vitesse
     function speedClass(speed) {
       if (speed < 5) return "warn";
       if (speed >= 35) return "bad";
@@ -183,7 +170,6 @@
         const cur = data.current || {};
         const speed = cur.wind_speed_10m;
         const dir = cur.wind_direction_10m;
-
         if (speed === undefined || dir === undefined) {
           setStatus("Données de vent indisponibles.", true);
           return;
@@ -214,9 +200,7 @@
         adviceEl.className = "advice " + cls;
         adviceEl.innerHTML = advice;
 
-        // Prévisions +3h, +6h, +12h
         renderForecast(data);
-
         setStatus(`Vent : ${speed} km/h du ${compass}${currentPlace ? " — " + currentPlace : ""}.`);
       } catch (err) {
         setStatus("Erreur : " + err.message, true);
@@ -234,13 +218,11 @@
       const speeds = hourly.wind_speed_10m;
       const dirs = hourly.wind_direction_10m;
 
-      // Choix des échéances : +3h, +6h, +12h
       const offsets = [3, 6, 12];
       const items = [];
-
       offsets.forEach(off => {
         const target = new Date(now.getTime() + off * 3600 * 1000);
-        const targetHour = target.toISOString().slice(0, 13); // YYYY-MM-DDTHH
+        const targetHour = target.toISOString().slice(0, 13);
         const idx = times.findIndex(t => t.slice(0, 13) === targetHour);
         if (idx >= 0 && speeds[idx] !== undefined && dirs[idx] !== undefined) {
           items.push({
@@ -253,10 +235,7 @@
         }
       });
 
-      if (items.length === 0) {
-        forecastCard.style.display = "none";
-        return;
-      }
+      if (items.length === 0) { forecastCard.style.display = "none"; return; }
 
       forecastCard.style.display = "block";
       forecastRow.innerHTML = items.map(it => {
@@ -271,7 +250,6 @@
         `;
       }).join("");
 
-      // Conseil basé sur l'évolution
       const first = items[0];
       const last = items[items.length - 1];
       if (last.speed < 5) {
@@ -292,10 +270,7 @@
     }
 
     function handleLocate() {
-      if (!navigator.geolocation) {
-        setStatus("Géolocalisation non supportée.", true);
-        return;
-      }
+      if (!navigator.geolocation) { setStatus("Géolocalisation non supportée.", true); return; }
       locateBtn.disabled = true;
       setStatus("Localisation en cours…");
       navigator.geolocation.getCurrentPosition(
