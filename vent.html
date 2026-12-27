@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vent & Affût — Nature & Photo</title>
@@ -23,7 +23,6 @@
     .card { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 6px 24px rgba(20,60,30,0.08); margin-bottom: 16px; }
     .card h2 { font-size: 1.1rem; color: #2d6a2d; margin-bottom: 10px; }
 
-    /* Rose des vents moderne : l'aiguille indique la provenance du vent. */
     .wind-compass { position: relative; width: min(290px, 100%); aspect-ratio: 1; margin: 22px auto 16px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff 0%, #f6fbf7 62%, #e9f4eb 100%); border: 7px solid #f2f8f3; box-sizing: border-box; box-shadow: 0 0 0 2px #87bc86, 0 12px 28px rgba(31,93,46,.13), inset 0 0 0 1px #d6e9d9; }
     .wind-compass::before { content: ''; position: absolute; inset: 13%; border: 1px dashed #bed8c4; border-radius: 50%; }
     .wind-compass::after { content: ''; position: absolute; inset: 24%; border-radius: 50%; background: conic-gradient(from 22.5deg, #d4ead9 0 45deg, transparent 45deg 90deg, #d4ead9 90deg 135deg, transparent 135deg 180deg, #d4ead9 180deg 225deg, transparent 225deg 270deg, #d4ead9 270deg 315deg, transparent 315deg); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: .85; pointer-events: none; }
@@ -43,25 +42,45 @@
     .wind-info { text-align: center; margin: 16px 0; }
     .wind-speed { font-size: clamp(1.8rem, 7vw, 2.5rem); font-weight: 800; color: #163b24; letter-spacing: -.04em; }
     .wind-dir { display: inline-block; font-size: .95rem; font-weight: 600; color: #246b35; margin-top: 9px; padding: 8px 14px; background: #eaf6eb; border-radius: 999px; }
-    .wind-hint { text-align: center; color: #66816d; font-size: .78rem; margin: -3px 0 16px; }
+    .wind-hint { text-align: center; color: #66816d; font-size: .78rem; margin: -3px 0 6px; line-height: 1.5; }
+    .wind-hint em { font-style: normal; font-weight: 600; color: #2d6a2d; }
+
     .advice { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 14px; font-size: 0.92rem; color: #1a2e1a; line-height: 1.55; margin-top: 12px; }
     .advice strong { color: #2d6a2d; }
     .advice.good { border-left: 4px solid #2d6a2d; }
     .advice.warn { border-left: 4px solid #b8860b; background: #fff7e0; border-color: #e6c86a; }
     .advice.bad { border-left: 4px solid #8b1a1a; background: #fdecec; border-color: #f0c8c8; }
-    @media (prefers-reduced-motion: reduce) { .wind-arrow { transition: none; } }
+
+    /* Prévisions horaires */
+    .forecast-title { font-size: 1rem; color: #2d6a2d; font-weight: 700; margin: 6px 0 10px; }
+    .forecast-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .forecast-item { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 10px; text-align: center; }
+    .forecast-item .fi-time { font-size: 0.8rem; color: #66816d; font-weight: 600; margin-bottom: 4px; }
+    .forecast-item .fi-speed { font-size: 1.05rem; font-weight: 700; color: #163b24; }
+    .forecast-item .fi-dir { font-size: 0.82rem; color: #2d6a2d; font-weight: 600; margin-top: 2px; }
+    .forecast-item .fi-arrow {
+      display: inline-block; font-size: 1.1rem; margin-top: 4px;
+      transition: transform 0.4s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wind-arrow, .forecast-item .fi-arrow { transition: none; }
+    }
   </style>
 </head>
 <body>
   <h1>💨 Vent & Affût</h1>
   <p class="subtitle">Direction du vent et conseil de placement pour ne pas être senti.</p>
+
   <div class="backup-banner" id="backupBanner"></div>
+
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
     <button id="validateBtn" class="btn-validate">🔍 Valider</button>
     <a class="btn-secondary" href="index.html">🏠 Accueil</a>
     <a class="btn-secondary" href="parametres.html">⚙️ Paramètres</a>
   </div>
+
   <div class="place-row">
     <div class="place-input-wrap">
       <input type="text" id="placeInput" placeholder="🔍 Ville ou code postal (ex. 70210)" autocomplete="off" />
@@ -69,9 +88,12 @@
     </div>
     <span class="place-badge" id="placeBadge"></span>
   </div>
+
   <div id="status"></div>
+
   <div class="card" id="windCard" style="display:none;">
     <h2>💨 Vent actuel</h2>
+
     <div class="wind-compass" role="img" aria-label="Rose des vents, aiguille indiquant la provenance du vent" id="windCompass">
       <span class="compass-label n">N</span><span class="compass-label ne">NE</span>
       <span class="compass-label e">E</span><span class="compass-label se">SE</span>
@@ -80,79 +102,218 @@
       <div class="wind-arrow" id="windArrow"></div>
       <div class="wind-center" aria-hidden="true">≋</div>
     </div>
-    <p class="wind-hint">La flèche indique d’où vient le vent</p>
+
+    <p class="wind-hint">
+      La flèche pointe vers <em>l'origine</em> du vent (comme une girouette).<br>
+      Votre odeur, elle, part dans la direction <em>opposée</em>.
+    </p>
+
     <div class="wind-info">
       <div class="wind-speed" id="windSpeed">— km/h</div>
       <div class="wind-dir" id="windDir">—</div>
     </div>
+
     <div class="advice" id="advice"></div>
   </div>
+
+  <div class="card" id="forecastCard" style="display:none;">
+    <h2>🔮 Prévisions de vent</h2>
+    <div class="forecast-title">Pour préparer votre affût</div>
+    <div class="forecast-row" id="forecastRow"></div>
+    <div class="advice" id="forecastAdvice" style="margin-top:12px;"></div>
+  </div>
+
   <script src="shared.js"></script>
   <script>
     const statusEl = document.getElementById("status");
     const windCard = document.getElementById("windCard");
+    const forecastCard = document.getElementById("forecastCard");
     const windArrow = document.getElementById("windArrow");
     const windSpeed = document.getElementById("windSpeed");
     const windDir = document.getElementById("windDir");
     const adviceEl = document.getElementById("advice");
+    const forecastRow = document.getElementById("forecastRow");
+    const forecastAdvice = document.getElementById("forecastAdvice");
     const locateBtn = document.getElementById("locateBtn");
     const validateBtn = document.getElementById("validateBtn");
     const placeInput = document.getElementById("placeInput");
     const placeSuggestions = document.getElementById("placeSuggestions");
     const placeBadge = document.getElementById("placeBadge");
+
     let lastCoords = null;
     let currentPlace = null;
     let placeTimeout = null;
-    const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
-    function setStatus(msg, isError = false) { statusEl.textContent = msg; statusEl.className = isError ? "error" : ""; }
-    function degToCompass(deg) { const idx = Math.round(deg / 22.5) % 16; return COMPASS[idx]; }
+
+    const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+                     "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function degToCompass(deg) {
+      const idx = Math.round(deg / 22.5) % 16;
+      return COMPASS[idx];
+    }
+
+    // Opacité de la flèche selon la vitesse
+    function speedClass(speed) {
+      if (speed < 5) return "warn";
+      if (speed >= 35) return "bad";
+      return "good";
+    }
+
     async function loadWind() {
-      if (!lastCoords) { setStatus("Choisissez un lieu ou cliquez sur « Autour de moi ».", true); return; }
+      if (!lastCoords) {
+        setStatus("Choisissez un lieu ou cliquez sur « Autour de moi ».", true);
+        return;
+      }
       const { latitude, longitude } = lastCoords;
       setStatus("Chargement du vent…");
+
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}` + `&current=wind_speed_10m,wind_direction_10m&timezone=auto`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}` +
+          `&current=wind_speed_10m,wind_direction_10m` +
+          `&hourly=wind_speed_10m,wind_direction_10m&timezone=auto&forecast_days=2`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("Open-Meteo " + res.status);
         const data = await res.json();
+
         const cur = data.current || {};
         const speed = cur.wind_speed_10m;
         const dir = cur.wind_direction_10m;
-        if (speed === undefined || dir === undefined) { setStatus("Données de vent indisponibles.", true); return; }
+
+        if (speed === undefined || dir === undefined) {
+          setStatus("Données de vent indisponibles.", true);
+          return;
+        }
+
         windCard.style.display = "block";
         windSpeed.textContent = `${speed} km/h`;
         const compass = degToCompass(dir);
         windDir.textContent = `Vent venant du ${compass} (${Math.round(dir)}°)`;
         windArrow.style.transform = `rotate(${dir}deg)`;
-        document.getElementById("windCompass").setAttribute("aria-label", `Rose des vents : vent venant du ${compass}, ${Math.round(dir)} degrés`);
-        let advice = "";
-        let adviceClass = "advice";
+
+        const compassEl = document.getElementById("windCompass");
+        compassEl.setAttribute("aria-label",
+          `Rose des vents : vent venant du ${compass}, ${Math.round(dir)} degrés`);
+
+        const cls = speedClass(speed);
+        let advice;
         if (speed < 5) {
-          advice = `<strong>Vent faible ou nul.</strong> Votre odeur stagnera autour de vous. Placez-vous dos au vent par rapport à l'animal, ou approchez-vous très lentement.`;
-          adviceClass += " warn";
+          advice = `<strong>Vent faible ou nul.</strong> Votre odeur stagne autour de vous. ` +
+            `Placez-vous dos au vent par rapport à l'animal, ou approchez-vous très lentement.`;
         } else {
           advice = `<strong>Règle d'or : soyez sous le vent.</strong> Le vent vient du <strong>${compass}</strong>. ` +
-            `Pour ne pas être senti, placez-vous <strong>face à ce vent</strong> : votre odeur partira derrière vous, ` +
-            `et l'animal qui se trouve devant vous ne la recevra pas. ` +
+            `Pour ne pas être senti, placez-vous <strong>face à ce vent</strong> : votre odeur part derrière vous, ` +
+            `et l'animal qui se trouve devant vous ne la recevra pas.` +
             `<br><br>Si vous visez un oiseau : il se pose et vole souvent <strong>face au vent</strong>. ` +
             `Pour le photographier de face, mettez le vent <strong>dans votre dos</strong>.`;
-          adviceClass += " good";
         }
-        adviceEl.className = adviceClass;
+        adviceEl.className = "advice " + cls;
         adviceEl.innerHTML = advice;
+
+        // Prévisions +3h, +6h, +12h
+        renderForecast(data);
+
         setStatus(`Vent : ${speed} km/h du ${compass}${currentPlace ? " — " + currentPlace : ""}.`);
-      } catch (err) { setStatus("Erreur : " + err.message, true); }
+      } catch (err) {
+        setStatus("Erreur : " + err.message, true);
+      }
     }
+
+    function renderForecast(data) {
+      const hourly = data.hourly;
+      if (!hourly || !hourly.time || !hourly.wind_speed_10m) {
+        forecastCard.style.display = "none";
+        return;
+      }
+      const now = new Date();
+      const times = hourly.time;
+      const speeds = hourly.wind_speed_10m;
+      const dirs = hourly.wind_direction_10m;
+
+      // Choix des échéances : +3h, +6h, +12h
+      const offsets = [3, 6, 12];
+      const items = [];
+
+      offsets.forEach(off => {
+        const target = new Date(now.getTime() + off * 3600 * 1000);
+        const targetHour = target.toISOString().slice(0, 13); // YYYY-MM-DDTHH
+        const idx = times.findIndex(t => t.slice(0, 13) === targetHour);
+        if (idx >= 0 && speeds[idx] !== undefined && dirs[idx] !== undefined) {
+          items.push({
+            offset: off,
+            speed: speeds[idx],
+            dir: dirs[idx],
+            compass: degToCompass(dirs[idx]),
+            time: target
+          });
+        }
+      });
+
+      if (items.length === 0) {
+        forecastCard.style.display = "none";
+        return;
+      }
+
+      forecastCard.style.display = "block";
+      forecastRow.innerHTML = items.map(it => {
+        const hh = String(it.time.getHours()).padStart(2, "0") + "h";
+        return `
+          <div class="forecast-item">
+            <div class="fi-time">Dans ${it.offset} h · ${hh}</div>
+            <div class="fi-speed">${it.speed} km/h</div>
+            <div class="fi-dir">du ${it.compass}</div>
+            <div class="fi-arrow" style="transform: rotate(${it.dir}deg);">⬆</div>
+          </div>
+        `;
+      }).join("");
+
+      // Conseil basé sur l'évolution
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (last.speed < 5) {
+        forecastAdvice.className = "advice warn";
+        forecastAdvice.innerHTML = `<strong>Le vent faiblit ou tombe.</strong> ` +
+          `Dans ${last.offset} h, il sera très faible. Pensez à un affût très proche ou à une approche lente.`;
+      } else if (Math.abs(last.dir - first.dir) > 45) {
+        forecastAdvice.className = "advice warn";
+        forecastAdvice.innerHTML = `<strong>Le vent tourne.</strong> ` +
+          `La direction change de plus de 45° entre maintenant et dans ${last.offset} h. ` +
+          `Vérifiez la direction avant de partir.`;
+      } else {
+        forecastAdvice.className = "advice good";
+        forecastAdvice.innerHTML = `<strong>Vent stable.</strong> ` +
+          `La direction reste globalement la même (autour du ${first.compass}). ` +
+          `Vous pouvez préparer votre affût en conséquence.`;
+      }
+    }
+
     function handleLocate() {
-      if (!navigator.geolocation) { setStatus("Géolocalisation non supportée.", true); return; }
+      if (!navigator.geolocation) {
+        setStatus("Géolocalisation non supportée.", true);
+        return;
+      }
       locateBtn.disabled = true;
       setStatus("Localisation en cours…");
       navigator.geolocation.getCurrentPosition(
-        (pos) => { lastCoords = pos.coords; currentPlace = null; placeBadge.classList.remove("visible"); locateBtn.disabled = false; loadWind(); },
-        (err) => { setStatus("Position impossible : " + err.message, true); locateBtn.disabled = false; },
+        (pos) => {
+          lastCoords = pos.coords;
+          currentPlace = null;
+          placeBadge.classList.remove("visible");
+          locateBtn.disabled = false;
+          loadWind();
+        },
+        (err) => {
+          setStatus("Position impossible : " + err.message, true);
+          locateBtn.disabled = false;
+        },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
       );
     }
+
     placeInput.addEventListener("input", () => {
       const q = placeInput.value.trim();
       if (placeTimeout) clearTimeout(placeTimeout);
@@ -165,7 +326,11 @@
           results.forEach(r => {
             const div = document.createElement("div");
             div.className = "place-suggestion";
-            div.innerHTML = `<strong>${SHARED.escapeHtml(r.name)}</strong> <span style="color:#4a6a4a; margin-left:6px;">(${SHARED.escapeHtml(r.postcode)})</span> <span style="color:#6a8a6a; font-size:0.82rem; display:block;">${SHARED.escapeHtml(r.label)}</span>`;
+            div.innerHTML = `
+              <strong>${SHARED.escapeHtml(r.name)}</strong>
+              <span style="color:#4a6a4a; margin-left:6px;">(${SHARED.escapeHtml(r.postcode)})</span>
+              <span style="color:#6a8a6a; font-size:0.82rem; display:block;">${SHARED.escapeHtml(r.label)}</span>
+            `;
             div.addEventListener("click", async () => {
               placeInput.value = `${r.name} (${r.postcode})`;
               placeSuggestions.classList.remove("open");
@@ -173,7 +338,11 @@
               currentPlace = `${r.name} (${r.postcode})`;
               placeBadge.innerHTML = `Recherche autour de : <strong>${SHARED.escapeHtml(r.label)}</strong> <button title="Effacer">✕</button>`;
               placeBadge.classList.add("visible");
-              placeBadge.querySelector("button").addEventListener("click", () => { currentPlace = null; placeBadge.classList.remove("visible"); placeInput.value = ""; });
+              placeBadge.querySelector("button").addEventListener("click", () => {
+                currentPlace = null;
+                placeBadge.classList.remove("visible");
+                placeInput.value = "";
+              });
               setStatus("Lieu défini. Cliquez sur « 🔍 Valider » pour charger le vent.");
             });
             placeSuggestions.appendChild(div);
@@ -182,15 +351,23 @@
         } catch (e) { placeSuggestions.classList.remove("open"); }
       }, 300);
     });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open"); });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
+    });
+
     locateBtn.addEventListener("click", handleLocate);
     validateBtn.addEventListener("click", loadWind);
+
     SHARED.initBackupBanner();
     setStatus("Choisissez un lieu (GPS ou ville) puis cliquez sur « 🔍 Valider ».");
   </script>
+
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
     }
   </script>
 </body>
