@@ -4,7 +4,7 @@
    - Le bouton « Rejouer l'animation » du splash.html rejoue sans fermer
    - Fermeture automatique après DUREE ms */
 (function () {
-  var FREQUENCE = 'session'; // 'session' | 'jour' | 'toujours'
+  var FREQUENCE = 'toujours'; // 'session' | 'jour' | 'toujours'
   var KEY = 'splashVu';
   var DUREE = 600; // durée d'affichage avant fermeture auto (ms)
 
