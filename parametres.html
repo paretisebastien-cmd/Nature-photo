@@ -8,26 +8,20 @@
   <meta name="theme-color" content="#2d6a2d" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    .section { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
-    .section h2 { font-size: 1.05rem; margin-bottom: 10px; color: #2d6a2d; }
-    .section p { font-size: 0.9rem; color: #4a6a4a; margin-bottom: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.88rem; color: #4a6a4a; margin-bottom: 4px; }
-    .field input[type="email"], .field input[type="number"], .field input[type="text"] {
-      width: 100%; max-width: 340px; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid #b0c4b0; font-size: 0.95rem; background: #fff;
-    }
     .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
     .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
     .checkbox-row label { font-size: 0.9rem; color: #1a2e1a; cursor: pointer; }
     .checkbox-row .hint { font-size: 0.8rem; color: #6a8a6a; display: block; margin-top: 2px; }
-    .info-box { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px; }
-    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
-    .stat { background: #f0f8f0; border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; }
-    .stat strong { color: #2d6a2d; font-size: 1rem; }
-    .file-status { font-size: 0.85rem; color: #3a5a3a; background: #f0f8f0; padding: 8px 12px; border-radius: 8px; margin-top: 8px; }
+    .info-box {
+      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px;
+      padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px;
+    }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stat { background: #f0f8f0; border-radius: 10px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; color: #2d6a2d; }
+    .file-status { font-size: 0.85rem; color: #3a5a3a; background: #f0f8f0; padding: 8px 12px; border-radius: 10px; margin-top: 8px; }
     .file-status strong { color: #2d6a2d; }
+    code { background: #eef3ee; padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
   </style>
 </head>
 <body>
@@ -45,7 +39,7 @@
 
   <div id="status"></div>
 
-  <div class="section">
+  <div class="card">
     <h2>📦 Mes données</h2>
     <div class="stats" id="dataStats"></div>
     <div class="btn-row">
@@ -61,7 +55,7 @@
     </div>
   </div>
 
-  <div class="section">
+  <div class="card">
     <h2>📷 Mes pièges photo</h2>
     <div class="stats" id="piegeStats"></div>
     <div class="btn-row">
@@ -69,7 +63,7 @@
     </div>
   </div>
 
-  <div class="section">
+  <div class="card">
     <h2>💾 Sauvegarde automatique dans un fichier local</h2>
     <p>Choisissez une fois un fichier JSON dans vos Documents. L'application le met à jour automatiquement à chaque modification (spots, journal, pièges, réglages).</p>
     <div class="btn-row">
@@ -82,7 +76,7 @@
     </div>
   </div>
 
-  <div class="section">
+  <div class="card">
     <h2>⏰ Rappel de sauvegarde</h2>
     <p>Un rappel discret apparaît en haut des pages dès que le délai est dépassé.</p>
     <div class="field">
@@ -103,7 +97,7 @@
     </div>
   </div>
 
-  <div class="section">
+  <div class="card">
     <h2>📧 Envoi par e-mail (manuel)</h2>
     <p>Renseignez votre adresse : un bouton préparera un e-mail avec un résumé et téléchargera la sauvegarde à joindre.</p>
     <div class="field">
@@ -118,7 +112,7 @@
     </div>
   </div>
 
-  <div class="section">
+  <div class="card">
     <h2>🐦 Clé API eBird (Oiseaux)</h2>
     <p>Pour activer les données eBird, renseignez votre clé API eBird gratuite.</p>
     <div class="field">
@@ -133,7 +127,7 @@
     </div>
   </div>
 
-  <div class="section">
+  <div class="card">
     <h2>🗑️ Zone sensible</h2>
     <p>Efface définitivement les spots, le journal, les pièges et les réglages stockés sur cet appareil.</p>
     <div class="btn-row">
@@ -156,10 +150,10 @@
       const last = SHARED.getSetting("lastBackupDate", null);
       const lastTxt = last ? new Date(last).toLocaleString("fr-FR") : "jamais";
       document.getElementById("dataStats").innerHTML = `
-        <div class="stat"><strong>${spots.length}</strong> spot(s)</div>
-        <div class="stat"><strong>${journal.length}</strong> sortie(s)</div>
-        <div class="stat"><strong>${pieges.length}</strong> piège(s)</div>
-        <div class="stat">Dernière sauvegarde : <strong>${lastTxt}</strong></div>
+        <div class="stat">${spots.length} spot(s)</div>
+        <div class="stat">${journal.length} sortie(s)</div>
+        <div class="stat">${pieges.length} piège(s)</div>
+        <div class="stat">Sauvegarde : ${lastTxt}</div>
       `;
       document.getElementById("lastBackupInfo").textContent =
         last ? `Dernière sauvegarde : ${lastTxt}` : "Aucune sauvegarde effectuée pour le moment.";
@@ -167,17 +161,15 @@
       const actifs = pieges.filter(p => p.actif !== false);
       const today = new Date().toISOString().split("T")[0];
       const late = pieges.filter(p => p.actif !== false && p.releve && p.releve < today);
-      const next = actifs
-        .filter(p => p.releve && p.releve >= today)
-        .sort((a, b) => a.releve.localeCompare(b.releve))[0];
+      const next = actifs.filter(p => p.releve && p.releve >= today).sort((a, b) => a.releve.localeCompare(b.releve))[0];
 
-      let html = `<div class="stat"><strong>${actifs.length}</strong> piège(s) actif(s)</div>`;
+      let html = `<div class="stat">${actifs.length} piège(s) actif(s)</div>`;
       if (next) {
         const d = new Date(next.releve + "T12:00:00").toLocaleDateString("fr-FR");
-        html += `<div class="stat">Prochain relevé : <strong>${d}</strong> (${SHARED.escapeHtml(next.name || "Sans nom")})</div>`;
+        html += `<div class="stat">Prochain relevé : ${d} (${SHARED.escapeHtml(next.name || "Sans nom")})</div>`;
       }
       if (late.length) {
-        html += `<div class="stat" style="background:#fdecec;color:#8b1a1a;"><strong>${late.length}</strong> à relever</div>`;
+        html += `<div class="stat" style="background:#fdecec;color:#8b1a1a;">${late.length} à relever</div>`;
       }
       document.getElementById("piegeStats").innerHTML = html;
     }
@@ -222,7 +214,7 @@
         return;
       }
       const lastTxt = lastWrite ? new Date(lastWrite).toLocaleString("fr-FR") : "jamais";
-      fileStatusEl.innerHTML = `Fichier : <strong>${name}</strong> · Dernière écriture : <strong>${lastTxt}</strong>`;
+      fileStatusEl.innerHTML = `Fichier : <strong>${SHARED.escapeHtml(name)}</strong> · Dernière écriture : <strong>${lastTxt}</strong>`;
     }
 
     if (!supportsFS) {
