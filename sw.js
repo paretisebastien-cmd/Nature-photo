@@ -1,5 +1,5 @@
 // sw.js — service worker pour Nature & Photo
-const CACHE_NAME = "nature-photo-v7";
+const CACHE_NAME = "nature-photo-v12";
 
 const CORE_ASSETS = [
   "./",
@@ -25,9 +25,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.all(
-        CORE_ASSETS.map(url =>
-          cache.add(url).catch(() => {})
-        )
+        CORE_ASSETS.map(url => cache.add(url).catch(() => {}))
       );
     })
   );
