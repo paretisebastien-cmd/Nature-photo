@@ -9,139 +9,50 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    /* Styles spécifiques à l'Accueil */
-    .hero-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .hero-date {
-      font-size: 0.85rem;
-      color: #4a6a4a;
-      font-weight: 600;
-      text-transform: capitalize;
-    }
-    .hero-greeting {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: #1a2e1a;
-      line-height: 1.15;
-      margin-top: 4px;
-    }
-    .hero-season {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.82rem;
-      background: #e0f0e0;
-      color: #2d6a2d;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-weight: 600;
-    }
+    /* En-tête */
+    .hero-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .hero-date { font-size: 0.85rem; color: #4a6a4a; font-weight: 600; text-transform: capitalize; }
+    .hero-greeting { font-size: 1.6rem; font-weight: 800; color: #1a2e1a; line-height: 1.15; margin-top: 4px; }
+    .hero-season { display: inline-block; margin-top: 8px; font-size: 0.82rem; background: #e0f0e0; color: #2d6a2d; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
 
-    .weather-block {
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .weather-half {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .weather-label {
-      font-size: 0.75rem;
-      color: #6a8a6a;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 600;
-    }
-    .weather-value {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: #1a2e1a;
-    }
-    .weather-sub {
-      font-size: 0.82rem;
-      color: #4a6a4a;
-    }
-    .weather-block .sun-row {
-      grid-column: 1 / -1;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid #eef3ee;
-      font-size: 0.85rem;
-      color: #3a5a3a;
-    }
-    .sun-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-    .sun-item .sun-icon { font-size: 1.1rem; }
-    .sun-item .sun-label { font-size: 0.68rem; color: #6a8a6a; text-transform: uppercase; }
-    .sun-item .sun-time { font-weight: 700; }
+    /* Bloc Soleil détaillé */
+    .weather-block { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .sun-card { margin-bottom: 14px; }
+    .sun-title { font-size: 0.8rem; color: #4a6a4a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+    .sun-times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .sun-time-item { display: flex; flex-direction: column; align-items: flex-start; }
+    .sun-time-value { font-size: 1.15rem; font-weight: 800; color: #1a2e1a; }
+    .sun-time-label { font-size: 0.7rem; color: #6a8a6a; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2; margin-top: 2px; }
+    .sun-bar { position: relative; height: 10px; border-radius: 5px; overflow: visible; background: #e0ece0; }
+    .sun-bar-track { position: absolute; inset: 0; border-radius: 5px; overflow: hidden; display: grid; grid-template-columns: 1fr 2fr 6fr 2fr 1fr; }
+    .sun-bar-night { background: #0b1f3a; }
+    .sun-bar-dawn { background: linear-gradient(90deg, #1b2a4a, #d98b5e); }
+    .sun-bar-day { background: #f5c56b; }
+    .sun-bar-dusk { background: linear-gradient(90deg, #d98b5e, #1b2a4a); }
+    .sun-bar-now { position: absolute; top: -4px; width: 3px; height: 18px; background: #1a2e1a; border-radius: 2px; transition: left 0.3s ease; }
 
+    /* Mini météo */
+    .weather-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .weather-half { display: flex; flex-direction: column; gap: 4px; }
+    .weather-label { font-size: 0.72rem; color: #6a8a6a; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .weather-value { font-size: 1.15rem; font-weight: 800; color: #1a2e1a; }
+    .weather-sub { font-size: 0.8rem; color: #4a6a4a; }
+
+    /* Espèces de la semaine */
     .week-list { display: grid; gap: 10px; margin-bottom: 8px; }
-    .week-item {
-      background: #fff;
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      text-decoration: none;
-      color: inherit;
-    }
+    .week-item { background: #fff; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); text-decoration: none; color: inherit; }
     .week-item .week-icon { font-size: 1.8rem; flex-shrink: 0; }
     .week-item .week-info { flex: 1; min-width: 0; }
     .week-item .week-name { font-weight: 700; font-size: 0.98rem; color: #1a2e1a; }
     .week-item .week-desc { font-size: 0.82rem; color: #6a8a6a; margin-top: 2px; }
     .week-item .week-arrow { color: #6a8a6a; font-size: 1.1rem; }
-
-    .btn-week {
-      display: block;
-      text-align: center;
-      background: #2d6a2d;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-top: 6px;
-      margin-bottom: 4px;
-    }
+    .btn-week { display: block; text-align: center; background: #2d6a2d; color: #fff; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; margin-top: 6px; margin-bottom: 4px; }
     .btn-week:hover { background: #1f4f1f; }
 
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-    @media (min-width: 600px) {
-      .tools-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .offline-note {
-      font-size: 0.78rem;
-      color: #6a8a6a;
-      text-align: center;
-      margin-top: 20px;
-      margin-bottom: 20px;
-    }
+    /* Outils */
+    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    @media (min-width: 600px) { .tools-grid { grid-template-columns: repeat(3, 1fr); } }
+    .offline-note { font-size: 0.78rem; color: #6a8a6a; text-align: center; margin-top: 20px; margin-bottom: 20px; }
   </style>
 </head>
 <body>
@@ -155,21 +66,56 @@
     </div>
   </header>
 
+  <!-- Bloc Soleil détaillé -->
   <section class="weather-block" id="weatherBlock">
-    <div class="weather-half">
-      <div class="weather-label">🌡️ Aujourd'hui</div>
-      <div class="weather-value" id="weatherTemp">—</div>
-      <div class="weather-sub" id="weatherDesc">Chargement…</div>
+    <div class="sun-card">
+      <div class="sun-title">SOLEIL · <span id="dayLength">—</span></div>
+      <div class="sun-times">
+        <div class="sun-time-item">
+          <span class="sun-time-value" id="sunFirstLight">—</span>
+          <span class="sun-time-label">Première<br>lueur</span>
+        </div>
+        <div class="sun-time-item">
+          <span class="sun-time-value" id="sunRise">—</span>
+          <span class="sun-time-label">Lever</span>
+        </div>
+        <div class="sun-time-item">
+          <span class="sun-time-value" id="sunSet">—</span>
+          <span class="sun-time-label">Coucher</span>
+        </div>
+        <div class="sun-time-item">
+          <span class="sun-time-value" id="sunLastLight">—</span>
+          <span class="sun-time-label">Dernière<br>lueur</span>
+        </div>
+      </div>
+      <div class="sun-bar" aria-hidden="true">
+        <div class="sun-bar-track">
+          <div class="sun-bar-night"></div>
+          <div class="sun-bar-dawn"></div>
+          <div class="sun-bar-day"></div>
+          <div class="sun-bar-dusk"></div>
+          <div class="sun-bar-night"></div>
+        </div>
+        <div class="sun-bar-now" id="sunBarNow"></div>
+      </div>
     </div>
-    <div class="weather-half">
-      <div class="weather-label">💨 Vent</div>
-      <div class="weather-value" id="weatherWind">—</div>
-      <div class="weather-sub" id="weatherWindDir">—</div>
-    </div>
-    <div class="sun-row">
-      <div class="sun-item"><span class="sun-icon">🌅</span><span class="sun-label">Lever</span><span class="sun-time" id="sunrise">—</span></div>
-      <div class="sun-item"><span class="sun-icon">🌇</span><span class="sun-label">Coucher</span><span class="sun-time" id="sunset">—</span></div>
-      <div class="sun-item"><span class="sun-icon">🌙</span><span class="sun-label">Lune</span><span class="sun-time" id="moonPhase">—</span></div>
+
+    <div class="weather-mini-row">
+      <div class="weather-half">
+        <div class="weather-label">🌡️ Aujourd'hui</div>
+        <div class="weather-value" id="weatherTemp">—</div>
+        <div class="weather-sub" id="weatherDesc">Chargement…</div>
+      </div>
+      <div class="weather-half">
+        <div class="weather-label">💨 Vent</div>
+        <div class="weather-value" id="weatherWind">—</div>
+        <div class="weather-sub" id="weatherWindDir">—</div>
+      </div>
+      <div class="weather-half">
+        <div class="weather-label">🌙 Lune</div>
+        <div class="weather-value" id="moonPhase">—</div>
+        <div class="weather-sub" id="moonSub">—</div>
+      </div>
     </div>
   </section>
 
@@ -244,9 +190,7 @@
     // Date + saison
     (function initHeader() {
       const now = new Date();
-      const dateStr = now.toLocaleDateString("fr-FR", {
-        weekday: "long", day: "numeric", month: "long"
-      });
+      const dateStr = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
       document.getElementById("heroDate").textContent = dateStr;
 
       const m = now.getMonth();
@@ -257,30 +201,34 @@
       document.getElementById("heroSeason").textContent = season + " aujourd'hui";
     })();
 
-    // Météo du jour via Open-Meteo
-    (async function initWeather() {
-      try {
-        const urlCoords = SHARED.getUrlCoords();
-        let lat, lng;
-        if (urlCoords) {
-          lat = urlCoords.latitude; lng = urlCoords.longitude;
-        } else {
-          if (!navigator.geolocation) return;
-          const pos = await new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
-          }).catch(() => null);
-          if (!pos) {
-            document.getElementById("weatherDesc").textContent = "Localisation indisponible.";
-            return;
-          }
-          lat = pos.coords.latitude; lng = pos.coords.longitude;
-        }
+    // Récupère les coordonnées (URL ou géolocalisation)
+    async function getCoords() {
+      const urlCoords = SHARED.getUrlCoords();
+      if (urlCoords) return urlCoords;
+      if (!navigator.geolocation) return null;
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+      }).catch(() => null);
+      if (!pos) return null;
+      return { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+    }
 
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}` +
+    // Charge météo + soleil
+    (async function initWeatherAndSun() {
+      const coords = await getCoords();
+      if (!coords) {
+        document.getElementById("weatherDesc").textContent = "Localisation indisponible.";
+        return;
+      }
+      const { latitude, longitude } = coords;
+
+      // 1) Open-Meteo : météo actuelle + lever/coucher
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}` +
           `&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover` +
-          `&daily=sunrise,sunset&timezone=auto`;
+          `&daily=sunrise,sunset,daylight_duration&timezone=auto`;
         const res = await fetch(url);
-        if (!res.ok) throw new Error("Météo indisponible");
+        if (!res.ok) throw new Error("Open-Meteo " + res.status);
         const data = await res.json();
         const cur = data.current || {};
         const daily = data.daily || {};
@@ -301,48 +249,84 @@
           const d = new Date(iso);
           return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
         };
-        document.getElementById("sunrise").textContent = fmt(daily.sunrise?.[0]);
-        document.getElementById("sunset").textContent = fmt(daily.sunset?.[0]);
+        document.getElementById("sunRise").textContent = fmt(daily.sunrise?.[0]);
+        document.getElementById("sunSet").textContent = fmt(daily.sunset?.[0]);
 
-        // Phase lunaire simplifiée
-        const syn = 29.530588853;
-        const ref = new Date("2000-01-06T18:14:00Z").getTime();
-        const elapsed = (Date.now() - ref) / 86400000;
-        const phase = ((elapsed % syn) + syn) % syn / syn;
-        let moonTxt = "Nouvelle";
-        if (phase > 0.03 && phase < 0.22) moonTxt = "Croissant";
-        else if (phase >= 0.22 && phase <= 0.28) moonTxt = "1er quartier";
-        else if (phase > 0.28 && phase < 0.47) moonTxt = "Gibbeuse";
-        else if (phase >= 0.47 && phase <= 0.53) moonTxt = "Pleine";
-        else if (phase > 0.53 && phase < 0.72) moonTxt = "Gibbeuse";
-        else if (phase >= 0.72 && phase <= 0.78) moonTxt = "Dernier quartier";
-        else if (phase > 0.78) moonTxt = "Dernier croissant";
-        document.getElementById("moonPhase").textContent = moonTxt;
+        const daySec = daily.daylight_duration?.[0];
+        if (daySec) {
+          const h = Math.floor(daySec / 3600);
+          const m = Math.round((daySec % 3600) / 60);
+          document.getElementById("dayLength").textContent = `${h} h ${String(m).padStart(2, "0")} de jour`;
+        }
       } catch (e) {
         document.getElementById("weatherDesc").textContent = "Météo indisponible.";
       }
+
+      // 2) sunrise-sunset.org : aube et crépuscule civils
+      try {
+        const url = `https://api.sunrise-sunset.org/json?lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}&formatted=0`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("sunrise-sunset " + res.status);
+        const data = await res.json();
+        if (data.status !== "OK" || !data.results) throw new Error("Données soleil indisponibles");
+        const r = data.results;
+        const fmtIso = (iso) => {
+          if (!iso) return "—";
+          const d = new Date(iso);
+          return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        };
+        document.getElementById("sunFirstLight").textContent = fmtIso(r.civil_twilight_begin);
+        document.getElementById("sunLastLight").textContent = fmtIso(r.civil_twilight_end);
+      } catch (e) {
+        // En cas d'échec, on approxime : 30 min avant/après lever/coucher
+        const rise = document.getElementById("sunRise").textContent;
+        const set = document.getElementById("sunSet").textContent;
+        if (rise && rise !== "—") {
+          const [h, m] = rise.split(":").map(Number);
+          const d = new Date(); d.setHours(h, m - 30, 0, 0);
+          document.getElementById("sunFirstLight").textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        }
+        if (set && set !== "—") {
+          const [h, m] = set.split(":").map(Number);
+          const d = new Date(); d.setHours(h, m + 30, 0, 0);
+          document.getElementById("sunLastLight").textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        }
+      }
+
+      // 3) Position actuelle dans la barre (0-100 % sur 24 h)
+      const now = new Date();
+      const minutesNow = now.getHours() * 60 + now.getMinutes();
+      const pct = Math.min(100, Math.max(0, (minutesNow / 1440) * 100));
+      document.getElementById("sunBarNow").style.left = pct + "%";
+
+      // 4) Phase lunaire simplifiée
+      const syn = 29.530588853;
+      const ref = new Date("2000-01-06T18:14:00Z").getTime();
+      const elapsed = (Date.now() - ref) / 86400000;
+      const phase = ((elapsed % syn) + syn) % syn / syn;
+      let moonTxt = "Nouvelle";
+      if (phase > 0.03 && phase < 0.22) moonTxt = "Croissant";
+      else if (phase >= 0.22 && phase <= 0.28) moonTxt = "1er quartier";
+      else if (phase > 0.28 && phase < 0.47) moonTxt = "Gibbeuse";
+      else if (phase >= 0.47 && phase <= 0.53) moonTxt = "Pleine";
+      else if (phase > 0.53 && phase < 0.72) moonTxt = "Gibbeuse";
+      else if (phase >= 0.72 && phase <= 0.78) moonTxt = "Dernier quartier";
+      else if (phase > 0.78) moonTxt = "Dernier croissant";
+      document.getElementById("moonPhase").textContent = moonTxt;
+      document.getElementById("moonSub").textContent = `${Math.round(phase * 100)} % illuminée`;
     })();
 
-    // Espèces actives du mois
+    // Espèces actives de la semaine
     (async function initWeekSpecies() {
       const weekList = document.getElementById("weekList");
       try {
-        const urlCoords = SHARED.getUrlCoords();
-        let lat, lng;
-        if (urlCoords) {
-          lat = urlCoords.latitude; lng = urlCoords.longitude;
-        } else {
-          if (!navigator.geolocation) return;
-          const pos = await new Promise((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
-          }).catch(() => null);
-          if (!pos) return;
-          lat = pos.coords.latitude; lng = pos.coords.longitude;
-        }
+        const coords = await getCoords();
+        if (!coords) return;
+        const { latitude, longitude } = coords;
 
         const month = new Date().getMonth() + 1;
         const params = new URLSearchParams({
-          lat: lat.toFixed(4), lng: lng.toFixed(4),
+          lat: latitude.toFixed(4), lng: longitude.toFixed(4),
           radius: 25, month: month,
           per_page: 3, order_by: "observations_count",
           locale: "fr", quality_grade: "research"
@@ -371,7 +355,7 @@
 
           const a = document.createElement("a");
           a.className = "week-item";
-          a.href = `naturalist.html?taxon=${taxon.id}&lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`;
+          a.href = `naturalist.html?taxon=${taxon.id}&lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}`;
           a.innerHTML = `
             <span class="week-icon">${icon}</span>
             <div class="week-info">
