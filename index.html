@@ -9,11 +9,64 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    .hero-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
-    .hero-date { font-size: 0.85rem; color: #4a6a4a; font-weight: 600; text-transform: capitalize; }
-    .hero-greeting { font-size: 1.6rem; font-weight: 800; color: #1a2e1a; line-height: 1.15; margin-top: 4px; }
-    .hero-season { display: inline-block; margin-top: 8px; font-size: 0.82rem; background: #e0f0e0; color: #2d6a2d; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
+    /* Bandeau photo en haut */
+    .hero-photo {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 200px;
+      background: linear-gradient(135deg, #2d6a2d 0%, #4a8a4a 50%, #6aa86a 100%);
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .hero-photo-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 1.2s ease;
+      opacity: 1;
+    }
+    .hero-photo-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%);
+    }
+    .hero-photo-content {
+      position: relative;
+      z-index: 2;
+      padding: 18px;
+      color: #fff;
+    }
+    .hero-photo .hero-date { color: rgba(255,255,255,0.9); font-size: 0.85rem; font-weight: 600; text-transform: capitalize; }
+    .hero-photo .hero-greeting { color: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1.15; margin-top: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+    .hero-photo .hero-season { display: inline-block; margin-top: 8px; font-size: 0.82rem; background: rgba(255,255,255,0.25); color: #fff; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
 
+    /* Bouton d'ajout de photo */
+    .photo-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      display: flex;
+      gap: 6px;
+    }
+    .photo-actions button {
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .photo-actions button:hover { background: rgba(0,0,0,0.65); }
+
+    /* Bloc Soleil */
     .weather-block { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .sun-card { margin-bottom: 14px; }
     .sun-title { font-size: 0.8rem; color: #4a6a4a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
@@ -29,32 +82,14 @@
     .sun-bar-dusk { background: linear-gradient(90deg, #d98b5e, #1b2a4a); }
     .sun-bar-now { position: absolute; top: -4px; width: 3px; height: 18px; background: #1a2e1a; border-radius: 2px; transition: left 0.3s ease; }
 
-    /* Conditions météo du jour */
-    .day-weather {
-      background: #f6faf6;
-      border: 1px solid #e0ece0;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-    .day-weather-title {
-      font-size: 0.72rem; color: #4a6a4a; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;
-    }
-    .day-weather-main {
-      font-size: 1.05rem; font-weight: 700; color: #1a2e1a; margin-bottom: 8px;
-    }
-    .day-weather-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      font-size: 0.8rem; color: #3a5a3a;
-    }
+    .day-weather { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+    .day-weather-title { font-size: 0.72rem; color: #4a6a4a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+    .day-weather-main { font-size: 1.05rem; font-weight: 700; color: #1a2e1a; margin-bottom: 8px; }
+    .day-weather-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 0.8rem; color: #3a5a3a; }
     .day-weather-grid .dw-item { display: flex; flex-direction: column; }
     .day-weather-grid .dw-label { font-size: 0.68rem; color: #6a8a6a; text-transform: uppercase; font-weight: 700; }
     .day-weather-grid .dw-value { font-weight: 700; color: #1a2e1a; margin-top: 1px; }
-    .day-weather-advice {
-      margin-top: 8px; font-size: 0.82rem; color: #2d6a2d;
-      font-weight: 600;
-    }
+    .day-weather-advice { margin-top: 8px; font-size: 0.82rem; color: #2d6a2d; font-weight: 600; }
 
     .weather-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .weather-half { display: flex; flex-direction: column; gap: 4px; }
@@ -80,12 +115,18 @@
 <body>
   <div class="backup-banner" id="backupBanner"></div>
 
-  <header class="hero-header">
-    <div>
+  <!-- Bandeau photo avec carrousel + bouton d'ajout -->
+  <header class="hero-photo">
+    <div class="hero-photo-bg" id="heroPhotoBg"></div>
+    <div class="photo-actions">
+      <button id="heroPhotoAddBtn" title="Ajouter une photo">📷 Ajouter</button>
+    </div>
+    <div class="hero-photo-content">
       <div class="hero-date" id="heroDate">—</div>
       <div class="hero-greeting">Bonjour,<br>bonne sortie !</div>
       <div class="hero-season" id="heroSeason">—</div>
     </div>
+    <input type="file" id="heroPhotoInput" accept="image/*" style="display:none;" />
   </header>
 
   <section class="weather-block" id="weatherBlock">
@@ -109,7 +150,6 @@
       </div>
     </div>
 
-    <!-- Conditions météo de la journée -->
     <div class="day-weather" id="dayWeather">
       <div class="day-weather-title">Conditions de la journée</div>
       <div class="day-weather-main" id="dayWeatherMain">Chargement…</div>
@@ -164,6 +204,7 @@
   <p class="offline-note">📲 Ajoutez ce site à votre écran d'accueil pour l'utiliser même sans réseau.</p>
 
   <script src="shared.js"></script>
+  <script src="photo-store.js"></script>
   <script>
     SHARED.initBackupBanner();
 
@@ -190,45 +231,24 @@
       return { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
     }
 
-    // Traduction des codes météo WMO (Open-Meteo)
     function weatherCodeToText(code) {
       const map = {
-        0: "Ciel dégagé",
-        1: "Plutôt dégagé",
-        2: "Partiellement nuageux",
-        3: "Couvert",
-        45: "Brouillard",
-        48: "Brouillard givrant",
-        51: "Bruine légère",
-        53: "Bruine",
-        55: "Bruine forte",
-        56: "Bruine verglaçante",
-        57: "Bruine verglaçante forte",
-        61: "Pluie faible",
-        63: "Pluie",
-        65: "Pluie forte",
-        66: "Pluie verglaçante",
-        67: "Pluie verglaçante forte",
-        71: "Neige faible",
-        73: "Neige",
-        75: "Neige forte",
-        77: "Grains de neige",
-        80: "Averses faibles",
-        81: "Averses",
-        82: "Averses fortes",
-        85: "Averses de neige",
-        86: "Averses de neige fortes",
-        95: "Orage",
-        96: "Orage avec grêle",
-        99: "Orage avec grêle forte"
+        0: "Ciel dégagé", 1: "Plutôt dégagé", 2: "Partiellement nuageux", 3: "Couvert",
+        45: "Brouillard", 48: "Brouillard givrant", 51: "Bruine légère", 53: "Bruine",
+        55: "Bruine forte", 56: "Bruine verglaçante", 57: "Bruine verglaçante forte",
+        61: "Pluie faible", 63: "Pluie", 65: "Pluie forte", 66: "Pluie verglaçante",
+        67: "Pluie verglaçante forte", 71: "Neige faible", 73: "Neige", 75: "Neige forte",
+        77: "Grains de neige", 80: "Averses faibles", 81: "Averses", 82: "Averses fortes",
+        85: "Averses de neige", 86: "Averses de neige fortes", 95: "Orage",
+        96: "Orage avec grêle", 99: "Orage avec grêle forte"
       };
       return map[code] || "Conditions variables";
     }
 
-    function adviceForConditions({ code, temp, wind, rain }) {
+    function adviceForConditions({ code, wind }) {
       if (code >= 95) return "⛈️ Orage prévu : évitez les crêtes et les lisières exposées.";
       if (code >= 71 && code <= 86) return "❄️ Neige : lumière douce idéale, mais pensez aux accès.";
-      if (code >= 51 && code <= 67 || code >= 80 && code <= 82) return "🌧️ Pluie : protégez le matériel et privilégiez un affût abrité.";
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "🌧️ Pluie : protégez le matériel et privilégiez un affût abrité.";
       if (wind >= 35) return "💨 Vent fort : affût sous le vent, évitez les branches hautes.";
       if (wind >= 20) return "🌬️ Vent soutenu : placez l'affût sous le vent.";
       if (code === 0 || code === 1) return "☀️ Ciel dégagé : privilégiez l'heure bleue ou dorée.";
@@ -244,7 +264,6 @@
       }
       const { latitude, longitude } = coords;
 
-      // 1) Open-Meteo
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}` +
           `&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code` +
@@ -256,7 +275,6 @@
         const cur = data.current || {};
         const daily = data.daily || {};
 
-        // Mini-cartes
         document.getElementById("weatherTemp").textContent =
           cur.temperature_2m !== undefined ? `${cur.temperature_2m} °C` : "—";
         document.getElementById("weatherDesc").textContent =
@@ -267,7 +285,6 @@
           cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m} km/h` : "—";
         document.getElementById("weatherWindDir").textContent = `Vent du ${wd}`;
 
-        // Soleil
         const fmt = (iso) => {
           if (!iso) return "—";
           const d = new Date(iso);
@@ -283,7 +300,6 @@
           document.getElementById("dayLength").textContent = `${h} h ${String(m).padStart(2, "0")} de jour`;
         }
 
-        // Conditions de la journée
         const code = daily.weather_code?.[0] ?? cur.weather_code ?? 0;
         const tMin = daily.temperature_2m_min?.[0];
         const tMax = daily.temperature_2m_max?.[0];
@@ -301,13 +317,12 @@
           cur.cloud_cover !== undefined ? `${cur.cloud_cover} %` : "—";
 
         document.getElementById("dayAdvice").textContent =
-          adviceForConditions({ code, temp: cur.temperature_2m, wind: windMax || cur.wind_speed_10m || 0, rain: rain || 0 });
+          adviceForConditions({ code, wind: windMax || cur.wind_speed_10m || 0 });
       } catch (e) {
         document.getElementById("weatherDesc").textContent = "Météo indisponible.";
         document.getElementById("dayWeatherMain").textContent = "Météo indisponible.";
       }
 
-      // 2) sunrise-sunset.org : aube / crépuscule civils
       try {
         const url = `https://api.sunrise-sunset.org/json?lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}&formatted=0`;
         const res = await fetch(url);
@@ -337,13 +352,11 @@
         }
       }
 
-      // 3) Curseur dans la barre
       const now = new Date();
       const minutesNow = now.getHours() * 60 + now.getMinutes();
       const pct = Math.min(100, Math.max(0, (minutesNow / 1440) * 100));
       document.getElementById("sunBarNow").style.left = pct + "%";
 
-      // 4) Lune
       const syn = 29.530588853;
       const ref = new Date("2000-01-06T18:14:00Z").getTime();
       const elapsed = (Date.now() - ref) / 86400000;
@@ -377,12 +390,10 @@
         if (!res.ok) throw new Error("iNaturalist indisponible");
         const data = await res.json();
         const results = data.results || [];
-
         if (results.length === 0) {
           weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Aucune espèce active dans ce secteur en ce moment.</div>';
           return;
         }
-
         weekList.innerHTML = "";
         results.slice(0, 3).forEach((item) => {
           const taxon = item.taxon;
@@ -410,6 +421,71 @@
       } catch (e) {
         weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Espèces indisponibles pour le moment.</div>';
       }
+    })();
+
+    // --- Carrousel de photos d'ambiance + bouton d'ajout ---
+    (async function initHeroPhotos() {
+      if (!window.PHOTO_STORE) return;
+      const bg = document.getElementById("heroPhotoBg");
+      const addBtn = document.getElementById("heroPhotoAddBtn");
+      const input = document.getElementById("heroPhotoInput");
+
+      async function loadPhotos() {
+        try {
+          const all = await PHOTO_STORE.listAll();
+          const ambient = all.filter(p => p.id.startsWith("ambient_")).map(p => p.dataUrl);
+          return ambient;
+        } catch (e) { return []; }
+      }
+
+      let photos = await loadPhotos();
+      let idx = 0;
+      let timer = null;
+
+      function showPhoto(dataUrl) {
+        bg.style.opacity = 0;
+        setTimeout(() => {
+          bg.style.backgroundImage = `url("${dataUrl}")`;
+          bg.style.opacity = 1;
+        }, 300);
+      }
+
+      function startCarousel() {
+        if (photos.length === 0) {
+          bg.style.backgroundImage = "";
+          return;
+        }
+        showPhoto(photos[0]);
+        if (timer) clearInterval(timer);
+        if (photos.length > 1) {
+          timer = setInterval(() => {
+            idx = (idx + 1) % photos.length;
+            showPhoto(photos[idx]);
+          }, 8000);
+        }
+      }
+
+      startCarousel();
+
+      addBtn.addEventListener("click", () => input.click());
+      input.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          const id = "ambient_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+          try {
+            await PHOTO_STORE.save(id, ev.target.result);
+            photos = await loadPhotos();
+            idx = photos.length - 1;
+            startCarousel();
+          } catch (err) {
+            console.warn("Photo non enregistrée :", err);
+          }
+        };
+        reader.readAsDataURL(file);
+        input.value = "";
+      });
     })();
 
     if ("serviceWorker" in navigator) {
