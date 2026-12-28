@@ -9,13 +9,11 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    /* En-tête */
     .hero-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
     .hero-date { font-size: 0.85rem; color: #4a6a4a; font-weight: 600; text-transform: capitalize; }
     .hero-greeting { font-size: 1.6rem; font-weight: 800; color: #1a2e1a; line-height: 1.15; margin-top: 4px; }
     .hero-season { display: inline-block; margin-top: 8px; font-size: 0.82rem; background: #e0f0e0; color: #2d6a2d; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
 
-    /* Bloc Soleil détaillé */
     .weather-block { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .sun-card { margin-bottom: 14px; }
     .sun-title { font-size: 0.8rem; color: #4a6a4a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
@@ -31,14 +29,39 @@
     .sun-bar-dusk { background: linear-gradient(90deg, #d98b5e, #1b2a4a); }
     .sun-bar-now { position: absolute; top: -4px; width: 3px; height: 18px; background: #1a2e1a; border-radius: 2px; transition: left 0.3s ease; }
 
-    /* Mini météo */
+    /* Conditions météo du jour */
+    .day-weather {
+      background: #f6faf6;
+      border: 1px solid #e0ece0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .day-weather-title {
+      font-size: 0.72rem; color: #4a6a4a; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;
+    }
+    .day-weather-main {
+      font-size: 1.05rem; font-weight: 700; color: #1a2e1a; margin-bottom: 8px;
+    }
+    .day-weather-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      font-size: 0.8rem; color: #3a5a3a;
+    }
+    .day-weather-grid .dw-item { display: flex; flex-direction: column; }
+    .day-weather-grid .dw-label { font-size: 0.68rem; color: #6a8a6a; text-transform: uppercase; font-weight: 700; }
+    .day-weather-grid .dw-value { font-weight: 700; color: #1a2e1a; margin-top: 1px; }
+    .day-weather-advice {
+      margin-top: 8px; font-size: 0.82rem; color: #2d6a2d;
+      font-weight: 600;
+    }
+
     .weather-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .weather-half { display: flex; flex-direction: column; gap: 4px; }
     .weather-label { font-size: 0.72rem; color: #6a8a6a; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
     .weather-value { font-size: 1.15rem; font-weight: 800; color: #1a2e1a; }
     .weather-sub { font-size: 0.8rem; color: #4a6a4a; }
 
-    /* Espèces de la semaine */
     .week-list { display: grid; gap: 10px; margin-bottom: 8px; }
     .week-item { background: #fff; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); text-decoration: none; color: inherit; }
     .week-item .week-icon { font-size: 1.8rem; flex-shrink: 0; }
@@ -49,7 +72,6 @@
     .btn-week { display: block; text-align: center; background: #2d6a2d; color: #fff; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; margin-top: 6px; margin-bottom: 4px; }
     .btn-week:hover { background: #1f4f1f; }
 
-    /* Outils */
     .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
     @media (min-width: 600px) { .tools-grid { grid-template-columns: repeat(3, 1fr); } }
     .offline-note { font-size: 0.78rem; color: #6a8a6a; text-align: center; margin-top: 20px; margin-bottom: 20px; }
@@ -66,27 +88,14 @@
     </div>
   </header>
 
-  <!-- Bloc Soleil détaillé -->
   <section class="weather-block" id="weatherBlock">
     <div class="sun-card">
       <div class="sun-title">SOLEIL · <span id="dayLength">—</span></div>
       <div class="sun-times">
-        <div class="sun-time-item">
-          <span class="sun-time-value" id="sunFirstLight">—</span>
-          <span class="sun-time-label">Première<br>lueur</span>
-        </div>
-        <div class="sun-time-item">
-          <span class="sun-time-value" id="sunRise">—</span>
-          <span class="sun-time-label">Lever</span>
-        </div>
-        <div class="sun-time-item">
-          <span class="sun-time-value" id="sunSet">—</span>
-          <span class="sun-time-label">Coucher</span>
-        </div>
-        <div class="sun-time-item">
-          <span class="sun-time-value" id="sunLastLight">—</span>
-          <span class="sun-time-label">Dernière<br>lueur</span>
-        </div>
+        <div class="sun-time-item"><span class="sun-time-value" id="sunFirstLight">—</span><span class="sun-time-label">Première<br>lueur</span></div>
+        <div class="sun-time-item"><span class="sun-time-value" id="sunRise">—</span><span class="sun-time-label">Lever</span></div>
+        <div class="sun-time-item"><span class="sun-time-value" id="sunSet">—</span><span class="sun-time-label">Coucher</span></div>
+        <div class="sun-time-item"><span class="sun-time-value" id="sunLastLight">—</span><span class="sun-time-label">Dernière<br>lueur</span></div>
       </div>
       <div class="sun-bar" aria-hidden="true">
         <div class="sun-bar-track">
@@ -100,11 +109,24 @@
       </div>
     </div>
 
+    <!-- Conditions météo de la journée -->
+    <div class="day-weather" id="dayWeather">
+      <div class="day-weather-title">Conditions de la journée</div>
+      <div class="day-weather-main" id="dayWeatherMain">Chargement…</div>
+      <div class="day-weather-grid">
+        <div class="dw-item"><span class="dw-label">Temp.</span><span class="dw-value" id="dayTemp">—</span></div>
+        <div class="dw-item"><span class="dw-label">Vent max</span><span class="dw-value" id="dayWind">—</span></div>
+        <div class="dw-item"><span class="dw-label">Pluie</span><span class="dw-value" id="dayRain">—</span></div>
+        <div class="dw-item"><span class="dw-label">Nuages</span><span class="dw-value" id="dayClouds">—</span></div>
+      </div>
+      <div class="day-weather-advice" id="dayAdvice"></div>
+    </div>
+
     <div class="weather-mini-row">
       <div class="weather-half">
-        <div class="weather-label">🌡️ Aujourd'hui</div>
+        <div class="weather-label">🌡️ Maintenant</div>
         <div class="weather-value" id="weatherTemp">—</div>
-        <div class="weather-sub" id="weatherDesc">Chargement…</div>
+        <div class="weather-sub" id="weatherDesc">—</div>
       </div>
       <div class="weather-half">
         <div class="weather-label">💨 Vent</div>
@@ -121,64 +143,22 @@
 
   <h2 class="section-title">🌿 Dans la nature cette semaine</h2>
   <div class="week-list" id="weekList">
-    <div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">
-      Chargement des espèces actives…
-    </div>
+    <div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Chargement des espèces actives…</div>
   </div>
   <a class="btn-week" href="activite.html">Voir ma semaine →</a>
 
   <h2 class="section-title">🧭 Mes outils</h2>
   <div class="tools-grid">
-    <a class="tool-card" href="naturalist.html">
-      <span class="tool-icon">🐾</span>
-      <span class="tool-name">Naturalist</span>
-      <span class="tool-desc">Faune, plantes, oiseaux</span>
-    </a>
-    <a class="tool-card" href="spots.html">
-      <span class="tool-icon">⭐</span>
-      <span class="tool-name">Mes spots</span>
-      <span class="tool-desc">Affûts & coins secrets</span>
-    </a>
-    <a class="tool-card" href="journal.html">
-      <span class="tool-icon">📓</span>
-      <span class="tool-name">Journal</span>
-      <span class="tool-desc">Sorties & notes</span>
-    </a>
-    <a class="tool-card" href="calendrier.html">
-      <span class="tool-icon">📅</span>
-      <span class="tool-name">Calendrier</span>
-      <span class="tool-desc">Mois par espèce</span>
-    </a>
-    <a class="tool-card" href="activite.html">
-      <span class="tool-icon">🌿</span>
-      <span class="tool-name">En activité</span>
-      <span class="tool-desc">Espèces du moment</span>
-    </a>
-    <a class="tool-card" href="vent.html">
-      <span class="tool-icon">💨</span>
-      <span class="tool-name">Vent & Affût</span>
-      <span class="tool-desc">Direction & conseil</span>
-    </a>
-    <a class="tool-card" href="pieges.html">
-      <span class="tool-icon">📷</span>
-      <span class="tool-name">Pièges photo</span>
-      <span class="tool-desc">Relevés & observations</span>
-    </a>
-    <a class="tool-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/">
-      <span class="tool-icon">🌤️</span>
-      <span class="tool-name">PhotoMétéo</span>
-      <span class="tool-desc">Lumière & créneau</span>
-    </a>
-    <a class="tool-card" href="parametres.html">
-      <span class="tool-icon">⚙️</span>
-      <span class="tool-name">Paramètres</span>
-      <span class="tool-desc">Données & compte</span>
-    </a>
-    <a class="tool-card" href="tuto.html">
-      <span class="tool-icon">📖</span>
-      <span class="tool-name">Tuto</span>
-      <span class="tool-desc">Guide & aide</span>
-    </a>
+    <a class="tool-card" href="naturalist.html"><span class="tool-icon">🐾</span><span class="tool-name">Naturalist</span><span class="tool-desc">Faune, plantes, oiseaux</span></a>
+    <a class="tool-card" href="spots.html"><span class="tool-icon">⭐</span><span class="tool-name">Mes spots</span><span class="tool-desc">Affûts & coins secrets</span></a>
+    <a class="tool-card" href="journal.html"><span class="tool-icon">📓</span><span class="tool-name">Journal</span><span class="tool-desc">Sorties & notes</span></a>
+    <a class="tool-card" href="calendrier.html"><span class="tool-icon">📅</span><span class="tool-name">Calendrier</span><span class="tool-desc">Mois par espèce</span></a>
+    <a class="tool-card" href="activite.html"><span class="tool-icon">🌿</span><span class="tool-name">En activité</span><span class="tool-desc">Espèces du moment</span></a>
+    <a class="tool-card" href="vent.html"><span class="tool-icon">💨</span><span class="tool-name">Vent & Affût</span><span class="tool-desc">Direction & conseil</span></a>
+    <a class="tool-card" href="pieges.html"><span class="tool-icon">📷</span><span class="tool-name">Pièges photo</span><span class="tool-desc">Relevés & observations</span></a>
+    <a class="tool-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/"><span class="tool-icon">🌤️</span><span class="tool-name">PhotoMétéo</span><span class="tool-desc">Lumière & créneau</span></a>
+    <a class="tool-card" href="parametres.html"><span class="tool-icon">⚙️</span><span class="tool-name">Paramètres</span><span class="tool-desc">Données & compte</span></a>
+    <a class="tool-card" href="tuto.html"><span class="tool-icon">📖</span><span class="tool-name">Tuto</span><span class="tool-desc">Guide & aide</span></a>
   </div>
 
   <p class="offline-note">📲 Ajoutez ce site à votre écran d'accueil pour l'utiliser même sans réseau.</p>
@@ -187,12 +167,10 @@
   <script>
     SHARED.initBackupBanner();
 
-    // Date + saison
     (function initHeader() {
       const now = new Date();
       const dateStr = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
       document.getElementById("heroDate").textContent = dateStr;
-
       const m = now.getMonth();
       let season = "Hiver";
       if (m >= 2 && m <= 4) season = "Printemps";
@@ -201,7 +179,6 @@
       document.getElementById("heroSeason").textContent = season + " aujourd'hui";
     })();
 
-    // Récupère les coordonnées (URL ou géolocalisation)
     async function getCoords() {
       const urlCoords = SHARED.getUrlCoords();
       if (urlCoords) return urlCoords;
@@ -213,7 +190,52 @@
       return { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
     }
 
-    // Charge météo + soleil
+    // Traduction des codes météo WMO (Open-Meteo)
+    function weatherCodeToText(code) {
+      const map = {
+        0: "Ciel dégagé",
+        1: "Plutôt dégagé",
+        2: "Partiellement nuageux",
+        3: "Couvert",
+        45: "Brouillard",
+        48: "Brouillard givrant",
+        51: "Bruine légère",
+        53: "Bruine",
+        55: "Bruine forte",
+        56: "Bruine verglaçante",
+        57: "Bruine verglaçante forte",
+        61: "Pluie faible",
+        63: "Pluie",
+        65: "Pluie forte",
+        66: "Pluie verglaçante",
+        67: "Pluie verglaçante forte",
+        71: "Neige faible",
+        73: "Neige",
+        75: "Neige forte",
+        77: "Grains de neige",
+        80: "Averses faibles",
+        81: "Averses",
+        82: "Averses fortes",
+        85: "Averses de neige",
+        86: "Averses de neige fortes",
+        95: "Orage",
+        96: "Orage avec grêle",
+        99: "Orage avec grêle forte"
+      };
+      return map[code] || "Conditions variables";
+    }
+
+    function adviceForConditions({ code, temp, wind, rain }) {
+      if (code >= 95) return "⛈️ Orage prévu : évitez les crêtes et les lisières exposées.";
+      if (code >= 71 && code <= 86) return "❄️ Neige : lumière douce idéale, mais pensez aux accès.";
+      if (code >= 51 && code <= 67 || code >= 80 && code <= 82) return "🌧️ Pluie : protégez le matériel et privilégiez un affût abrité.";
+      if (wind >= 35) return "💨 Vent fort : affût sous le vent, évitez les branches hautes.";
+      if (wind >= 20) return "🌬️ Vent soutenu : placez l'affût sous le vent.";
+      if (code === 0 || code === 1) return "☀️ Ciel dégagé : privilégiez l'heure bleue ou dorée.";
+      if (code === 3) return "☁️ Couvert : lumière douce, idéal pour les portraits.";
+      return "🌤️ Conditions correctes pour une sortie nature.";
+    }
+
     (async function initWeatherAndSun() {
       const coords = await getCoords();
       if (!coords) {
@@ -222,28 +244,30 @@
       }
       const { latitude, longitude } = coords;
 
-      // 1) Open-Meteo : météo actuelle + lever/coucher
+      // 1) Open-Meteo
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(4)}&longitude=${longitude.toFixed(4)}` +
-          `&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover` +
-          `&daily=sunrise,sunset,daylight_duration&timezone=auto`;
+          `&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code` +
+          `&daily=sunrise,sunset,daylight_duration,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,weather_code` +
+          `&timezone=auto`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("Open-Meteo " + res.status);
         const data = await res.json();
         const cur = data.current || {};
         const daily = data.daily || {};
 
+        // Mini-cartes
         document.getElementById("weatherTemp").textContent =
           cur.temperature_2m !== undefined ? `${cur.temperature_2m} °C` : "—";
         document.getElementById("weatherDesc").textContent =
-          (cur.cloud_cover !== undefined ? `Nuages ${cur.cloud_cover} %` : "Conditions actuelles");
-
+          cur.weather_code !== undefined ? weatherCodeToText(cur.weather_code) : "—";
         const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
         const wd = cur.wind_direction_10m !== undefined ? dirs[Math.round(cur.wind_direction_10m / 22.5) % 16] : "—";
         document.getElementById("weatherWind").textContent =
           cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m} km/h` : "—";
         document.getElementById("weatherWindDir").textContent = `Vent du ${wd}`;
 
+        // Soleil
         const fmt = (iso) => {
           if (!iso) return "—";
           const d = new Date(iso);
@@ -258,11 +282,32 @@
           const m = Math.round((daySec % 3600) / 60);
           document.getElementById("dayLength").textContent = `${h} h ${String(m).padStart(2, "0")} de jour`;
         }
+
+        // Conditions de la journée
+        const code = daily.weather_code?.[0] ?? cur.weather_code ?? 0;
+        const tMin = daily.temperature_2m_min?.[0];
+        const tMax = daily.temperature_2m_max?.[0];
+        const rain = daily.precipitation_sum?.[0];
+        const windMax = daily.wind_speed_10m_max?.[0];
+
+        document.getElementById("dayWeatherMain").textContent = weatherCodeToText(code);
+        document.getElementById("dayTemp").textContent =
+          (tMin !== undefined && tMax !== undefined) ? `${Math.round(tMin)}° / ${Math.round(tMax)}°` : "—";
+        document.getElementById("dayWind").textContent =
+          windMax !== undefined ? `${Math.round(windMax)} km/h` : "—";
+        document.getElementById("dayRain").textContent =
+          rain !== undefined ? `${rain} mm` : "—";
+        document.getElementById("dayClouds").textContent =
+          cur.cloud_cover !== undefined ? `${cur.cloud_cover} %` : "—";
+
+        document.getElementById("dayAdvice").textContent =
+          adviceForConditions({ code, temp: cur.temperature_2m, wind: windMax || cur.wind_speed_10m || 0, rain: rain || 0 });
       } catch (e) {
         document.getElementById("weatherDesc").textContent = "Météo indisponible.";
+        document.getElementById("dayWeatherMain").textContent = "Météo indisponible.";
       }
 
-      // 2) sunrise-sunset.org : aube et crépuscule civils
+      // 2) sunrise-sunset.org : aube / crépuscule civils
       try {
         const url = `https://api.sunrise-sunset.org/json?lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}&formatted=0`;
         const res = await fetch(url);
@@ -278,7 +323,6 @@
         document.getElementById("sunFirstLight").textContent = fmtIso(r.civil_twilight_begin);
         document.getElementById("sunLastLight").textContent = fmtIso(r.civil_twilight_end);
       } catch (e) {
-        // En cas d'échec, on approxime : 30 min avant/après lever/coucher
         const rise = document.getElementById("sunRise").textContent;
         const set = document.getElementById("sunSet").textContent;
         if (rise && rise !== "—") {
@@ -293,13 +337,13 @@
         }
       }
 
-      // 3) Position actuelle dans la barre (0-100 % sur 24 h)
+      // 3) Curseur dans la barre
       const now = new Date();
       const minutesNow = now.getHours() * 60 + now.getMinutes();
       const pct = Math.min(100, Math.max(0, (minutesNow / 1440) * 100));
       document.getElementById("sunBarNow").style.left = pct + "%";
 
-      // 4) Phase lunaire simplifiée
+      // 4) Lune
       const syn = 29.530588853;
       const ref = new Date("2000-01-06T18:14:00Z").getTime();
       const elapsed = (Date.now() - ref) / 86400000;
@@ -316,14 +360,12 @@
       document.getElementById("moonSub").textContent = `${Math.round(phase * 100)} % illuminée`;
     })();
 
-    // Espèces actives de la semaine
     (async function initWeekSpecies() {
       const weekList = document.getElementById("weekList");
       try {
         const coords = await getCoords();
         if (!coords) return;
         const { latitude, longitude } = coords;
-
         const month = new Date().getMonth() + 1;
         const params = new URLSearchParams({
           lat: latitude.toFixed(4), lng: longitude.toFixed(4),
@@ -352,7 +394,6 @@
             : taxon.iconic_taxon_name === "Insecta" ? "🦋"
             : "🌱";
           const desc = `${count} observation(s) ce mois-ci`;
-
           const a = document.createElement("a");
           a.className = "week-item";
           a.href = `naturalist.html?taxon=${taxon.id}&lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}`;
