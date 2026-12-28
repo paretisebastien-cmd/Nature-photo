@@ -9,7 +9,6 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
   <style>
-    /* Bandeau photo en haut */
     .hero-photo {
       position: relative;
       border-radius: 18px;
@@ -43,30 +42,6 @@
     .hero-photo .hero-greeting { color: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1.15; margin-top: 4px; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
     .hero-photo .hero-season { display: inline-block; margin-top: 8px; font-size: 0.82rem; background: rgba(255,255,255,0.25); color: #fff; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
 
-    /* Bouton d'ajout de photo */
-    .photo-actions {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 3;
-      display: flex;
-      gap: 6px;
-    }
-    .photo-actions button {
-      background: rgba(0,0,0,0.45);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-    .photo-actions button:hover { background: rgba(0,0,0,0.65); }
-
-    /* Bloc Soleil */
     .weather-block { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .sun-card { margin-bottom: 14px; }
     .sun-title { font-size: 0.8rem; color: #4a6a4a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
@@ -115,18 +90,13 @@
 <body>
   <div class="backup-banner" id="backupBanner"></div>
 
-  <!-- Bandeau photo avec carrousel + bouton d'ajout -->
   <header class="hero-photo">
     <div class="hero-photo-bg" id="heroPhotoBg"></div>
-    <div class="photo-actions">
-      <button id="heroPhotoAddBtn" title="Ajouter une photo">📷 Ajouter</button>
-    </div>
     <div class="hero-photo-content">
       <div class="hero-date" id="heroDate">—</div>
       <div class="hero-greeting">Bonjour,<br>bonne sortie !</div>
       <div class="hero-season" id="heroSeason">—</div>
     </div>
-    <input type="file" id="heroPhotoInput" accept="image/*" style="display:none;" />
   </header>
 
   <section class="weather-block" id="weatherBlock">
@@ -423,25 +393,19 @@
       }
     })();
 
-    // --- Carrousel de photos d'ambiance + bouton d'ajout ---
+    // --- Carrousel de photos d'ambiance (lecture seule) ---
     (async function initHeroPhotos() {
       if (!window.PHOTO_STORE) return;
       const bg = document.getElementById("heroPhotoBg");
-      const addBtn = document.getElementById("heroPhotoAddBtn");
-      const input = document.getElementById("heroPhotoInput");
 
-      async function loadPhotos() {
-        try {
-          const all = await PHOTO_STORE.listAll();
-          const ambient = all.filter(p => p.id.startsWith("ambient_")).map(p => p.dataUrl);
-          return ambient;
-        } catch (e) { return []; }
-      }
+      let photos = [];
+      try {
+        const all = await PHOTO_STORE.listAll();
+        photos = all.filter(p => p.id.startsWith("ambient_")).map(p => p.dataUrl);
+      } catch (e) { return; }
+      if (photos.length === 0) return;
 
-      let photos = await loadPhotos();
       let idx = 0;
-      let timer = null;
-
       function showPhoto(dataUrl) {
         bg.style.opacity = 0;
         setTimeout(() => {
@@ -449,43 +413,14 @@
           bg.style.opacity = 1;
         }, 300);
       }
+      showPhoto(photos[0]);
 
-      function startCarousel() {
-        if (photos.length === 0) {
-          bg.style.backgroundImage = "";
-          return;
-        }
-        showPhoto(photos[0]);
-        if (timer) clearInterval(timer);
-        if (photos.length > 1) {
-          timer = setInterval(() => {
-            idx = (idx + 1) % photos.length;
-            showPhoto(photos[idx]);
-          }, 8000);
-        }
+      if (photos.length > 1) {
+        setInterval(() => {
+          idx = (idx + 1) % photos.length;
+          showPhoto(photos[idx]);
+        }, 8000);
       }
-
-      startCarousel();
-
-      addBtn.addEventListener("click", () => input.click());
-      input.addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          const id = "ambient_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-          try {
-            await PHOTO_STORE.save(id, ev.target.result);
-            photos = await loadPhotos();
-            idx = photos.length - 1;
-            startCarousel();
-          } catch (err) {
-            console.warn("Photo non enregistrée :", err);
-          }
-        };
-        reader.readAsDataURL(file);
-        input.value = "";
-      });
     })();
 
     if ("serviceWorker" in navigator) {
