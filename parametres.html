@@ -13,15 +13,15 @@
     .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
     .checkbox-row label { font-size: 0.9rem; color: #1a2e1a; cursor: pointer; }
     .checkbox-row .hint { font-size: 0.8rem; color: #6a8a6a; display: block; margin-top: 2px; }
-    .info-box {
-      background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px;
-      padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px;
-    }
+    .info-box { background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; color: #3a5a3a; margin-top: 8px; }
     .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .stat { background: #f0f8f0; border-radius: 10px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600; color: #2d6a2d; }
     .file-status { font-size: 0.85rem; color: #3a5a3a; background: #f0f8f0; padding: 8px 12px; border-radius: 10px; margin-top: 8px; }
     .file-status strong { color: #2d6a2d; }
     code { background: #eef3ee; padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
+    #ambientList .ambient-item { display: flex; gap: 10px; align-items: center; background: #f6faf6; border: 1px solid #e0ece0; border-radius: 10px; padding: 8px; }
+    #ambientList .ambient-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    #ambientList .ambient-info { flex: 1; font-size: 0.85rem; color: #3a5a3a; }
   </style>
 </head>
 <body>
@@ -61,6 +61,16 @@
     <div class="btn-row">
       <a class="btn-secondary" href="pieges.html">Gérer mes pièges</a>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>🖼️ Photos d'ambiance</h2>
+    <p>Ces photos s'affichent en arrière-plan du bandeau de l'Accueil. Elles restent sur cet appareil.</p>
+    <div class="btn-row">
+      <button id="ambientAddBtn">📷 Ajouter une photo</button>
+    </div>
+    <input type="file" id="ambientInput" accept="image/*" style="display:none;" />
+    <div id="ambientList" style="display:grid;gap:10px;margin-top:12px;"></div>
   </div>
 
   <div class="card">
@@ -136,6 +146,7 @@
   </div>
 
   <script src="shared.js"></script>
+  <script src="photo-store.js"></script>
   <script>
     const statusEl = document.getElementById("status");
     function setStatus(msg, isError = false) {
@@ -162,7 +173,6 @@
       const today = new Date().toISOString().split("T")[0];
       const late = pieges.filter(p => p.actif !== false && p.releve && p.releve < today);
       const next = actifs.filter(p => p.releve && p.releve >= today).sort((a, b) => a.releve.localeCompare(b.releve))[0];
-
       let html = `<div class="stat">${actifs.length} piège(s) actif(s)</div>`;
       if (next) {
         const d = new Date(next.releve + "T12:00:00").toLocaleDateString("fr-FR");
@@ -209,10 +219,7 @@
     function updateFileStatus() {
       const name = SHARED.getSetting("backupFileName", "");
       const lastWrite = SHARED.getSetting("lastFileWrite", null);
-      if (!name) {
-        fileStatusEl.textContent = "Aucun fichier sélectionné.";
-        return;
-      }
+      if (!name) { fileStatusEl.textContent = "Aucun fichier sélectionné."; return; }
       const lastTxt = lastWrite ? new Date(lastWrite).toLocaleString("fr-FR") : "jamais";
       fileStatusEl.innerHTML = `Fichier : <strong>${SHARED.escapeHtml(name)}</strong> · Dernière écriture : <strong>${lastTxt}</strong>`;
     }
@@ -221,32 +228,23 @@
       chooseFileBtn.disabled = true;
       writeNowBtn.disabled = true;
       fileStatusEl.textContent = "Non supporté sur ce navigateur (utilisez Chrome ou Edge). L'export manuel reste disponible.";
-    } else {
-      updateFileStatus();
-    }
+    } else { updateFileStatus(); }
 
     async function writeBackupFile() {
-      if (!SHARED._backupHandle) {
-        setStatus("Choisissez d'abord un fichier de sauvegarde.", true);
-        return;
-      }
+      if (!SHARED._backupHandle) { setStatus("Choisissez d'abord un fichier de sauvegarde.", true); return; }
       try {
         const writable = await SHARED._backupHandle.createWritable();
         const data = SHARED.buildBackupObject();
         await writable.write(JSON.stringify(data, null, 2));
         await writable.close();
-
         const s = SHARED.getSettings();
         s.lastBackupDate = new Date().toISOString();
         s.lastFileWrite = new Date().toISOString();
         localStorage.setItem(SHARED.SETTINGS_KEY, JSON.stringify(s));
-
         setStatus("Fichier de sauvegarde mis à jour.");
         updateFileStatus();
         refreshStats();
-      } catch (err) {
-        setStatus("Erreur d'écriture : " + err.message, true);
-      }
+      } catch (err) { setStatus("Erreur d'écriture : " + err.message, true); }
     }
 
     chooseFileBtn.addEventListener("click", async () => {
@@ -268,27 +266,18 @@
     });
 
     writeNowBtn.addEventListener("click", async () => {
-      if (!SHARED._backupHandle) {
-        setStatus("Choisissez d'abord un fichier de sauvegarde.", true);
-        return;
-      }
+      if (!SHARED._backupHandle) { setStatus("Choisissez d'abord un fichier de sauvegarde.", true); return; }
       const perm = await SHARED._backupHandle.queryPermission({ mode: "readwrite" });
       if (perm !== "granted") {
         const req = await SHARED._backupHandle.requestPermission({ mode: "readwrite" });
-        if (req !== "granted") {
-          setStatus("Permission d'écriture refusée.", true);
-          return;
-        }
+        if (req !== "granted") { setStatus("Permission d'écriture refusée.", true); return; }
       }
       await writeBackupFile();
     });
 
     document.getElementById("intervalDays").addEventListener("change", (e) => {
       const v = parseInt(e.target.value, 10);
-      if (!isNaN(v) && v >= 1) {
-        SHARED.setSetting("backupIntervalDays", v);
-        setStatus("Délai de rappel mis à jour.");
-      }
+      if (!isNaN(v) && v >= 1) { SHARED.setSetting("backupIntervalDays", v); setStatus("Délai de rappel mis à jour."); }
     });
 
     document.getElementById("autoDownload").addEventListener("change", (e) => {
@@ -319,10 +308,7 @@
 
     document.getElementById("mailBackupBtn").addEventListener("click", () => {
       const email = SHARED.getSetting("backupEmail", "");
-      if (!email) {
-        setStatus("Renseignez d'abord votre adresse e-mail.", true);
-        return;
-      }
+      if (!email) { setStatus("Renseignez d'abord votre adresse e-mail.", true); return; }
       SHARED.exportBackup();
       const mailto = SHARED.buildMailtoBackup();
       if (mailto) window.location.href = mailto;
@@ -345,6 +331,62 @@
       refreshStats();
       SHARED.initBackupBanner();
     });
+
+    // --- Gestion des photos d'ambiance ---
+    (function initAmbientPhotos() {
+      const addBtn = document.getElementById("ambientAddBtn");
+      const input = document.getElementById("ambientInput");
+      const list = document.getElementById("ambientList");
+      if (!window.PHOTO_STORE) return;
+
+      async function refreshList() {
+        list.innerHTML = "";
+        try {
+          const all = await PHOTO_STORE.listAll();
+          const ambient = all.filter(p => p.id.startsWith("ambient_"));
+          if (ambient.length === 0) {
+            list.innerHTML = '<div class="empty">Aucune photo d\'ambiance pour le moment.</div>';
+            return;
+          }
+          ambient.forEach(p => {
+            const item = document.createElement("div");
+            item.className = "ambient-item";
+            item.innerHTML = `
+              <img src="${p.dataUrl}" alt="">
+              <div class="ambient-info">Ajoutée le ${new Date(p.savedAt).toLocaleDateString("fr-FR")}</div>
+              <button class="btn-danger" style="font-size:0.8rem;padding:6px 10px;">Supprimer</button>
+            `;
+            item.querySelector("button").addEventListener("click", async () => {
+              await PHOTO_STORE.delete(p.id);
+              refreshList();
+              setStatus("Photo supprimée.");
+            });
+            list.appendChild(item);
+          });
+        } catch (e) {
+          list.innerHTML = '<div class="empty">Photos indisponibles.</div>';
+        }
+      }
+
+      addBtn.addEventListener("click", () => input.click());
+      input.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          const id = "ambient_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+          try {
+            await PHOTO_STORE.save(id, ev.target.result);
+            refreshList();
+            setStatus("Photo ajoutée.");
+          } catch (err) { setStatus("Erreur : " + err.message, true); }
+        };
+        reader.readAsDataURL(file);
+        input.value = "";
+      });
+
+      refreshList();
+    })();
 
     (async function init() {
       loadSettings();
