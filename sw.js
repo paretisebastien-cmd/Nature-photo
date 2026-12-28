@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   "./shared.css",
   "./shared.js",
   "./splash.js",
+  "./photo-store.js",
   "./manifest.json"
 ];
 
