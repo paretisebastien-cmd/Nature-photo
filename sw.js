@@ -1,9 +1,10 @@
 // sw.js — service worker pour Nature & Photo
-const CACHE_NAME = "nature-photo-v16";
+const CACHE_NAME = "nature-photo-v17";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./accueil.jpg",
   "./naturalist.html",
   "./spots.html",
   "./journal.html",

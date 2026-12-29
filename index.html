@@ -21,6 +21,7 @@
     .hero-photo-bg {
       position: absolute;
       inset: 0;
+      background-image: url("accueil.jpg");
       background-size: cover;
       background-position: center;
       transition: opacity 1.2s ease;
@@ -402,34 +403,6 @@
         });
       } catch (e) {
         weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Espèces indisponibles pour le moment.</div>';
-      }
-    })();
-
-    (async function initHeroPhotos() {
-      if (!window.PHOTO_STORE) return;
-      const bg = document.getElementById("heroPhotoBg");
-      let photos = [];
-      try {
-        const all = await PHOTO_STORE.listAll();
-        photos = all.filter(p => p.id.startsWith("ambient_")).map(p => p.dataUrl);
-      } catch (e) { return; }
-      if (photos.length === 0) return;
-
-      let idx = 0;
-      function showPhoto(dataUrl) {
-        bg.style.opacity = 0;
-        setTimeout(() => {
-          bg.style.backgroundImage = `url("${dataUrl}")`;
-          bg.style.opacity = 1;
-        }, 300);
-      }
-      showPhoto(photos[0]);
-
-      if (photos.length > 1) {
-        setInterval(() => {
-          idx = (idx + 1) % photos.length;
-          showPhoto(photos[idx]);
-        }, 8000);
       }
     })();
 
