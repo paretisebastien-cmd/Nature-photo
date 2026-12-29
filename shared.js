@@ -1,4 +1,4 @@
-// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird, météo, BAN, pièges
+// shared.js — utilitaires communs, stockage, sauvegarde, GBIF, eBird, météo, fichier local auto, BAN, pièges
 
 const SHARED = {
   URLS: {
@@ -292,7 +292,6 @@ const SHARED = {
             localStorage.setItem(this.PIEGES_KEY, JSON.stringify(merged));
           }
 
-          // L'import remplace les réglages existants (clé eBird incluse)
           if (data.settings && typeof data.settings === "object") {
             localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(data.settings));
           }
@@ -414,10 +413,7 @@ const SHARED = {
 
     const dist = Math.min(radiusKm, 50);
     const params = new URLSearchParams({
-      lat: lat.toFixed(4),
-      lng: lng.toFixed(4),
-      dist: dist,
-      back: days
+      lat: lat.toFixed(4), lng: lng.toFixed(4), dist: dist, back: days
     });
 
     const url = `https://api.ebird.org/v2/data/obs/geo/recent?${params.toString()}`;
@@ -548,6 +544,11 @@ const SHARED = {
       localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(s));
     } catch (e) {
       console.warn("Sauvegarde auto fichier échouée :", e);
+    }
+
+    // Déclenche aussi une synchronisation Supabase si connecté
+    if (window.SUPABASE_SYNC && window.SUPABASE_SYNC.isSignedIn && window.SUPABASE_SYNC.isSignedIn()) {
+      window.SUPABASE_SYNC.schedulePush();
     }
   }
 };
