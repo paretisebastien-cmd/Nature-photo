@@ -72,7 +72,6 @@
   <h1>🐾 Naturalist</h1>
   <p class="subtitle">Faune, plantes & oiseaux autour de vous · iNaturalist + GBIF + eBird</p>
 
-  <div class="backup-banner" id="backupBanner"></div>
 
   <div class="tabs">
     <button class="tab active" id="tabFaune">🐾 Faune</button>
@@ -831,7 +830,6 @@
     });
 
     (async function init() {
-      if (typeof SHARED.initBackupBanner === "function") SHARED.initBackupBanner();
       ebirdToggle.disabled = true;
       const urlCoords = SHARED.getUrlCoords();
       if (urlCoords) {

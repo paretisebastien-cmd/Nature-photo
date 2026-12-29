@@ -67,7 +67,6 @@
   <h1>⭐ Mes spots</h1>
   <p class="subtitle">Affûts, terriers, coins secrets · stockés localement sur cet appareil</p>
 
-  <div class="backup-banner" id="backupBanner"></div>
 
   <div class="controls">
     <button id="addHereBtn">📍 Ajouter ma position</button>
@@ -383,7 +382,6 @@
     document.getElementById("addManualBtn").addEventListener("click", () => openForm(null));
 
     renderSpotList();
-    SHARED.initBackupBanner();
 
     const urlCoords = SHARED.getUrlCoords();
     if (urlCoords) {

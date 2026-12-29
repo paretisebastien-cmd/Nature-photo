@@ -71,7 +71,6 @@
   <h1>📷 Mes pièges photo</h1>
   <p class="subtitle">Emplacements, relevés et observations de vos caméras.</p>
 
-  <div class="backup-banner" id="backupBanner"></div>
 
   <div class="controls">
     <button id="addHereBtn">📍 Déposer ici (GPS)</button>
@@ -525,7 +524,6 @@
     document.getElementById("addManualBtn").addEventListener("click", () => openForm(null));
 
     renderPiegeList();
-    SHARED.initBackupBanner();
 
     const urlCoords = SHARED.getUrlCoords();
     if (urlCoords) {

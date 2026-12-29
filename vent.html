@@ -64,7 +64,6 @@
   <h1>💨 Vent & Affût</h1>
   <p class="subtitle">Direction du vent et conseil de placement pour ne pas être senti.</p>
 
-  <div class="backup-banner" id="backupBanner"></div>
 
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
@@ -336,7 +335,6 @@
     locateBtn.addEventListener("click", handleLocate);
     validateBtn.addEventListener("click", loadWind);
 
-    SHARED.initBackupBanner();
     setStatus("Choisissez un lieu (GPS ou ville) puis cliquez sur « 🔍 Valider ».");
   </script>
 

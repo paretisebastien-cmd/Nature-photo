@@ -104,7 +104,6 @@
   <h1>📅 Calendrier des espèces</h1>
   <p class="subtitle">Quand chercher la faune et les plantes autour de vous (mois par mois)</p>
 
-  <div class="backup-banner" id="backupBanner"></div>
 
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
@@ -603,7 +602,6 @@
       if (!e.target.closest(".place-input-wrap")) placeSuggestions.classList.remove("open");
     });
 
-    SHARED.initBackupBanner();
     setStatus("Choisissez un lieu (GPS ou ville), un groupe ou une espèce, puis cliquez sur « 🔍 Valider ».");
   </script>
 

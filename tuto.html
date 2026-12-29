@@ -69,9 +69,8 @@
       <li><strong>📷 Mes pièges photo</strong> : emplacements, relevés et observations de vos caméras.</li>
       <li><strong>💨 Vent & Affût</strong> : direction du vent et conseil de placement.</li>
       <li><strong>🌤️ PhotoMétéo</strong> : météo du spot, lumière, lune, vent.</li>
-      <li><strong>⚙️ Paramètres</strong> : sauvegarde, clé eBird, effacement.</li>
+      <li><strong>⚙️ Paramètres</strong> : compte, clé eBird, effacement.</li>
     </ul>
-    <div class="tuto-tip">Un bandeau discret vous rappelle quand il est temps de sauvegarder vos données (tous les 7 jours par défaut).</div>
   </div>
 
   <div class="tuto-section">
@@ -178,24 +177,14 @@
   </div>
 
   <div class="tuto-section">
-    <h2>10. Paramètres & sauvegarde</h2>
+    <h2>10. Paramètres</h2>
     <h3>Clé API eBird</h3>
     <ol>
       <li>Créez un compte gratuit sur <strong>ebird.org</strong>.</li>
       <li>Connectez-vous puis allez sur <strong>ebird.org/api/keygen</strong>.</li>
       <li>Copiez votre clé et collez-la dans <strong>Paramètres → Clé API eBird</strong>, puis « Enregistrer la clé ».</li>
     </ol>
-    <h3>Export / Import manuel</h3>
-    <p>Un seul fichier JSON contient <strong>spots + journal + pièges + réglages</strong> (dont la clé eBird). L'import fusionne les spots, le journal et les pièges, et remplace les réglages.</p>
-    <h3>Sauvegarde automatique dans un fichier local (Chrome / Edge)</h3>
-    <ol>
-      <li>Dans Paramètres, cliquez sur <strong>📁 Choisir le fichier de sauvegarde</strong>.</li>
-      <li>Choisissez un fichier JSON dans vos Documents.</li>
-      <li>Chaque modification (spot, sortie, piège, réglage) réécrit automatiquement ce fichier, sans téléchargement manuel.</li>
-    </ol>
-    <div class="tuto-tip">Le navigateur peut redemander l'autorisation d'écriture à la réouverture, par sécurité. Acceptez-la pour réactiver l'écriture automatique.</div>
-    <h3>Envoi par e-mail</h3>
-    <p>Renseignez votre adresse : le bouton télécharge le JSON et ouvre un brouillon d'e-mail pré-rempli. Sur mobile, joignez le fichier manuellement.</p>
+    <p>Vos spots, sorties, pièges et réglages sont synchronisés avec votre compte.</p>
   </div>
 
   <div class="tuto-section">
@@ -240,7 +229,6 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-sync.js"></script>
   <script>
-    SHARED.initBackupBanner();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -55,7 +55,6 @@
   <h1>🌿 En activité</h1>
   <p class="subtitle">Les espèces les plus observées autour de vous en ce moment.</p>
 
-  <div class="backup-banner" id="backupBanner"></div>
 
   <div class="controls">
     <button id="locateBtn">📍 Autour de moi (GPS)</button>
@@ -369,7 +368,6 @@
     locateBtn.addEventListener("click", handleLocate);
     validateBtn.addEventListener("click", loadActivity);
 
-    SHARED.initBackupBanner();
     setStatus("Choisissez un lieu (GPS ou ville) puis cliquez sur « 🔍 Valider ».");
   </script>
 

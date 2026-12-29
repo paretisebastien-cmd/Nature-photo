@@ -64,7 +64,6 @@ const SHARED = {
 
   saveSpots(spots) {
     this.saveList(this.SPOTS_KEY, spots);
-    this.triggerAutoBackup();
   },
 
   addSpot(spot) {
@@ -106,7 +105,6 @@ const SHARED = {
 
   saveJournal(entries) {
     this.saveList(this.JOURNAL_KEY, entries);
-    this.triggerAutoBackup();
   },
 
   addJournalEntry(entry) {
@@ -144,7 +142,6 @@ const SHARED = {
 
   savePieges(pieges) {
     this.saveList(this.PIEGES_KEY, pieges);
-    this.triggerAutoBackup();
   },
 
   addPiege(piege) {
@@ -201,7 +198,7 @@ const SHARED = {
 
   saveSettings(settings) {
     localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
-    this.triggerAutoBackup();
+    if (window.SUPABASE_SYNC) window.SUPABASE_SYNC.schedulePush();
   },
 
   getSetting(key, defaultValue) {
@@ -315,7 +312,6 @@ const SHARED = {
             localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(data.settings));
           }
 
-          this.triggerAutoBackup();
           resolve({
             spotsAdded,
             totalSpots: this.getSpots().length,
@@ -540,34 +536,5 @@ const SHARED = {
     });
   },
 
-  async triggerAutoBackup() {
-    if (!("showSaveFilePicker" in window)) return;
-    try {
-      let handle = this._backupHandle;
-      if (!handle) {
-        handle = await this.initAutoBackupHandle();
-      }
-      if (!handle) return;
 
-      const perm = await handle.queryPermission({ mode: "readwrite" });
-      if (perm !== "granted") return;
-
-      const writable = await handle.createWritable();
-      const data = this.buildBackupObject();
-      await writable.write(JSON.stringify(data, null, 2));
-      await writable.close();
-
-      const s = this.getSettings();
-      s.lastBackupDate = new Date().toISOString();
-      s.lastFileWrite = new Date().toISOString();
-      localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(s));
-    } catch (e) {
-      console.warn("Sauvegarde auto fichier échouée :", e);
-    }
-
-    // Déclenche aussi une synchronisation Supabase si connecté
-    if (window.SUPABASE_SYNC && window.SUPABASE_SYNC.isSignedIn && window.SUPABASE_SYNC.isSignedIn()) {
-      window.SUPABASE_SYNC.schedulePush();
-    }
-  }
 };
