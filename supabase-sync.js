@@ -51,53 +51,54 @@
     };
   }
 
-  function applyRemoteData(data) {
-    if (!data) return;
-    try {
-      if (Array.isArray(data.spots)) SHARED.saveSpots(data.spots);
-      if (Array.isArray(data.journal)) SHARED.saveJournal(data.journal);
-      if (Array.isArray(data.pieges)) SHARED.savePieges(data.pieges);
-      if (data.settings && typeof data.settings === 'object') {
-        SHARED.saveSettings(data.settings);
-      }
-    } catch (e) { console.warn('Application des données distantes échouée', e); }
+  function read(key, def) {
+    try { return JSON.parse(localStorage.getItem(key)) || def; } catch (e) { return def; }
   }
 
-  function pushData() {
+  // Réunit les données en ligne et celles de l'appareil : rien n'est écrasé
+  function merge(remote) {
+    var deleted = Object.assign({}, remote.deleted, read(SHARED.DELETED_KEY, {}));
+    [['spots', SHARED.SPOTS_KEY], ['journal', SHARED.JOURNAL_KEY], ['pieges', SHARED.PIEGES_KEY]].forEach(function (p) {
+      var items = new Map();
+      (remote[p[0]] || []).concat(read(p[1], [])).forEach(function (x) {
+        var other = items.get(x.id);
+        if (!other || (x.updatedAt || '') >= (other.updatedAt || '')) items.set(x.id, x);
+      });
+      var list = Array.from(items.values()).filter(function (x) { return !deleted[x.id]; });
+      list.sort(function (a, b) { return (b.createdAt || '').localeCompare(a.createdAt || ''); });
+      localStorage.setItem(p[1], JSON.stringify(list));
+    });
+    localStorage.setItem(SHARED.DELETED_KEY, JSON.stringify(deleted));
+    var settings = Object.assign({}, remote.settings, read(SHARED.SETTINGS_KEY, {}));
+    localStorage.setItem(SHARED.SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  var queue = Promise.resolve();
+
+  function syncNow() {
     if (!currentUser || !client) return Promise.resolve(false);
-    var data = buildData();
-    return client
-      .from('nature_photo_sync')
-      .upsert({
-        user_id: currentUser.id,
-        data: data,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id' })
+    return client.from('nature_photo_sync').select('data')
+      .eq('user_id', currentUser.id).maybeSingle()
       .then(function (res) {
-        if (res.error) { console.warn('Push échoué :', res.error.message); return false; }
+        if (res.error) throw res.error;
+        merge((res.data && res.data.data) || {});
+        var data = buildData();
+        data.deleted = read(SHARED.DELETED_KEY, {});
+        return client.from('nature_photo_sync').upsert(
+          { user_id: currentUser.id, data: data, updated_at: new Date().toISOString() },
+          { onConflict: 'user_id' });
+      })
+      .then(function (res) {
+        if (res.error) throw res.error;
         return true;
       });
   }
 
-  function pullData() {
-    if (!currentUser || !client) return Promise.resolve(false);
-    return client
-      .from('nature_photo_sync')
-      .select('data')
-      .eq('user_id', currentUser.id)
-      .maybeSingle()
-      .then(function (res) {
-        if (res.error) { console.warn('Pull échoué :', res.error.message); return false; }
-        if (res.data && res.data.data) {
-          applyRemoteData(res.data.data);
-          return true;
-        }
-        return false;
-      });
-  }
-
+  // Une synchronisation à la fois
   function fullSync() {
-    return pullData().then(function () { return pushData(); });
+    var run = queue.then(syncNow);
+    queue = run.catch(function (e) { console.warn('Synchronisation échouée :', e.message); });
+    return run;
   }
 
   function schedulePush() {
@@ -105,7 +106,7 @@
     if (syncTimer) clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       syncTimer = null;
-      pushData();
+      fullSync().catch(function () {});
     }, SYNC_DEBOUNCE);
   }
 
@@ -135,14 +136,14 @@
     isSignedIn: function () { return !!currentUser; },
 
     fullSync: fullSync,
-    pushData: pushData,
-    pullData: pullData,
+    pushData: fullSync,
+    pullData: fullSync,
     schedulePush: schedulePush
   };
 
   restoreSession(function (user) {
     if (user) {
-      setTimeout(function () { pullData(); }, 800);
+      fullSync().catch(function () {});
     }
   });
 })();

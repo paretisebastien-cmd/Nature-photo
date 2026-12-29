@@ -31,6 +31,25 @@ const SHARED = {
     return div.innerHTML;
   },
 
+  // Note la date des éléments modifiés et retient les suppressions (pour la synchro)
+  DELETED_KEY: "nature_deleted_v1",
+
+  saveList(key, list) {
+    let old = [], deleted = {};
+    try { old = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
+    try { deleted = JSON.parse(localStorage.getItem(this.DELETED_KEY)) || {}; } catch (e) {}
+    const before = new Map(old.map(x => [x.id, JSON.stringify(x)]));
+    const now = new Date().toISOString();
+    list.forEach(x => {
+      if (before.has(x.id) && before.get(x.id) !== JSON.stringify(x)) x.updatedAt = now;
+      before.delete(x.id);
+    });
+    before.forEach((v, id) => { deleted[id] = now; });
+    localStorage.setItem(this.DELETED_KEY, JSON.stringify(deleted));
+    localStorage.setItem(key, JSON.stringify(list));
+    if (window.SUPABASE_SYNC) window.SUPABASE_SYNC.schedulePush();
+  },
+
   // --- Spots ---
   SPOTS_KEY: "nature_spots_v1",
 
@@ -44,7 +63,7 @@ const SHARED = {
   },
 
   saveSpots(spots) {
-    localStorage.setItem(this.SPOTS_KEY, JSON.stringify(spots));
+    this.saveList(this.SPOTS_KEY, spots);
     this.triggerAutoBackup();
   },
 
@@ -86,7 +105,7 @@ const SHARED = {
   },
 
   saveJournal(entries) {
-    localStorage.setItem(this.JOURNAL_KEY, JSON.stringify(entries));
+    this.saveList(this.JOURNAL_KEY, entries);
     this.triggerAutoBackup();
   },
 
@@ -124,7 +143,7 @@ const SHARED = {
   },
 
   savePieges(pieges) {
-    localStorage.setItem(this.PIEGES_KEY, JSON.stringify(pieges));
+    this.saveList(this.PIEGES_KEY, pieges);
     this.triggerAutoBackup();
   },
 
