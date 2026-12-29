@@ -18,6 +18,8 @@ const CORE_ASSETS = [
   "./shared.js",
   "./splash.js",
   "./photo-store.js",
+  "./supabase-config.js",
+  "./supabase-sync.js",
   "./manifest.json"
 ];
 
