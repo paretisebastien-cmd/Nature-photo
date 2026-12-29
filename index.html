@@ -75,6 +75,8 @@
     .week-list { display: grid; gap: 10px; margin-bottom: 8px; }
     .week-item { background: #fff; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); text-decoration: none; color: inherit; }
     .week-item .week-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .week-item .week-photo { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .week-item .week-credit { font-size: 0.65rem; color: #6a8a6a; margin-top: 2px; }
     .week-item .week-info { flex: 1; min-width: 0; }
     .week-item .week-name { font-weight: 700; font-size: 0.98rem; color: #1a2e1a; }
     .week-item .week-desc { font-size: 0.82rem; color: #6a8a6a; margin-top: 2px; }
@@ -375,17 +377,27 @@
             : taxon.iconic_taxon_name === "Insecta" ? "🦋"
             : "🌱";
           const desc = `${count} observation(s) ce mois-ci`;
+          const photo = taxon.default_photo;
+          const photoUrl = photo && photo.square_url;
+          const credit = photoUrl ? photo.attribution || "" : "";
           const a = document.createElement("a");
           a.className = "week-item";
           a.href = `naturalist.html?taxon=${taxon.id}&lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}`;
           a.innerHTML = `
-            <span class="week-icon">${icon}</span>
+            ${photoUrl ? '<img class="week-photo" alt="" />' : `<span class="week-icon">${icon}</span>`}
             <div class="week-info">
               <div class="week-name">${SHARED.escapeHtml(name)}</div>
               <div class="week-desc">${SHARED.escapeHtml(desc)}</div>
+              <div class="week-credit">${SHARED.escapeHtml(credit)}</div>
             </div>
             <span class="week-arrow">›</span>
           `;
+          const img = a.querySelector("img");
+          if (img) {
+            img.alt = name;
+            img.onerror = () => { img.outerHTML = `<span class="week-icon">${icon}</span>`; };
+            img.src = photoUrl;
+          }
           weekList.appendChild(a);
         });
       } catch (e) {
