@@ -73,6 +73,45 @@
     <div id="ambientList" style="display:grid;gap:10px;margin-top:12px;"></div>
   </div>
 
+  <!-- ☁️ Compte & Synchronisation -->
+  <div class="card">
+    <h2>☁️ Compte & Synchronisation</h2>
+    <p>Synchronisez vos spots, votre journal et vos pièges entre tous vos appareils.</p>
+
+    <div id="syncNotConfigured" style="display:none;" class="info-box">
+      ⚠️ La synchronisation n'est pas configurée. Ajoutez votre URL et clé Supabase dans <code>supabase-config.js</code>.
+    </div>
+
+    <div id="syncAuthArea">
+      <div id="syncSignedOut">
+        <div class="field">
+          <label for="syncEmail">Email</label>
+          <input type="email" id="syncEmail" placeholder="vous@exemple.fr" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="syncPassword">Mot de passe</label>
+          <input type="password" id="syncPassword" placeholder="6 caractères minimum" autocomplete="current-password" />
+        </div>
+        <div class="btn-row">
+          <button id="syncSignInBtn">Se connecter</button>
+          <button id="syncSignUpBtn" class="btn-secondary">Créer un compte</button>
+        </div>
+        <div class="info-box">
+          La première fois, créez un compte. Confirmez votre email si demandé, puis connectez-vous sur chaque appareil avec les mêmes identifiants.
+        </div>
+      </div>
+
+      <div id="syncSignedIn" style="display:none;">
+        <div class="file-status" id="syncUserStatus">Connecté.</div>
+        <div class="btn-row">
+          <button id="syncNowBtn">🔄 Synchroniser maintenant</button>
+          <button id="syncSignOutBtn" class="btn-secondary">Se déconnecter</button>
+        </div>
+        <div class="info-box" id="syncLastInfo"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <h2>💾 Sauvegarde automatique dans un fichier local</h2>
     <p>Choisissez une fois un fichier JSON dans vos Documents. L'application le met à jour automatiquement à chaque modification (spots, journal, pièges, réglages).</p>
@@ -147,7 +186,7 @@
 
   <script src="shared.js"></script>
   <script src="photo-store.js"></script>
-    <script src="supabase-config.js"></script>
+  <script src="supabase-config.js"></script>
   <script src="supabase-sync.js"></script>
   <script>
     const statusEl = document.getElementById("status");
@@ -334,7 +373,6 @@
       SHARED.initBackupBanner();
     });
 
-    // --- Gestion des photos d'ambiance ---
     (function initAmbientPhotos() {
       const addBtn = document.getElementById("ambientAddBtn");
       const input = document.getElementById("ambientInput");
@@ -388,6 +426,102 @@
       });
 
       refreshList();
+    })();
+
+    // --- Compte & Synchronisation Supabase ---
+    (function initSupabaseSync() {
+      var syncAuthArea = document.getElementById("syncAuthArea");
+      var syncNotConfigured = document.getElementById("syncNotConfigured");
+      var syncSignedOut = document.getElementById("syncSignedOut");
+      var syncSignedIn = document.getElementById("syncSignedIn");
+      var syncEmail = document.getElementById("syncEmail");
+      var syncPassword = document.getElementById("syncPassword");
+      var syncSignInBtn = document.getElementById("syncSignInBtn");
+      var syncSignUpBtn = document.getElementById("syncSignUpBtn");
+      var syncSignOutBtn = document.getElementById("syncSignOutBtn");
+      var syncNowBtn = document.getElementById("syncNowBtn");
+      var syncUserStatus = document.getElementById("syncUserStatus");
+      var syncLastInfo = document.getElementById("syncLastInfo");
+
+      if (!syncAuthArea) return;
+
+      function refreshSyncUI() {
+        var user = window.SUPABASE_SYNC.getUser();
+        if (user) {
+          syncSignedOut.style.display = "none";
+          syncSignedIn.style.display = "block";
+          syncUserStatus.textContent = "Connecté : " + user.email;
+        } else {
+          syncSignedOut.style.display = "block";
+          syncSignedIn.style.display = "none";
+        }
+      }
+
+      function checkConfig() {
+        if (!window.SUPABASE_CONFIG || !window.SUPABASE_CONFIG.URL ||
+            window.SUPABASE_CONFIG.URL.indexOf("VOTRE_PROJET") !== -1) {
+          syncNotConfigured.style.display = "block";
+          syncAuthArea.style.display = "none";
+          return false;
+        }
+        return true;
+      }
+
+      if (!checkConfig()) return;
+
+      window.SUPABASE_SYNC.restoreSession(function (user) {
+        refreshSyncUI();
+        if (user) {
+          window.SUPABASE_SYNC.pullData().then(function (ok) {
+            if (ok) syncLastInfo.textContent = "Dernière synchronisation : " + new Date().toLocaleString("fr-FR");
+          });
+        }
+      });
+
+      syncSignInBtn.addEventListener("click", function () {
+        var email = syncEmail.value.trim();
+        var password = syncPassword.value;
+        if (!email || !password) { setStatus("Renseignez email et mot de passe.", true); return; }
+        setStatus("Connexion…");
+        window.SUPABASE_SYNC.signIn(email, password).then(function (res) {
+          if (res.error) { setStatus("Erreur : " + res.error.message, true); return; }
+          setStatus("Connecté. Synchronisation…");
+          window.SUPABASE_SYNC.fullSync().then(function () {
+            refreshSyncUI();
+            syncLastInfo.textContent = "Dernière synchronisation : " + new Date().toLocaleString("fr-FR");
+            setStatus("Synchronisé.");
+            loadSettings();
+            refreshStats();
+          });
+        }).catch(function (e) { setStatus("Erreur : " + e.message, true); });
+      });
+
+      syncSignUpBtn.addEventListener("click", function () {
+        var email = syncEmail.value.trim();
+        var password = syncPassword.value;
+        if (!email || !password) { setStatus("Renseignez email et mot de passe.", true); return; }
+        if (password.length < 6) { setStatus("Mot de passe : 6 caractères minimum.", true); return; }
+        setStatus("Création du compte…");
+        window.SUPABASE_SYNC.signUp(email, password).then(function (res) {
+          if (res.error) { setStatus("Erreur : " + res.error.message, true); return; }
+          setStatus("Compte créé. Vérifiez votre email si demandé, puis connectez-vous.");
+        }).catch(function (e) { setStatus("Erreur : " + e.message, true); });
+      });
+
+      syncSignOutBtn.addEventListener("click", function () {
+        window.SUPABASE_SYNC.signOut().then(function () {
+          refreshSyncUI();
+          setStatus("Déconnecté.");
+        });
+      });
+
+      syncNowBtn.addEventListener("click", function () {
+        setStatus("Synchronisation…");
+        window.SUPABASE_SYNC.fullSync().then(function () {
+          syncLastInfo.textContent = "Dernière synchronisation : " + new Date().toLocaleString("fr-FR");
+          setStatus("Synchronisé.");
+        }).catch(function (e) { setStatus("Erreur : " + e.message, true); });
+      });
     })();
 
     (async function init() {
