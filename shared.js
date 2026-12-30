@@ -630,3 +630,79 @@ const SHARED = {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();
+
+// --- Journal : statistiques ---
+(function initJournalStats() {
+  function top(values) {
+    const count = new Map();
+    values.forEach(v => {
+      const name = (v || "").trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      const item = count.get(key) || { name, n: 0 };
+      item.n++;
+      count.set(key, item);
+    });
+    return [...count.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+  }
+  function build() {
+    const list = document.getElementById("entryList");
+    if (!list) return;
+    const box = document.createElement("details");
+    box.style.cssText = "background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#2d4a2d;";
+    list.parentNode.insertBefore(box, list);
+    function render() {
+      const entries = SHARED.getJournal();
+      const year = String(new Date().getFullYear());
+      const rows = items => items.length
+        ? items.map(i => `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${SHARED.escapeHtml(i.name)}</span><strong>${i.n}</strong></div>`).join("")
+        : "<div>Pas encore de données.</div>";
+      box.innerHTML = `<summary style="font-weight:700;cursor:pointer;">📊 Mes statistiques</summary>
+        <p><strong>${entries.length}</strong> sortie(s), dont <strong>${entries.filter(e => (e.date || "").startsWith(year)).length}</strong> en ${year}</p>
+        <h3>Espèces les plus notées</h3>${rows(top(entries.flatMap(e => (e.species || "").split(","))))}
+        <h3>Lieux les plus visités</h3>${rows(top(entries.map(e => e.place)))}`;
+    }
+    render();
+    new MutationObserver(() => {
+      const open = box.open;
+      render();
+      box.open = open;
+    }).observe(list, { childList: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
+
+// --- Accueil : heure dorée (soleil entre le lever/coucher et 6° de hauteur) ---
+(function initGoldenHour() {
+  // Durée en millisecondes entre l'horizon et 6° de hauteur
+  function duration(lat, date) {
+    const rad = Math.PI / 180;
+    const day = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+    const dec = -23.44 * rad * Math.cos(2 * Math.PI * (day + 10) / 365);
+    const angle = h => Math.acos(Math.max(-1, Math.min(1,
+      (Math.sin(h * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))))) / rad;
+    return (angle(-0.833) - angle(6)) * 4 * 60000;
+  }
+  function build() {
+    const row = document.querySelector(".weather-mini-row");
+    if (!row || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const lat = pos.coords.latitude;
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${pos.coords.longitude.toFixed(3)}&daily=sunrise,sunset&timezone=auto&forecast_days=1`);
+        if (!res.ok) return;
+        const d = (await res.json()).daily;
+        const rise = new Date(d.sunrise[0]), set = new Date(d.sunset[0]);
+        const len = duration(lat, rise);
+        const fmt = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const box = document.createElement("div");
+        box.style.cssText = "background:#fff6df;border-radius:12px;padding:10px 14px;margin-bottom:12px;color:#6b4a00;font-size:0.9rem;";
+        box.innerHTML = `<strong>✨ Heure dorée</strong><br>Matin : ${fmt(rise)} – ${fmt(rise.getTime() + len)}<br>Soir : ${fmt(set.getTime() - len)} – ${fmt(set)}`;
+        row.parentNode.insertBefore(box, row);
+      } catch (e) {}
+    }, () => {}, { timeout: 8000, maximumAge: 600000 });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
