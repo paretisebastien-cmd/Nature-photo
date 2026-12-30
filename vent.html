@@ -179,7 +179,8 @@
         windCard.style.display = "block";
         windSpeed.textContent = `${speed} km/h`;
         const compass = degToCompass(dir);
-        windDir.textContent = `Vent venant du ${compass} (${Math.round(dir)}°)`;
+        const opposite = degToCompass((dir + 180) % 360);
+        windDir.textContent = `Vent : ${compass} (${Math.round(dir)}°) · Placez-vous côté ${opposite}`;
         windArrow.style.transform = `rotate(${dir}deg)`;
 
         const compassEl = document.getElementById("windCompass");
@@ -190,10 +191,10 @@
         let advice;
         if (speed < 5) {
           advice = `<strong>Vent faible ou nul.</strong> Votre odeur stagne autour de vous. ` +
-            `Placez-vous dos au vent par rapport à l'animal, ou approchez-vous très lentement.`;
+            `Placez-vous côté <strong>${opposite}</strong> du sujet, ou approchez-vous très lentement.`;
         } else {
           advice = `<strong>Règle d'or : soyez sous le vent.</strong> Le vent vient du <strong>${compass}</strong>. ` +
-            `Pour ne pas être senti, placez-vous <strong>face à ce vent</strong> : votre odeur part derrière vous, ` +
+            `Pour ne pas être senti, placez-vous <strong>côté ${opposite} du sujet</strong>, <strong>face à ce vent</strong> : votre odeur part derrière vous, ` +
             `et l'animal qui se trouve devant vous ne la recevra pas.` +
             `<br><br>Si vous visez un oiseau : il se pose et vole souvent <strong>face au vent</strong>. ` +
             `Pour le photographier de face, mettez le vent <strong>dans votre dos</strong>.`;
@@ -202,7 +203,7 @@
         adviceEl.innerHTML = advice;
 
         renderForecast(data);
-        setStatus(`Vent : ${speed} km/h du ${compass}${currentPlace ? " — " + currentPlace : ""}.`);
+        setStatus(`Vent : ${speed} km/h du ${compass}, placez-vous côté ${opposite}${currentPlace ? " — " + currentPlace : ""}.`);
       } catch (err) {
         setStatus("Erreur : " + err.message, true);
       }
@@ -245,7 +246,7 @@
           <div class="forecast-item">
             <div class="fi-time">Dans ${it.offset} h · ${hh}</div>
             <div class="fi-speed">${it.speed} km/h</div>
-            <div class="fi-dir">du ${it.compass}</div>
+            <div class="fi-dir">du ${it.compass}<br>placez-vous côté ${degToCompass((it.dir + 180) % 360)}</div>
             <div class="fi-arrow" style="transform: rotate(${it.dir}deg);">⬆</div>
           </div>
         `;
@@ -265,7 +266,7 @@
       } else {
         forecastAdvice.className = "advice good";
         forecastAdvice.innerHTML = `<strong>Vent stable.</strong> ` +
-          `La direction reste globalement la même (autour du ${first.compass}). ` +
+          `La direction reste globalement la même (vent ${first.compass}, placez-vous côté ${degToCompass((first.dir + 180) % 360)} du sujet). ` +
           `Vous pouvez préparer votre affût en conséquence.`;
       }
     }

@@ -23,7 +23,7 @@
       inset: 0;
       background-image: url("accueil.jpg");
       background-size: cover;
-      background-position: center 50%;   /* au lieu de center */
+      background-position: center;
       transition: opacity 1.2s ease;
       opacity: 1;
     }
@@ -144,6 +144,7 @@
         <div class="weather-label">💨 Vent</div>
         <div class="weather-value" id="weatherWind">—</div>
         <div class="weather-sub" id="weatherWindDir">—</div>
+        <div class="weather-sub" id="weatherPlace"></div>
       </div>
       <div class="weather-half">
         <div class="weather-label">🌙 Lune</div>
@@ -257,6 +258,8 @@
         document.getElementById("weatherWind").textContent =
           cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m} km/h` : "—";
         document.getElementById("weatherWindDir").textContent = `Vent du ${wd}`;
+        document.getElementById("weatherPlace").textContent = cur.wind_direction_10m !== undefined
+          ? `Placez-vous côté ${dirs[Math.round((cur.wind_direction_10m + 180) % 360 / 22.5) % 16]} du sujet` : "";
 
         const fmt = (iso) => {
           if (!iso) return "—";
