@@ -581,3 +581,52 @@ const SHARED = {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();
+
+// --- Accueil : la semaine pour la photo (7 jours) ---
+(function initPhotoWeek() {
+  function sky(code) {
+    if (code === 0) return "☀️";
+    if (code <= 2) return "⛅";
+    if (code === 3) return "☁️";
+    if (code <= 48) return "🌫️";
+    if (code >= 95) return "⛈️";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "🌨️";
+    return "🌧️";
+  }
+  function rate(code, rain, wind) {
+    if (code >= 95 || rain >= 5 || wind >= 40) return ["🔴", "difficile"];
+    if (rain >= 1 || wind >= 25) return ["🟠", "moyenne"];
+    return ["🟢", "bonne"];
+  }
+  function build() {
+    const list = document.getElementById("weekList");
+    if (!list || !navigator.geolocation) return;
+    const title = list.previousElementSibling;
+    const box = document.createElement("section");
+    box.innerHTML = `<h2 class="section-title">📸 La semaine pour la photo</h2>
+      <div style="display:flex;gap:4px;margin-bottom:6px;" id="photoDays">Chargement…</div>
+      <div style="font-size:0.75rem;color:#5a755a;margin-bottom:18px;">🟢 bonne · 🟠 moyenne · 🔴 difficile (selon la pluie, le vent et les orages)</div>`;
+    title.parentNode.insertBefore(box, title);
+    const days = box.querySelector("#photoDays");
+
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude.toFixed(3)}&longitude=${pos.coords.longitude.toFixed(3)}` +
+          `&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=7`);
+        if (!res.ok) throw new Error();
+        const d = (await res.json()).daily;
+        days.innerHTML = d.time.map((date, i) => {
+          const name = i === 0 ? "auj." : new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short" });
+          const [dot, label] = rate(d.weather_code[i], d.precipitation_sum[i], d.wind_speed_10m_max[i]);
+          return `<div style="flex:1;min-width:0;text-align:center;background:#fff;border-radius:10px;padding:8px 0;font-size:0.72rem;color:#2d4a2d;">
+            <div style="font-weight:700;">${name}</div>
+            <div style="font-size:1.2rem;">${sky(d.weather_code[i])}</div>
+            <div>${Math.round(d.temperature_2m_min[i])}°/${Math.round(d.temperature_2m_max[i])}°</div>
+            <div role="img" aria-label="Journée ${label}">${dot}</div></div>`;
+        }).join("");
+      } catch (e) { days.textContent = "Prévisions indisponibles."; }
+    }, () => { days.textContent = "Autorisez la localisation pour voir les prévisions."; }, { timeout: 8000, maximumAge: 600000 });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
