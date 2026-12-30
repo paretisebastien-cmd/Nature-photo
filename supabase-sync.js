@@ -70,6 +70,8 @@
     });
     localStorage.setItem(SHARED.DELETED_KEY, JSON.stringify(deleted));
     var settings = Object.assign({}, remote.settings, read(SHARED.SETTINGS_KEY, {}));
+    var online = remote.settings && remote.settings.navConfig;
+    if (online && (!settings.navConfig || online.at > settings.navConfig.at)) settings.navConfig = online;
     localStorage.setItem(SHARED.SETTINGS_KEY, JSON.stringify(settings));
   }
 

@@ -552,31 +552,107 @@ const SHARED = {
 
 };
 
-// --- Barre de navigation en bas ---
-(function initBottomNav() {
+// --- Icônes de l'accueil et barre du bas (personnalisables dans Paramètres) ---
+(function initNavigation() {
+  // [identifiant, icône, nom, adresse]
+  const TOOLS = [
+    ["naturalist", "🐾", "Naturalist"], ["spots", "⭐", "Spots"], ["journal", "📓", "Journal"],
+    ["calendrier", "📅", "Calendrier"], ["activite", "🌿", "Activité"], ["vent", "💨", "Vent"],
+    ["pieges", "📷", "Pièges"], ["meteo", "🌤️", "Météo", "https://paretisebastien-cmd.github.io/meteo-photographe-v2/"],
+    ["parametres", "⚙️", "Réglages"], ["tuto", "📖", "Tuto"]
+  ];
+  const find = id => TOOLS.find(t => t[0] === id);
+  const url = t => t[3] || t[0] + ".html";
+  const current = location.pathname.split("/").pop().replace(".html", "") || "index";
+
+  function config() {
+    const c = SHARED.getSetting("navConfig", {});
+    const order = (c.order || []).filter(find);
+    TOOLS.forEach(t => { if (!order.includes(t[0])) order.push(t[0]); });
+    return { order, bar: (c.bar || ["spots", "journal", "vent"]).filter(find).slice(0, 4) };
+  }
+
+  function apply() {
+    const { order, bar } = config();
+    const grid = document.querySelector(".tools-grid");
+    if (grid) order.forEach(id => {
+      const link = grid.querySelector(`a[href="${url(find(id))}"]`);
+      if (link) grid.appendChild(link);
+    });
+    let nav = document.querySelector(".bottom-nav");
+    if (!nav) {
+      nav = document.createElement("nav");
+      nav.className = "bottom-nav";
+      nav.setAttribute("aria-label", "Navigation principale");
+      document.body.appendChild(nav);
+    }
+    const tabs = [["index", "🏠", "Accueil"]].concat(order.filter(id => bar.includes(id)).map(find));
+    nav.innerHTML = tabs.map(t =>
+      `<a href="${url(t)}"${t[0] === current ? ' class="active" aria-current="page"' : ""}><span aria-hidden="true">${t[1]}</span>${t[2]}</a>`).join("");
+  }
+
+  function save(order, bar) {
+    SHARED.setSetting("navConfig", { order, bar, at: new Date().toISOString() });
+    apply();
+  }
+
+  function settingsCard() {
+    const card = document.createElement("div");
+    card.className = "card";
+    const zone = document.getElementById("clearAllBtn").closest(".card");
+    zone.parentNode.insertBefore(card, zone);
+    function render() {
+      const { order, bar } = config();
+      card.innerHTML = `<h2>🧩 Mes icônes et ma barre du bas</h2>
+        <p>Les flèches changent l’ordre. Cochez jusqu’à 4 onglets pour la barre du bas (Accueil y reste toujours).</p>` +
+        order.map((id, i) => {
+          const t = find(id);
+          return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+            <label style="flex:1;display:flex;align-items:center;gap:8px;margin:0;">
+              <input type="checkbox" data-id="${id}" ${bar.includes(id) ? "checked" : ""} style="width:auto;" /> ${t[1]} ${t[2]}</label>
+            <button data-move="-1" data-i="${i}" aria-label="Monter ${t[2]}" ${i === 0 ? "disabled" : ""} style="padding:6px 12px;">▲</button>
+            <button data-move="1" data-i="${i}" aria-label="Descendre ${t[2]}" ${i === order.length - 1 ? "disabled" : ""} style="padding:6px 12px;">▼</button></div>`;
+        }).join("") + `<div data-msg style="color:#a33;font-size:0.85rem;"></div>`;
+    }
+    card.addEventListener("click", e => {
+      const b = e.target.closest("button[data-move]");
+      if (!b) return;
+      const { order, bar } = config();
+      const i = Number(b.dataset.i), j = i + Number(b.dataset.move);
+      [order[i], order[j]] = [order[j], order[i]];
+      save(order, bar);
+      render();
+    });
+    card.addEventListener("change", e => {
+      const { order, bar } = config();
+      const id = e.target.dataset.id;
+      if (e.target.checked && bar.length >= 4) {
+        e.target.checked = false;
+        card.querySelector("[data-msg]").textContent = "4 onglets maximum : décochez-en un d’abord.";
+        return;
+      }
+      save(order, e.target.checked ? bar.concat(id) : bar.filter(x => x !== id));
+      render();
+    });
+    render();
+  }
+
   function build() {
-    const current = location.pathname.split("/").pop().replace(".html", "") || "index";
-    if (current === "splash" || document.querySelector(".bottom-nav")) return;
+    if (current === "splash") return;
     const style = document.createElement("style");
     style.textContent = `
       .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex;
         background: #fff; border-top: 1px solid #d8e6d8; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
         padding-bottom: env(safe-area-inset-bottom, 0px); }
-      .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
-        padding: 8px 0; font-size: 0.75rem; font-weight: 600; color: #5a755a; text-decoration: none; }
+      .bottom-nav a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 8px 0; font-size: 0.72rem; font-weight: 600; color: #5a755a; text-decoration: none; }
       .bottom-nav a span { font-size: 1.35rem; line-height: 1; }
       .bottom-nav a.active { color: #1f5c25; background: #eaf6eb; }
       body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
     `;
     document.head.appendChild(style);
-    const nav = document.createElement("nav");
-    nav.className = "bottom-nav";
-    nav.setAttribute("aria-label", "Navigation principale");
-    nav.innerHTML = [["index", "🏠", "Accueil"], ["spots", "⭐", "Spots"], ["journal", "📓", "Journal"], ["vent", "💨", "Vent"]]
-      .map(([page, icon, label]) =>
-        `<a href="${page}.html"${page === current ? ' class="active" aria-current="page"' : ""}><span aria-hidden="true">${icon}</span>${label}</a>`)
-      .join("");
-    document.body.appendChild(nav);
+    apply();
+    if (document.getElementById("clearAllBtn")) settingsCard();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();

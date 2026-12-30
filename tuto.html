@@ -22,7 +22,7 @@
 </head>
 <body>
   <h1>📖 Tuto — Nature & Photo</h1>
-  <p class="subtitle">Guide complet d'installation, de paramétrage et d'utilisation.</p>
+  <p class="subtitle">Installer, créer son compte et utiliser l’application.</p>
 
   <div class="btn-row">
     <a class="btn-secondary" href="index.html">🏠 Accueil</a>
@@ -34,195 +34,52 @@
   </div>
 
   <div class="tuto-section">
-    <h2>1. Installation sur votre téléphone</h2>
-    <p>L'application s'installe directement depuis le navigateur, sans passer par un magasin.</p>
-    <h3>📱 Android (Chrome)</h3>
-    <ol>
-      <li>Ouvrez <strong>https://paretisebastien-cmd.github.io/Nature-photo/</strong></li>
-      <li>Menu <strong>⋮</strong> en haut à droite → <strong>« Installer l'application »</strong> (ou « Ajouter à l'écran d'accueil »).</li>
-      <li>L'icône 🌿 apparaît sur votre écran d'accueil.</li>
-    </ol>
-    <h3>🍎 iPhone (Safari)</h3>
-    <ol>
-      <li>Ouvrez le site dans Safari.</li>
-      <li>Bouton <strong>Partager</strong> (carré avec flèche) → <strong>« Sur l'écran d'accueil »</strong>.</li>
-      <li>Confirmez : l'icône 🌿 est ajoutée.</li>
-    </ol>
-    <h3>💻 PC (Chrome / Edge)</h3>
-    <ol>
-      <li>Ouvrez le site.</li>
-      <li>Cliquez sur l'icône d'installation dans la barre d'adresse (écran avec flèche).</li>
-      <li>Confirmez.</li>
-    </ol>
-    <div class="tuto-tip">Une fois installée, l'app se lance en plein écran et garde son icône, même sans réseau pour vos données locales.</div>
+    <h2>1. Installer l’application</h2>
+    <ul><li>Adresse : <strong>https://paretisebastien-cmd.github.io/Nature-photo/</strong></li><li>Android (Chrome) : menu ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».</li><li>iPhone (Safari) : bouton Partager → « Sur l’écran d’accueil ».</li><li>PC (Chrome ou Edge) : icône d’installation dans la barre d’adresse.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>2. L'Accueil</h2>
-    <p>L'Accueil regroupe tous les outils :</p>
-    <ul>
-      <li><strong>🐾 Naturalist</strong> : faune, plantes et oiseaux autour de vous (ou d'une ville / code postal).</li>
-      <li><strong>⭐ Mes spots</strong> : vos affûts, terriers, coins secrets.</li>
-      <li><strong>📓 Journal de sortie</strong> : vos sorties, espèces vues et météo.</li>
-      <li><strong>📅 Calendrier des espèces</strong> : les mois où une espèce est observée autour de vous.</li>
-      <li><strong>🌿 En activité</strong> : les espèces du moment autour de vous.</li>
-      <li><strong>📷 Mes pièges photo</strong> : emplacements, relevés et observations de vos caméras.</li>
-      <li><strong>💨 Vent & Affût</strong> : direction du vent et conseil de placement.</li>
-      <li><strong>🌤️ PhotoMétéo</strong> : météo du spot, lumière, lune, vent.</li>
-      <li><strong>⚙️ Paramètres</strong> : compte, clé eBird, effacement.</li>
-    </ul>
+    <h2>2. Créer son compte</h2>
+    <ol><li>Ouvrez <strong>Paramètres → Compte &amp; Synchronisation</strong>.</li><li>Saisissez votre e-mail et un mot de passe de 6 caractères minimum.</li><li>Touchez <strong>Créer un compte</strong>, puis remontez en haut de la page pour lire le message.</li><li>Ouvrez l’e-mail reçu (vérifiez les spams) et cliquez sur le lien de confirmation.</li><li>Revenez dans l’application et touchez <strong>Se connecter</strong>.</li></ol>
+    <div class="tuto-tip">« Invalid login credentials » : e-mail ou mot de passe incorrect. « Email not confirmed » : cliquez d’abord sur le lien reçu. « Failed to fetch » : vérifiez votre connexion internet.</div>
   </div>
-
   <div class="tuto-section">
-    <h2>3. Naturalist : faune, plantes & oiseaux</h2>
-    <h3>Choisir une catégorie</h3>
-    <p>Trois onglets : <strong>Faune</strong>, <strong>Plantes</strong>, <strong>Oiseaux (eBird)</strong>.</p>
-    <h3>Choisir la période</h3>
-    <p>Un sélecteur <strong>10 derniers jours</strong> / <strong>30 derniers jours</strong> / <strong>Toutes périodes</strong> s'applique à la recherche.</p>
-    <h3>Se localiser</h3>
-    <ul>
-      <li><strong>📍 Autour de moi (GPS)</strong> : utilise la position du téléphone.</li>
-      <li><strong>🔍 Ville ou code postal</strong> : tapez par exemple « 70210 » ou « Ambiévillers » et sélectionnez la suggestion. Un bandeau « Recherche autour de… » s'affiche avec un ✕ pour revenir au GPS.</li>
-      <li><strong>Rayon</strong> : de 5 km à 200 km (eBird est plafonné à 50 km par son API).</li>
-    </ul>
-    <h3>Sources de données</h3>
-    <ul>
-      <li><strong>iNat</strong> : iNaturalist (photos, noms français, observations citoyennes).</li>
-      <li><strong>GBIF</strong> : agrégateur mondial (données historiques, institutions).</li>
-      <li><strong>eBird</strong> : oiseaux, très frais, noms anglais traduits automatiquement.</li>
-    </ul>
-    <p>Les doublons entre sources sont éliminés automatiquement (même lieu, même date, même espèce).</p>
-    <h3>Rechercher une espèce précise</h3>
-    <ol>
-      <li>Tapez un nom (ex. « Moineau friquet »).</li>
-      <li><strong>Attendez la liste de suggestions</strong> sous le champ.</li>
-      <li><strong>Cliquez sur la suggestion</strong> (indispensable pour filtrer précisément).</li>
-      <li>La recherche filtre alors les 3 sources sur le nom scientifique exact.</li>
-    </ol>
-    <div class="tuto-warn">⚠️ Si vous tapez un nom sans choisir dans la liste, l'application vous demande de sélectionner une suggestion pour éviter des résultats hors-sujet.</div>
-    <h3>Détail d'une observation</h3>
-    <p>Cliquez sur une carte : la fiche affiche la photo, le lieu, la date, l'observateur, une carte du point et des boutons :</p>
-    <ul>
-      <li><strong>Voir sur iNaturalist / GBIF / eBird</strong> (selon la source)</li>
-      <li><strong>🌤️ Météo sur ce lieu</strong> (ouvre PhotoMétéo)</li>
-      <li><strong>⭐ Ajouter à mes spots</strong> (enregistre ce point)</li>
-    </ul>
+    <h2>3. Synchroniser ses appareils</h2>
+    <ul><li>Connectez-vous avec le <strong>même compte</strong> sur chaque appareil (ne le recréez pas).</li><li>Touchez <strong>Synchroniser maintenant</strong>, puis rechargez la page si les nouveautés n’apparaissent pas.</li><li>Sont synchronisés : spots, journal, pièges et réglages (dont la clé eBird et vos icônes).</li></ul>
+    <div class="tuto-warn">La synchronisation n’est pas une sauvegarde : une suppression s’applique à tous vos appareils. Si vous changez de clé eBird, saisissez la nouvelle sur chaque appareil.</div>
   </div>
-
   <div class="tuto-section">
-    <h2>4. Mes spots</h2>
-    <p>Chaque spot est une fiche (nom, coordonnées, type, notes) avec sa propre carte.</p>
-    <h3>Ajouter un spot</h3>
-    <ul>
-      <li><strong>📍 Ajouter ma position</strong> : pré-remplit avec votre GPS actuel.</li>
-      <li><strong>➕ Ajouter un spot</strong> : saisie manuelle (nom, latitude, longitude, type, notes).</li>
-      <li>Dans le formulaire, <strong>cliquez sur la carte</strong> ou <strong>déplacez le marqueur</strong> pour ajuster le point.</li>
-    </ul>
-    <h3>Consulter un spot</h3>
-    <p>Cliquez sur un spot dans la liste : la fiche s'ouvre avec sa carte centrée, le popup, les notes complètes et les boutons <strong>PhotoMétéo / Faune / Modifier / Supprimer</strong>.</p>
+    <h2>4. L’accueil</h2>
+    <ul><li><strong>Soleil</strong> : heures bleue et dorée du matin et du soir, lever et coucher. L’heure dorée du matin est arrêtée ici au lever du soleil, mais la belle lumière continue souvent après.</li><li>Météo du moment, vent et côté où vous placer, lune.</li><li><strong>La semaine pour la photo</strong> : 🟢 bonne, 🟠 moyenne, 🔴 difficile (pluie, vent, orages).</li><li><strong>Dans la nature cette semaine</strong> : 3 espèces observées près de chez vous, avec photo.</li><li><strong>Mes outils</strong> : les 10 icônes.</li></ul>
+    <div class="tuto-tip">Autorisez la localisation : les heures et la météo sont calculées pour votre position actuelle.</div>
   </div>
-
   <div class="tuto-section">
-    <h2>5. Journal de sortie</h2>
-    <p>Pour garder la mémoire de vos sorties.</p>
-    <ul>
-      <li><strong>➕ Nouvelle sortie</strong> : date, heure, lieu, coordonnées, espèce(s), notes.</li>
-      <li><strong>📍 Sortie ici</strong> : pré-remplit avec la position actuelle.</li>
-      <li><strong>Météo automatique</strong> : dès que des coordonnées sont saisies, la météo (température, vent, rafales, nuages, pluie) est récupérée via Open-Meteo et enregistrée avec la sortie.</li>
-    </ul>
-    <p>Chaque sortie s'ouvre sur une fiche détaillée avec <strong>sa propre carte</strong>, les liens vers PhotoMétéo / Naturalist sur ce point, et les boutons Modifier / Supprimer.</p>
+    <h2>5. Personnaliser icônes et barre du bas</h2>
+    <ul><li>Ouvrez <strong>Paramètres → Mes icônes et ma barre du bas</strong>.</li><li>Les flèches ▲ ▼ changent l’ordre des icônes de l’accueil et des onglets.</li><li>Cochez jusqu’à 4 onglets ; Accueil reste toujours le premier.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>6. Calendrier des espèces</h2>
-    <p>Pour savoir <strong>quand</strong> chercher une espèce autour de vous.</p>
-    <ol>
-      <li>Choisissez un groupe (Tous, Faune, Plantes, Oiseaux, Mammifères, Papillons, Orchidées) ou une espèce précise via le champ de recherche.</li>
-      <li>Cliquez sur <strong>📍 Autour de moi</strong> ou choisissez une <strong>ville / code postal</strong>.</li>
-      <li>Sélectionnez un rayon (10 à 100 km) et cliquez sur <strong>🔍 Valider</strong>.</li>
-    </ol>
-    <p>L'application interroge les 5 dernières années d'observations iNaturalist dans la zone et affiche un histogramme par mois avec les <strong>meilleurs mois</strong> mis en évidence, ainsi que la liste des observations.</p>
+    <h2>6. Naturalist, Calendrier, En activité</h2>
+    <ul><li><strong>Naturalist</strong> : faune, plantes et oiseaux autour de vous ou d’une ville. Choisissez la période et le rayon (50 km maximum pour eBird). Pour une espèce précise, sélectionnez-la dans les suggestions. Depuis une fiche, vous pouvez l’ajouter à vos spots.</li><li><strong>Calendrier</strong> : les mois où chaque espèce est observée autour de vous.</li><li><strong>En activité</strong> : les espèces du moment.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>7. En activité</h2>
-    <p>Pour voir <strong>ce qui est observable en ce moment</strong>.</p>
-    <ol>
-      <li>Choisissez un lieu (GPS ou ville).</li>
-      <li>Cliquez sur <strong>🔍 Valider</strong>.</li>
-      <li>La liste des espèces les plus observées ce mois-ci autour de vous s'affiche, avec un badge <strong>🔥 En pleine activité</strong> pour celles qui sont au pic annuel.</li>
-      <li>Cliquez sur une espèce pour ouvrir sa <strong>carte des points d'observation</strong> du mois.</li>
-    </ol>
+    <h2>7. Mes spots</h2>
+    <ul><li><strong>Ajouter ma position</strong> ou <strong>Ajouter un spot</strong> : nom, position, type et notes.</li><li>Touchez un spot pour le consulter, le modifier ou le supprimer.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>8. Vent & Affût</h2>
-    <p>Pour savoir <strong>où se placer</strong> et ne pas être senti par l'animal.</p>
-    <ul>
-      <li><strong>Rose des vents</strong> : la flèche pointe vers l'origine du vent (comme une girouette). Votre odeur part dans la direction opposée.</li>
-      <li><strong>Règle d'or</strong> : soyez sous le vent. Placez-vous face au vent, l'animal devant vous ne vous sentira pas.</li>
-      <li><strong>Oiseaux</strong> : ils se posent face au vent. Pour les photographier de face, mettez le vent dans votre dos.</li>
-      <li><strong>Prévisions +3 h, +6 h, +12 h</strong> : pour préparer un affût à l'avance.</li>
-    </ul>
+    <h2>8. Journal de sortie</h2>
+    <ul><li><strong>Nouvelle sortie</strong> ou <strong>Sortie ici</strong> : date, heure, lieu, espèces (séparées par des virgules) et notes.</li><li>La météo de la date et de l’heure choisies s’ajoute seule. Il faut un lieu et une connexion ; sans heure, un jour passé prend la météo de midi.</li><li><strong>Mes statistiques</strong> : nombre de sorties, espèces et lieux les plus fréquents.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>9. Pièges photo</h2>
-    <p>Pour suivre vos caméras (Secacam, etc.).</p>
-    <ul>
-      <li>Ajoutez un piège (nom, modèle, position, prochain relevé).</li>
-      <li>Cliquez sur un piège pour ouvrir sa fiche : carte, notes, journal d'observations.</li>
-      <li>Ajoutez des observations (date, espèce, note) à chaque relevé.</li>
-    </ul>
+    <h2>9. Vent et affût</h2>
+    <ul><li>La flèche indique d’où vient le vent.</li><li>🦊 représente le sujet, 📷 l’endroit où vous placer : à l’opposé de l’origine du vent, pour que votre odeur s’éloigne de l’animal.</li><li>Vérifiez le vent sur place : le relief peut le détourner.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>10. Paramètres</h2>
-    <h3>Clé API eBird</h3>
-    <ol>
-      <li>Créez un compte gratuit sur <strong>ebird.org</strong>.</li>
-      <li>Connectez-vous puis allez sur <strong>ebird.org/api/keygen</strong>.</li>
-      <li>Copiez votre clé et collez-la dans <strong>Paramètres → Clé API eBird</strong>, puis « Enregistrer la clé ».</li>
-    </ol>
-    <p>Vos spots, sorties, pièges et réglages sont synchronisés avec votre compte.</p>
+    <h2>10. Pièges photo</h2>
+    <ul><li><strong>Déposer ici</strong> ou <strong>Ajouter un piège</strong> : nom, modèle, position, statut et prochain relevé.</li><li>Ajoutez vos observations (date, espèce, comportement) à chaque relevé.</li></ul>
   </div>
-
   <div class="tuto-section">
-    <h2>11. Hors-ligne (PWA)</h2>
-    <p>Une fois l'application installée et ouverte au moins une fois avec réseau, les pages (HTML, CSS, JS) sont mises en cache.</p>
-    <ul>
-      <li><strong>Fonctionne hors-ligne</strong> : Accueil, Mes spots, Journal de sortie, Pièges, Paramètres, consultation et ajout de vos données locales.</li>
-      <li><strong>Nécessite du réseau</strong> : Naturalist, Calendrier, En activité, Vent, PhotoMétéo, météo automatique du journal, tuiles de carte non encore chargées.</li>
-    </ul>
-  </div>
-
-  <div class="tuto-section">
-    <h2>12. FAQ</h2>
-    <h3>Pourquoi je ne vois pas une observation vue sur NaturaList ?</h3>
-    <p>NaturaList / Faune-France utilise sa propre base régionale (VisioNature), sans API publique ouverte. Votre application interroge iNaturalist, GBIF et eBird. Les données Faune-France ne remontent vers GBIF qu'avec un décalage (souvent annuel) et parfois floutées pour les espèces sensibles.</p>
-    <h3>Pourquoi la météo est indisponible hors-ligne ?</h3>
-    <p>La météo vient d'Open-Meteo, une API externe : sans réseau, elle ne peut pas être récupérée. La note reste enregistrée, la météo sera vide.</p>
-    <h3>Pourquoi les oiseaux eBird n'ont pas de photo au départ ?</h3>
-    <p>eBird ne fournit pas de photo. L'application traduit le nom en français et récupère une photo via iNaturalist dès qu'elle arrive.</p>
-    <h3>Pourquoi eBird est plafonné à 50 km ?</h3>
-    <p>L'API eBird n'autorise pas plus de 50 km par requête. Au-delà, l'application le signale et utilise 50 km pour eBird, tout en gardant 100/200 km pour iNaturalist et GBIF.</p>
-    <h3>Mes données sont-elles envoyées en ligne ?</h3>
-    <p>Non. Vos spots, sorties, pièges et réglages restent dans le stockage local de votre navigateur (localStorage / fichier JSON que vous choisissez). Seules les requêtes API (iNaturalist, GBIF, eBird, Open-Meteo, BAN, tuiles OSM) sont envoyées en ligne.</p>
-  </div>
-
-  <div class="tuto-section">
-    <h2>🔗 Liens utiles</h2>
-    <ul>
-      <li><a class="tuto-link" href="index.html">🏠 Accueil</a></li>
-      <li><a class="tuto-link" href="naturalist.html">🐾 Naturalist</a></li>
-      <li><a class="tuto-link" href="spots.html">⭐ Mes spots</a></li>
-      <li><a class="tuto-link" href="journal.html">📓 Journal de sortie</a></li>
-      <li><a class="tuto-link" href="calendrier.html">📅 Calendrier des espèces</a></li>
-      <li><a class="tuto-link" href="activite.html">🌿 En activité</a></li>
-      <li><a class="tuto-link" href="vent.html">💨 Vent & Affût</a></li>
-      <li><a class="tuto-link" href="pieges.html">📷 Pièges photo</a></li>
-      <li><a class="tuto-link" href="parametres.html">⚙️ Paramètres</a></li>
-    </ul>
+    <h2>11. Réglages et dépannage</h2>
+    <ul><li><strong>Clé eBird</strong> (gratuite) : ebird.org/api/keygen, puis Paramètres → Enregistrer la clé.</li><li><strong>Application pas à jour</strong> : attendez quelques minutes et rechargez deux fois.</li><li><strong>Sans réseau</strong> : vos données restent consultables ; la météo et les observations demandent internet.</li></ul>
+    <div class="tuto-warn">« Effacer toutes mes données » ne vide que l’appareil : les données du compte reviennent à la synchronisation suivante.</div>
   </div>
 
   <script src="shared.js"></script>
