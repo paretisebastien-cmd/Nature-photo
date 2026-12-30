@@ -695,9 +695,18 @@ const SHARED = {
   function build() {
     const times = document.querySelector(".sun-times");
     const track = document.querySelector(".sun-bar-track");
-    if (!times || !track || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const at = h => sunTimes(pos.coords.latitude, pos.coords.longitude, new Date(), h);
+    if (!times || !track) return;
+    const note = document.createElement("div");
+    note.style.cssText = "font-size:0.8rem;color:#a33;margin-top:8px;";
+    track.parentNode.after(note);
+    // Même position que le reste de la page
+    const locate = typeof getCoords === "function" ? getCoords() : Promise.resolve(null);
+    locate.then((coords) => {
+      if (!coords) {
+        note.textContent = "Heures bleue et dorée : position introuvable. Autorisez la localisation puis rechargez la page.";
+        return;
+      }
+      const at = h => sunTimes(coords.latitude, coords.longitude, new Date(), h);
       const low = at(-6), mid = at(-4), horizon = at(-0.833), high = at(6);
       if (!low || !mid || !horizon || !high) return;
       const fmt = t => t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -713,7 +722,7 @@ const SHARED = {
       times.after(grid);
 
       const pct = t => ((t.getHours() * 60 + t.getMinutes()) / 14.4).toFixed(2) + "%";
-      const night = "#0b1f3a", blue = "#2f7de1", yellow = "#ffd21f", day = "#4caf50";
+      const night = "#14306b", blue = "#2f7de1", yellow = "#ffd21f", day = "#4caf50";
       track.style.display = "block";
       // Matin : bleu vers jaune, journée : vert, soir : jaune vers bleu
       track.style.background = `linear-gradient(90deg, ${[
@@ -725,8 +734,8 @@ const SHARED = {
       const sun = document.createElement("div");
       sun.style.cssText = "font-size:0.8rem;color:#4a6a4a;margin-top:10px;";
       sun.textContent = `Lever ${fmt(horizon[0])} · Coucher ${fmt(horizon[1])}`;
-      track.parentNode.after(sun);
-    }, () => {}, { timeout: 8000, maximumAge: 600000 });
+      note.replaceWith(sun);
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
