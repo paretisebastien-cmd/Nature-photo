@@ -40,6 +40,8 @@
     .wind-arrow::before { content: ''; position: absolute; left: calc(50% - 5px); top: 19%; width: 10px; height: 31%; border-radius: 7px; background: linear-gradient(90deg,#174c29,#49b14a); box-shadow: 0 2px 6px rgba(10,70,30,.2); }
     .wind-arrow::after { content: ''; position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #267c35; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); }
     .wind-center { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; background: linear-gradient(145deg,#57b64d,#246b35); border: 4px solid white; box-sizing: border-box; border-radius: 50%; transform: translate(-50%,-50%); z-index: 5; box-shadow: 0 3px 12px rgba(30,90,45,.25); display: grid; place-items: center; color: white; font-size: 22px; }
+    .wind-center { font-size: 1.5rem; background: #fff; border-color: #57b64d; }
+    .wind-camera { position: absolute; z-index: 5; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: #fff3cd; border: 3px solid #d19a00; border-radius: 50%; box-sizing: border-box; transform: translate(-50%, -50%); display: none; }
     .wind-info { text-align: center; margin: 16px 0; }
     .wind-speed { font-size: clamp(1.8rem, 7vw, 2.5rem); font-weight: 800; color: #163b24; letter-spacing: -.04em; }
     .wind-dir { display: inline-block; font-size: .95rem; font-weight: 700; color: #246b35; margin-top: 9px; padding: 8px 14px; background: #eaf6eb; border-radius: 999px; }
@@ -90,11 +92,13 @@
       <span class="compass-label s">S</span><span class="compass-label so">SO</span>
       <span class="compass-label o">O</span><span class="compass-label no">NO</span>
       <div class="wind-arrow" id="windArrow"></div>
-      <div class="wind-center" aria-hidden="true">≋</div>
+      <div class="wind-center" aria-hidden="true">🦊</div>
+      <div class="wind-camera" id="windCamera" aria-hidden="true">📷</div>
     </div>
     <p class="wind-hint">
       La flèche pointe vers <em>l'origine</em> du vent (comme une girouette).<br>
-      Votre odeur, elle, part dans la direction <em>opposée</em>.
+      Votre odeur, elle, part dans la direction <em>opposée</em>.<br>
+      🦊 = le sujet · 📷 = où vous placer.
     </p>
     <div class="wind-info">
       <div class="wind-speed" id="windSpeed">— km/h</div>
@@ -182,10 +186,16 @@
         const opposite = degToCompass((dir + 180) % 360);
         windDir.textContent = `Vent : ${compass} (${Math.round(dir)}°) · Placez-vous côté ${opposite}`;
         windArrow.style.transform = `rotate(${dir}deg)`;
+        // Appareil photo à l'opposé de l'origine du vent, par rapport au sujet
+        const camera = document.getElementById("windCamera");
+        const angle = (dir + 180) * Math.PI / 180;
+        camera.style.left = `${50 + 27 * Math.sin(angle)}%`;
+        camera.style.top = `${50 - 27 * Math.cos(angle)}%`;
+        camera.style.display = "flex";
 
         const compassEl = document.getElementById("windCompass");
         compassEl.setAttribute("aria-label",
-          `Rose des vents : vent venant du ${compass}, ${Math.round(dir)} degrés`);
+          `Rose des vents : vent venant du ${compass}, ${Math.round(dir)} degrés. Placez-vous côté ${opposite} du sujet`);
 
         const cls = speedClass(speed);
         let advice;
