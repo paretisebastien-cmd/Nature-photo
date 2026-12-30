@@ -693,18 +693,38 @@ const SHARED = {
     return [toDate(transit - half), toDate(transit + half)];
   }
   function build() {
-    const row = document.querySelector(".weather-mini-row");
-    if (!row || !navigator.geolocation) return;
+    const times = document.querySelector(".sun-times");
+    const track = document.querySelector(".sun-bar-track");
+    if (!times || !track || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition((pos) => {
       const at = h => sunTimes(pos.coords.latitude, pos.coords.longitude, new Date(), h);
-      const low = at(-6), mid = at(-4), high = at(6);
-      if (!low || !mid || !high) return;
+      const low = at(-6), mid = at(-4), horizon = at(-0.833), high = at(6);
+      if (!low || !mid || !horizon || !high) return;
       const fmt = t => t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-      const box = document.createElement("div");
-      box.style.cssText = "background:#fff6df;border-radius:12px;padding:10px 14px;margin-bottom:12px;color:#6b4a00;font-size:0.9rem;";
-      box.innerHTML = `<strong>✨ Heure dorée</strong><br>Matin : ${fmt(mid[0])} – ${fmt(high[0])}<br>Soir : ${fmt(high[1])} – ${fmt(mid[1])}
-        <br><strong style="color:#1d4f91;">🔵 Heure bleue</strong><br>Matin : ${fmt(low[0])} – ${fmt(mid[0])}<br>Soir : ${fmt(mid[1])} – ${fmt(low[1])}`;
-      row.parentNode.insertBefore(box, row);
+      const item = (label, from, to, color) =>
+        `<div class="sun-time-item"><span class="sun-time-value" style="font-size:1rem;color:${color};">${fmt(from)}</span>
+          <span class="sun-time-label">${label}<br>jusqu’à ${fmt(to)}</span></div>`;
+      const grid = document.createElement("div");
+      grid.className = "sun-times";
+      grid.innerHTML = item("Heure bleue", low[0], mid[0], "#1d4f91") + item("Heure dorée", mid[0], high[0], "#a86b00") +
+        item("Heure dorée", high[1], mid[1], "#a86b00") + item("Heure bleue", mid[1], low[1], "#1d4f91");
+      // Les éléments d'origine restent dans la page, simplement masqués
+      times.style.display = "none";
+      times.after(grid);
+
+      const pct = t => ((t.getHours() * 60 + t.getMinutes()) / 14.4).toFixed(2) + "%";
+      const band = (color, from, to) => `${color} ${pct(from)} ${pct(to)}`;
+      const night = "#0b1f3a", blue = "#2f7de1", gold = "#f28c28", day = "#f5d98b";
+      track.style.display = "block";
+      track.style.background = `linear-gradient(90deg, ${[
+        `${night} 0% ${pct(low[0])}`, band(blue, low[0], mid[0]), band(gold, mid[0], high[0]), band(day, high[0], high[1]),
+        band(gold, high[1], mid[1]), band(blue, mid[1], low[1]), `${night} ${pct(low[1])} 100%`].join(", ")})`;
+      Array.from(track.children).forEach(c => { c.style.display = "none"; });
+
+      const sun = document.createElement("div");
+      sun.style.cssText = "font-size:0.8rem;color:#4a6a4a;margin-top:10px;";
+      sun.textContent = `Lever ${fmt(horizon[0])} · Coucher ${fmt(horizon[1])}`;
+      track.parentNode.after(sun);
     }, () => {}, { timeout: 8000, maximumAge: 600000 });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
