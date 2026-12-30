@@ -538,3 +538,33 @@ const SHARED = {
 
 
 };
+
+// --- Barre de navigation en bas ---
+(function initBottomNav() {
+  function build() {
+    const current = location.pathname.split("/").pop().replace(".html", "") || "index";
+    if (current === "splash" || document.querySelector(".bottom-nav")) return;
+    const style = document.createElement("style");
+    style.textContent = `
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex;
+        background: #fff; border-top: 1px solid #d8e6d8; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+        padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 8px 0; font-size: 0.75rem; font-weight: 600; color: #5a755a; text-decoration: none; }
+      .bottom-nav a span { font-size: 1.35rem; line-height: 1; }
+      .bottom-nav a.active { color: #1f5c25; background: #eaf6eb; }
+      body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+    `;
+    document.head.appendChild(style);
+    const nav = document.createElement("nav");
+    nav.className = "bottom-nav";
+    nav.setAttribute("aria-label", "Navigation principale");
+    nav.innerHTML = [["index", "🏠", "Accueil"], ["spots", "⭐", "Spots"], ["journal", "📓", "Journal"], ["vent", "💨", "Vent"]]
+      .map(([page, icon, label]) =>
+        `<a href="${page}.html"${page === current ? ' class="active" aria-current="page"' : ""}><span aria-hidden="true">${icon}</span>${label}</a>`)
+      .join("");
+    document.body.appendChild(nav);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
