@@ -673,34 +673,38 @@ const SHARED = {
   else build();
 })();
 
-// --- Accueil : heure dorée (soleil entre le lever/coucher et 6° de hauteur) ---
+// --- Accueil : heure bleue (-6° à -4°) et heure dorée (-4° à +6°) ---
 (function initGoldenHour() {
-  // Durée en millisecondes entre l'horizon et 6° de hauteur
-  function duration(lat, date) {
+  // Heures [matin, soir] où le soleil est à la hauteur voulue (calcul astronomique)
+  function sunTimes(lat, lng, date, height) {
     const rad = Math.PI / 180;
-    const day = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
-    const dec = -23.44 * rad * Math.cos(2 * Math.PI * (day + 10) / 365);
-    const angle = h => Math.acos(Math.max(-1, Math.min(1,
-      (Math.sin(h * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))))) / rad;
-    return (angle(-0.833) - angle(6)) * 4 * 60000;
+    const noonUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+    const d = noonUtc / 86400000 + 2440587.5 - 2451545;
+    const n = Math.round(d - 0.0009 + lng / 360);
+    const approx = 0.0009 - lng / 360 + n;
+    const M = (357.5291 + 0.98560028 * approx) * rad;
+    const L = M + (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M) + 282.9372) * rad;
+    const dec = Math.asin(Math.sin(L) * Math.sin(23.4397 * rad));
+    const transit = 2451545 + approx + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+    const cos = (Math.sin(height * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+    if (cos < -1 || cos > 1) return null;
+    const half = Math.acos(cos) / (2 * Math.PI);
+    const toDate = j => new Date((j - 2440587.5) * 86400000);
+    return [toDate(transit - half), toDate(transit + half)];
   }
   function build() {
     const row = document.querySelector(".weather-mini-row");
     if (!row || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(async (pos) => {
-      try {
-        const lat = pos.coords.latitude;
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${pos.coords.longitude.toFixed(3)}&daily=sunrise,sunset&timezone=auto&forecast_days=1`);
-        if (!res.ok) return;
-        const d = (await res.json()).daily;
-        const rise = new Date(d.sunrise[0]), set = new Date(d.sunset[0]);
-        const len = duration(lat, rise);
-        const fmt = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-        const box = document.createElement("div");
-        box.style.cssText = "background:#fff6df;border-radius:12px;padding:10px 14px;margin-bottom:12px;color:#6b4a00;font-size:0.9rem;";
-        box.innerHTML = `<strong>✨ Heure dorée</strong><br>Matin : ${fmt(rise)} – ${fmt(rise.getTime() + len)}<br>Soir : ${fmt(set.getTime() - len)} – ${fmt(set)}`;
-        row.parentNode.insertBefore(box, row);
-      } catch (e) {}
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const at = h => sunTimes(pos.coords.latitude, pos.coords.longitude, new Date(), h);
+      const low = at(-6), mid = at(-4), high = at(6);
+      if (!low || !mid || !high) return;
+      const fmt = t => t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const box = document.createElement("div");
+      box.style.cssText = "background:#fff6df;border-radius:12px;padding:10px 14px;margin-bottom:12px;color:#6b4a00;font-size:0.9rem;";
+      box.innerHTML = `<strong>✨ Heure dorée</strong><br>Matin : ${fmt(mid[0])} – ${fmt(high[0])}<br>Soir : ${fmt(high[1])} – ${fmt(mid[1])}
+        <br><strong style="color:#1d4f91;">🔵 Heure bleue</strong><br>Matin : ${fmt(low[0])} – ${fmt(mid[0])}<br>Soir : ${fmt(mid[1])} – ${fmt(low[1])}`;
+      row.parentNode.insertBefore(box, row);
     }, () => {}, { timeout: 8000, maximumAge: 600000 });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
