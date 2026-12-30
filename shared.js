@@ -398,14 +398,27 @@ const SHARED = {
   },
 
   // --- Météo Open-Meteo ---
-  async fetchWeatherSummary(lat, lng) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
-      `&current=temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation` +
-      `&timezone=auto`;
-    const res = await fetch(url);
+  async fetchWeatherSummary(lat, lng, date, time) {
+    const fields = "temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation";
+    const pad = n => String(n).padStart(2, "0");
+    const now = new Date();
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    // Sortie du jour sans heure : météo du moment. Sinon : météo à la date et l'heure de la sortie.
+    const useCurrent = !date || (date === today && !time);
+    // Au-delà de 90 jours, il faut interroger les archives
+    const old = !useCurrent && (now - new Date(date + "T12:00:00")) > 90 * 86400000;
+    const base = old ? "https://archive-api.open-meteo.com/v1/archive" : "https://api.open-meteo.com/v1/forecast";
+    const query = useCurrent ? `&current=${fields}` : `&hourly=${fields}&start_date=${date}&end_date=${date}`;
+    const res = await fetch(`${base}?latitude=${lat}&longitude=${lng}${query}&timezone=auto`);
     if (!res.ok) throw new Error(`Météo ${res.status}`);
     const data = await res.json();
-    const c = data.current || {};
+    let c = data.current || {};
+    if (!useCurrent) {
+      const hour = time ? Number(time.slice(0, 2)) : 12;
+      c = {};
+      fields.split(",").forEach(k => { c[k] = data.hourly?.[k]?.[hour] ?? undefined; });
+      if (c.temperature_2m === undefined) throw new Error("Météo indisponible pour cette date");
+    }
     const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
                   "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
     const windDir = c.wind_direction_10m !== undefined

@@ -365,7 +365,7 @@
       weatherPreview.style.display = "block";
       weatherPreview.textContent = "Météo en cours de chargement…";
       try {
-        const w = await SHARED.fetchWeatherSummary(lat, lng);
+        const w = await SHARED.fetchWeatherSummary(lat, lng, entryDate.value, entryTime.value);
         weatherPreview.textContent = "🌤️ " + formatWeather(w);
       } catch (err) {
         weatherPreview.textContent = "Météo indisponible.";
@@ -411,7 +411,7 @@
     formCancel.addEventListener("click", closeForm);
     formOverlay.addEventListener("click", (e) => { if (e.target === formOverlay) closeForm(); });
 
-    [entryLat, entryLng].forEach(el => {
+    [entryDate, entryTime, entryLat, entryLng].forEach(el => {
       el.addEventListener("change", () => {
         const lat = parseFloat(entryLat.value);
         const lng = parseFloat(entryLng.value);
@@ -435,9 +435,15 @@
         notes: entryNotes.value.trim()
       };
 
-      if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+      // Modification sans changer date, heure ni lieu : on garde la météo déjà notée
+      const previous = editingId && SHARED.getJournal().find(e => e.id === editingId);
+      const unchanged = previous && previous.weather && previous.date === data.date &&
+        (previous.time || "") === data.time && previous.lat === lat && previous.lng === lng;
+
+      if (!unchanged && lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+        data.weather = null;
         try {
-          data.weather = await SHARED.fetchWeatherSummary(lat, lng);
+          data.weather = await SHARED.fetchWeatherSummary(lat, lng, data.date, data.time);
         } catch (e) { data.weather = null; }
       }
 
