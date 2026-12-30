@@ -715,8 +715,11 @@ const SHARED = {
           <span class="sun-time-label">${label}<br>jusqu’à ${fmt(to)}</span></div>`;
       const grid = document.createElement("div");
       grid.className = "sun-times";
-      grid.innerHTML = item("Heure bleue", low[0], mid[0], "#1d4f91") + item("Heure dorée", mid[0], high[0], "#a86b00") +
+      grid.innerHTML = item("Heure bleue", low[0], mid[0], "#1d4f91") + item("Heure dorée", mid[0], horizon[0], "#a86b00") +
         item("Heure dorée", high[1], mid[1], "#a86b00") + item("Heure bleue", mid[1], low[1], "#1d4f91");
+      grid.style.gridTemplateColumns = "auto auto 1fr auto auto";
+      grid.insertBefore(document.createElement("div"), grid.children[2]);
+      [grid.children[3], grid.children[4]].forEach(c => { c.style.alignItems = "flex-end"; c.style.textAlign = "right"; });
       // Les éléments d'origine restent dans la page, simplement masqués
       times.style.display = "none";
       times.after(grid);
