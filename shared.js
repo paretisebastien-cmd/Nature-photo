@@ -713,12 +713,13 @@ const SHARED = {
       times.after(grid);
 
       const pct = t => ((t.getHours() * 60 + t.getMinutes()) / 14.4).toFixed(2) + "%";
-      const band = (color, from, to) => `${color} ${pct(from)} ${pct(to)}`;
-      const night = "#0b1f3a", blue = "#2f7de1", gold = "#f28c28", day = "#f5d98b";
+      const night = "#0b1f3a", blue = "#2f7de1", yellow = "#ffd21f", day = "#4caf50";
       track.style.display = "block";
+      // Matin : bleu vers jaune, journée : vert, soir : jaune vers bleu
       track.style.background = `linear-gradient(90deg, ${[
-        `${night} 0% ${pct(low[0])}`, band(blue, low[0], mid[0]), band(gold, mid[0], high[0]), band(day, high[0], high[1]),
-        band(gold, high[1], mid[1]), band(blue, mid[1], low[1]), `${night} ${pct(low[1])} 100%`].join(", ")})`;
+        `${night} 0% ${pct(low[0])}`, `${blue} ${pct(low[0])}`, `${yellow} ${pct(high[0])}`,
+        `${day} ${pct(high[0])} ${pct(high[1])}`, `${yellow} ${pct(high[1])}`, `${blue} ${pct(low[1])}`,
+        `${night} ${pct(low[1])} 100%`].join(", ")})`;
       Array.from(track.children).forEach(c => { c.style.display = "none"; });
 
       const sun = document.createElement("div");
