@@ -199,3 +199,66 @@ textarea { min-height: 70px; resize: vertical; }
 .badge-inat { background: #e0f0e0; color: #2d6a2d; }
 .badge-gbif { background: #e0e8f0; color: #2d4a6a; }
 .badge-ebird { background: #e8f0e0; color: #4a6a2d; }
+/* ── Nature & Photo · nouvelle identité visuelle ───────────────────── */
+:root {
+  color-scheme: light;
+  --forest: #173d32;
+  --forest-2: #245747;
+  --leaf: #39745b;
+  --sage: #dce7dc;
+  --paper: #f5f2e9;
+  --paper-deep: #e9e3d5;
+  --ink: #20352c;
+  --muted: #718076;
+  --clay: #b87950;
+  --line: rgba(31, 65, 50, .12);
+  --shadow-soft: 0 8px 26px rgba(27, 54, 42, .07);
+}
+html { background: var(--paper); }
+body {
+  max-width: 1080px;
+  padding: 22px 22px 104px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+h1, h2, h3 { color: var(--forest); letter-spacing: -.025em; }
+.subtitle, .field label { color: var(--muted); }
+.card, .weather-block, .week-item, .tool-card {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+.card { border-radius: 20px; padding: 20px; background: #fffdf8; }
+.card h2, .section-title { color: var(--forest-2); }
+.section-title { margin: 28px 0 13px; font-size: 1.18rem; letter-spacing: -.02em; }
+button, .btn-primary, .btn-week, .btn-validate {
+  background: var(--forest-2);
+  border-radius: 12px;
+  box-shadow: 0 3px 9px rgba(23, 61, 50, .12);
+}
+button:hover:not(:disabled), .btn-primary:hover, .btn-week:hover { background: var(--forest); }
+.btn-secondary { background: var(--sage); border-color: transparent; color: var(--forest); }
+select, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="time"], textarea {
+  border-color: #d6ddd4; border-radius: 12px; background: #fffdf9; color: var(--ink);
+}
+:focus-visible { outline: 3px solid rgba(184, 121, 80, .55); outline-offset: 3px; }
+.tool-card { border-radius: 18px; background: #fffdf8; padding: 19px 13px; }
+.tool-card:hover { border-color: rgba(57, 116, 91, .35); box-shadow: 0 12px 28px rgba(27,54,42,.11); }
+.tool-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: var(--sage); font-size: 1.55rem; }
+.tool-name { color: var(--forest); font-size: .94rem; }
+.tool-desc { color: var(--muted); }
+.backup-banner { border-radius: 14px; box-shadow: none; }
+.bottom-nav {
+  background: rgba(250, 249, 244, .94) !important;
+  border-top: 1px solid var(--line) !important;
+  box-shadow: 0 -8px 28px rgba(23, 61, 50, .08) !important;
+  backdrop-filter: blur(18px);
+}
+.bottom-nav a { color: #78857b !important; }
+.bottom-nav a.active { color: var(--forest) !important; background: var(--sage) !important; border-radius: 12px; }
+@media (max-width: 600px) {
+  body { padding: 12px 12px 96px; }
+  .card { padding: 16px; border-radius: 17px; }
+  .section-title { margin-top: 23px; }
+}

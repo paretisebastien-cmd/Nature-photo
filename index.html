@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nature & Photo — Accueil</title>
-  <meta name="theme-color" content="#2d6a2d" />
+  <meta name="theme-color" content="#173d32" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
@@ -88,6 +88,43 @@
     .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
     @media (min-width: 600px) { .tools-grid { grid-template-columns: repeat(3, 1fr); } }
     .offline-note { font-size: 0.78rem; color: #6a8a6a; text-align: center; margin-top: 20px; margin-bottom: 20px; }
+
+    /* Accueil — mise en scène éditoriale */
+    .hero-photo {
+      min-height: 310px;
+      margin: 4px 0 20px;
+      border-radius: 25px;
+      box-shadow: 0 16px 38px rgba(18, 48, 37, .20);
+      background-color: #173d32;
+    }
+    .hero-photo-bg { background-position: center 43%; }
+    .hero-photo-bg::after {
+      background: linear-gradient(90deg, rgba(10,31,25,.76) 0%, rgba(10,31,25,.30) 62%, rgba(10,31,25,.08) 100%),
+                  linear-gradient(0deg, rgba(10,31,25,.42), transparent 70%);
+    }
+    .hero-photo-content { padding: 30px; display: flex; flex-direction: column; align-items: flex-start; min-height: 310px; justify-content: flex-end; }
+    .hero-photo-content::before {
+      content: "NATURE & PHOTO  /  CARNET NATURALISTE";
+      position: absolute; top: 26px; left: 30px;
+      color: rgba(255,255,255,.9); font-size: .68rem; letter-spacing: .19em; font-weight: 800;
+    }
+    .hero-photo .hero-date { font-size: .82rem; letter-spacing: .07em; }
+    .hero-photo .hero-greeting { font-size: clamp(2rem, 5vw, 3.25rem); max-width: 560px; letter-spacing: -.045em; }
+    .hero-photo .hero-season { background: rgba(245,242,233,.17); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 6px 13px; backdrop-filter: blur(8px); }
+    .weather-block { background: #fffdf8; border: 1px solid rgba(31,65,50,.12); border-radius: 20px; box-shadow: 0 8px 26px rgba(27,54,42,.07); padding: 20px; }
+    .sun-title, .day-weather-title, .weather-label { color: #718076; }
+    .day-weather { background: #f1f3eb; border-color: #e0e5d9; }
+    .sun-bar { background: #e3e8dc; }
+    .week-item { border-radius: 17px; background: #fffdf8; border: 1px solid rgba(31,65,50,.12); }
+    .week-item .week-name { color: #173d32; }
+    .btn-week { background: #245747; border-radius: 13px; }
+    .tools-grid { gap: 13px; }
+    @media (max-width: 600px) {
+      .hero-photo, .hero-photo-content { min-height: 255px; }
+      .hero-photo-content { padding: 22px; }
+      .hero-photo-content::before { top: 20px; left: 22px; font-size: .6rem; }
+      .weather-block { padding: 15px; }
+    }
   </style>
 </head>
 <body>
