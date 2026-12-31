@@ -24,7 +24,14 @@
     .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
     .card h2 { font-size: 1.1rem; color: #2d6a2d; margin-bottom: 10px; }
 
-    .wind-compass { position: relative; width: min(290px, 100%); aspect-ratio: 1; margin: 22px auto 16px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff 0%, #f6fbf7 62%, #e9f4eb 100%); border: 7px solid #f2f8f3; box-sizing: border-box; box-shadow: 0 0 0 2px #87bc86, 0 12px 28px rgba(31,93,46,.13), inset 0 0 0 1px #d6e9d9; }
+    .wind-compass { position: relative; width: min(290px, 88%); aspect-ratio: 1; margin: 22px auto 16px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff 0%, #f6fbf7 62%, #e9f4eb 100%); border: 7px solid #f2f8f3; box-sizing: border-box; box-shadow: 0 0 0 2px #87bc86, 0 12px 28px rgba(31,93,46,.13), inset 0 0 0 1px #d6e9d9; }
+    .wind-compass.wind-map-overlay { position:absolute; z-index:650; left:50%; top:50%; transform:translate(-50%,-50%); width:min(270px,82%); margin:0; background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.52); box-shadow:0 0 0 2px rgba(40,110,55,.55), 0 2px 12px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.42); pointer-events:none; }
+    .wind-compass.wind-map-overlay::before { border-color:rgba(255,255,255,.68); }
+    .wind-compass.wind-map-overlay::after { background:conic-gradient(from calc(var(--wind-from, 0deg) - 90deg), rgba(220,65,48,.43) 0deg 180deg, rgba(38,150,76,.40) 180deg 360deg); border-color:rgba(255,255,255,.45); }
+    .wind-compass.wind-map-overlay .compass-label { color:#143e25; text-shadow:0 1px 3px #fff,0 0 5px #fff; }
+    #windMapWrap { position:relative; height:340px; margin-top:8px; overflow:hidden; border-radius:14px; }
+    #windMap { height:100% !important; margin:0 !important; border-radius:14px; }
+    #windMapWrap .wind-compass { display:block; }
     .wind-compass::before { content: ''; position: absolute; inset: 13%; border: 1px dashed #bed8c4; border-radius: 50%; }
     .wind-compass::after { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: conic-gradient(from calc(var(--wind-from, 0deg) - 90deg), rgba(190,48,48,.38) 0deg 180deg, rgba(38,132,65,.38) 180deg 360deg); border: 1px solid rgba(45,90,55,.18); pointer-events: none; z-index: 1; }
     .compass-label { position: absolute; font-size: .82rem; font-weight: 800; color: #275b37; z-index: 4; line-height: 1; }

@@ -93,28 +93,25 @@
   }
 
   if (page === "vent.html") {
-    var card = el('<div class="card"><label>Mes spots <select id="windSpot"><option value="">Choisir un spot</option></select></label><div id="windMap" style="height:320px;margin-top:8px;display:none"></div><p>La zone orange montre où part votre odeur depuis ce point.</p></div>');
+    var card = el('<div class="card"><label>Mes spots <select id="windSpot"><option value="">Choisir un spot</option></select></label><div id="windMapWrap" style="display:none"><div id="windMap"></div></div><p style="margin:8px 0 0;color:#55715b;font-size:.88rem">Les zones transparentes sont superposées à la carte : rouge = côté à éviter, vert = côté affût.</p></div>');
     $("windCard").before(card);
+    var compassOverlay = $("windCompass");
+    $("windMapWrap").appendChild(compassOverlay);
+    compassOverlay.classList.add("wind-map-overlay");
     var spots = SHARED.getSpots(), map, layer;
     spots.forEach(function (s, i) { $("windSpot").add(new Option(s.name || "Sans nom", i)); });
     var draw = function () {
       var m = /\((\d+)°\)/.exec($("windCard").textContent);
       if (!m || !lastCoords || !window.L) return;
       var at = [lastCoords.latitude, lastCoords.longitude];
-      $("windMap").style.display = "block";
+      $("windMapWrap").style.display = "block";
       if (!map) {
         map = L.map("windMap");
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
         layer = L.layerGroup().addTo(map);
       }
       map.invalidateSize(); map.setView(at, 16); layer.clearLayers();
-      var point = function (deg) {
-        var r = deg * Math.PI / 180;
-        return [at[0] + 200 * Math.cos(r) / 111320, at[1] + 200 * Math.sin(r) / (111320 * Math.cos(at[0] * Math.PI / 180))];
-      };
-      var to = +m[1] + 180;
-      L.polygon([at, point(to - 25), point(to), point(to + 25)], { color: "#d9730d" }).addTo(layer);
-      L.circleMarker(at, { radius: 7 }).addTo(layer);
+      L.circleMarker(at, { radius: 6, color: "#fff", weight: 3, fillColor: "#28743d", fillOpacity: 1 }).addTo(layer);
     };
     new MutationObserver(draw).observe($("windCard"), { subtree: true, childList: true, characterData: true, attributes: true });
     $("windSpot").onchange = function () {
