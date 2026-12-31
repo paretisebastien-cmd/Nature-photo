@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivis de terrain — Nature & Photo</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2d6a2d"><link rel="stylesheet" href="shared.css">
+<style>
+.wrap{max-width:900px;margin:auto}.panel{background:#fff;border-radius:15px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0000000c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.field{display:grid;gap:5px}.field input,.field textarea,.field select{width:100%;box-sizing:border-box}
+button,.btn{cursor:pointer}.follow-card{border:1px solid #dce9dc;border-radius:12px;padding:12px;margin:8px 0;background:#fbfdfb}.muted{color:#68806b;font-size:.86rem}.stage{border-left:4px solid #70a879;padding:10px 12px;margin:10px 0;background:#f6faf6;border-radius:8px}.stage img{max-width:130px;max-height:130px;object-fit:cover;border-radius:8px;display:block;margin-top:8px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hidden{display:none!important}
+</style></head><body><main class="wrap"><h1>🧵 Suivis de terrain</h1><p class="subtitle">Un dossier par lieu ou sujet observé dans la durée : terrier, nid, poste de chant, passage…</p>
+<div class="controls"><a class="btn-secondary" href="index.html">🏠 Accueil</a><a class="btn-secondary" href="journal.html">📓 Journal</a><a class="btn-secondary" href="vent.html">💨 Vent</a><a class="btn-secondary" href="calendrier.html">📅 Calendrier</a></div>
+<section class="panel"><h2>＋ Nouveau suivi</h2><div class="grid">
+<label class="field">Nom du lieu / sujet<input id="name" placeholder="Ex. Terrier du renard"></label>
+<label class="field">Espèce suivie<input id="species" placeholder="Ex. Renard roux"></label>
+<label class="field">Type de lieu<select id="kind"><option>Terrier</option><option>Nid</option><option>Place de chant</option><option>Passage</option><option>Zone de gagnage</option><option>Autre</option></select></label>
+<label class="field">État<select id="state"><option>En cours</option><option>En pause</option><option>Terminé</option></select></label></div>
+<label class="field">Description / coordonnées libres<textarea id="description" rows="2" placeholder="Accès, repères, précautions…"></textarea></label>
+<div class="actions"><button class="btn-go" id="create">Créer le suivi</button></div></section>
+<section class="panel"><h2>Mes dossiers</h2><div id="list"></div></section>
+<section class="panel hidden" id="detail"><div class="actions" style="justify-content:space-between"><h2 id="detailTitle">Suivi</h2><button class="btn-secondary" id="back">← Retour</button></div><div id="detailMeta" class="muted"></div>
+<h3>＋ Ajouter une étape de suivi</h3><div class="grid"><label class="field">Date<input type="date" id="stepDate"></label><label class="field">Intitulé<input id="stepTitle" placeholder="Ex. Contrôle de l'entrée"></label></div>
+<label class="field">Observations<textarea id="stepNotes" rows="3" placeholder="Indices, traces, comportement, évolution du lieu…"></textarea></label>
+<div class="grid"><label class="field">Météo (facultatif)<input id="stepWeather" placeholder="Vent, température, pluie…"></label><label class="field">Photo<input type="file" id="stepPhoto" accept="image/*" capture="environment"></label></div>
+<div class="actions"><button class="btn-go" id="addStep">Enregistrer l'étape</button></div><h3>Historique chronologique</h3><div id="steps"></div></section>
+<p class="muted">Les dossiers sont enregistrés dans les réglages du carnet et suivent la synchronisation Supabase déjà configurée pour ce projet.</p></main>
+<script src="shared.js"></script><script src="supabase-config.js"></script><script src="supabase-sync.js"></script>
+<script>
+(()=>{const KEY="nature_followups_v1";let active=null;const $=id=>document.getElementById(id);
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}};
+const save=a=>{localStorage.setItem(KEY,JSON.stringify(a));if(window.SUPABASE_SYNC)window.SUPABASE_SYNC.schedulePush()};
+const esc=s=>SHARED.escapeHtml(String(s||""));
+function render(){const a=read();$("list").innerHTML=a.length?a.map(x=>`<div class="follow-card"><strong>${esc(x.name)}</strong> · ${esc(x.kind)} <span class="muted">(${esc(x.state)})</span><div class="muted">${esc(x.species)} · ${x.steps.length} étape(s)</div><div>${esc(x.description)}</div><div class="actions"><button class="btn-go" data-open="${x.id}">Ouvrir le dossier</button><button class="btn-secondary" data-state="${x.id}">Changer l'état</button><button class="btn-secondary" data-del="${x.id}">Supprimer</button></div></div>`).join(""):'<p class="muted">Aucun suivi pour le moment.</p>'}
+function open(id){active=id;const x=read().find(a=>a.id===id);if(!x)return;$("detail").classList.remove("hidden");$("detailTitle").textContent=x.name;$("detailMeta").textContent=[x.kind,x.species,x.state,x.description].filter(Boolean).join(" · ");renderSteps(x);$("detail").scrollIntoView({behavior:"smooth"});}
+function renderSteps(x){$("steps").innerHTML=x.steps.length?x.steps.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="stage"><strong>${esc(new Date(s.date+"T12:00:00").toLocaleDateString("fr-FR"))} · ${esc(s.title||"Observation")}</strong><p>${esc(s.notes)}</p>${s.weather?`<div>🌦️ ${esc(s.weather)}</div>`:""}${s.photo?`<img src="${s.photo}" alt="Photo de l'étape">`:""}</article>`).join(""):'<p class="muted">Pas encore d’étape.</p>'}
+$("create").onclick=()=>{const name=$("name").value.trim();if(!name){alert("Indiquez un nom de lieu ou de sujet.");return}const a=read();a.unshift({id:"suivi_"+Date.now(),name,species:$("species").value.trim(),kind:$("kind").value,state:$("state").value,description:$("description").value.trim(),steps:[],createdAt:new Date().toISOString()});save(a);["name","species","description"].forEach(k=>$(k).value="");render()};
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=read(),i=a.findIndex(x=>x.id===b.dataset.open||x.id===b.dataset.state||x.id===b.dataset.del);if(i<0)return;if(b.dataset.open)open(a[i].id);if(b.dataset.state){a[i].state=a[i].state==="En cours"?"En pause":a[i].state==="En pause"?"Terminé":"En cours";save(a);render()}if(b.dataset.del&&confirm("Supprimer ce dossier et toutes ses étapes ?")){a.splice(i,1);save(a);render()}};
+$("back").onclick=()=>{$("detail").classList.add("hidden");active=null};
+$("addStep").onclick=async()=>{if(!active)return;const date=$("stepDate").value;if(!date){alert("Choisissez une date.");return}let photo="";const file=$("stepPhoto").files[0];if(file){if(file.size>2*1024*1024){alert("Photo trop volumineuse (2 Mo maximum).");return}photo=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+const a=read(),x=a.find(v=>v.id===active);if(!x)return;x.steps.push({id:"etape_"+Date.now(),date,title:$("stepTitle").value.trim(),notes:$("stepNotes").value.trim(),weather:$("stepWeather").value.trim(),photo});save(a);["stepTitle","stepNotes","stepWeather","stepPhoto"].forEach(k=>$(k).value="");renderSteps(x);render()};
+$("stepDate").value=new Date().toISOString().slice(0,10);render();
+})();
+</script></body></html>
