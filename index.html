@@ -126,95 +126,74 @@
       .weather-block { padding: 15px; }
     }
   </style>
-</head>
-<body>
 
-  <header class="hero-photo">
+  <style>
+    body.home-page{max-width:1280px;padding:14px 14px 100px;background:#f4f0e5;color:#1b3028}
+    .brand-bar{height:68px;border-radius:22px;background:#123d30;color:#fff;display:flex;align-items:center;padding:0 24px;gap:18px;margin-bottom:12px;box-shadow:0 7px 22px #123d3025}
+    .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-size:clamp(1.15rem,2.4vw,1.8rem);font-weight:850;white-space:nowrap}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#79b83e;color:#123d30;font-size:1.8rem}.brand-tagline{border-left:1px solid #ffffff70;padding-left:22px;font-style:italic;font-size:1.05rem;color:#e5eee7;flex:1}.brand-settings{color:white;text-decoration:none;font-size:1.8rem}
+    .hero-photo{min-height:290px;margin:0 0 16px;border-radius:24px;box-shadow:0 10px 26px #183d3020}.hero-photo-bg{background-position:center 42%}.hero-photo-bg:after{background:linear-gradient(90deg,#102d20a8,#102d2038 65%,#102d2010)}.hero-photo-content{min-height:290px;justify-content:center;align-items:flex-end;text-align:right;padding:34px}.hero-photo-content:before{display:none}.hero-photo .hero-date{align-self:flex-start;text-shadow:0 1px 5px #000}.hero-photo .hero-greeting{font-size:clamp(1.8rem,4vw,3rem);max-width:620px}.hero-photo .hero-season{font-size:1rem;background:transparent;border:0;padding:0;margin-top:12px}
+    .home-shortcuts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}.shortcut{position:relative;min-height:150px;padding:14px 12px 12px;background:#fffaf0;border:1px solid #e6dfd0;border-radius:20px;box-shadow:0 5px 16px #2c463014;color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.shortcut>span{font-size:2.25rem;line-height:1.2;align-self:center;margin-bottom:3px}.shortcut strong{font-size:1.02rem;color:#192c25}.shortcut small{font-size:.77rem;line-height:1.3;color:#66746b;max-width:90%}.shortcut b{position:absolute;right:10px;bottom:10px;border:1px solid #ded9cc;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:1.3rem}
+    .home-feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}.feature-panel{display:block;overflow:hidden;border-radius:22px;background:#fffaf0;text-decoration:none;color:inherit;border:1px solid #e5dfd1;box-shadow:0 6px 20px #1e3d2c17}.feature-heading{height:54px;background:#123d30;color:white;display:flex;align-items:center;padding:0 18px;gap:12px}.feature-heading>span{font-size:1.65rem}.feature-heading strong{font-size:1.2rem}.feature-heading em{font-style:normal;font-size:.85rem;margin-left:auto;color:#e7eee8}.feature-body{height:260px;position:relative}.map-preview{background:radial-gradient(circle at 20% 20%,#e4e9d4,#cbd9b9 70%);display:flex;align-items:center;justify-content:center;gap:22px;padding:24px}.map-symbol{font-size:5rem;filter:drop-shadow(0 5px 5px #29443624)}.map-copy{max-width:250px;display:flex;flex-direction:column;gap:9px;color:#234333}.map-copy strong{font-size:1.15rem}.map-copy span{font-size:.88rem;line-height:1.45;color:#526b59}.map-copy b{font-size:.85rem;margin-top:5px}.map-preview:after{display:none}.phenology-photo{height:65%;background:linear-gradient(0deg,#183d3020,#183d3000),url('accueil.jpg') center 55%/cover}.phenology-caption{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 14px;background:#fffaf0;border-radius:15px 15px 0 0}.phenology-caption strong,.phenology-caption span{display:block}.phenology-caption>span{font-size:.82rem;color:#68756b}.phenology-caption b{display:block;margin-top:9px;font-size:.84rem;color:#315d42}
+    .weather-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.weather-chip{min-height:76px;background:#fffaf0;border:1px solid #e5dfd1;border-radius:18px;display:flex;align-items:center;gap:12px;padding:12px 15px;box-shadow:0 4px 14px #1e3d2c10}.weather-chip>span{font-size:1.8rem}.weather-chip div{display:flex;flex-direction:column;min-width:0;flex:1}.weather-chip strong{font-size:.95rem}.weather-chip small{font-size:.78rem;color:#68756b;line-height:1.25}.weather-chip>a{color:#243d30;font-size:1.6rem;text-decoration:none}.weather-details{margin:0 0 20px}.weather-details summary{cursor:pointer;color:#4b6255;font-size:.88rem;font-weight:650;padding:7px 3px}.weather-details .weather-block{margin-top:8px}.weather-block{background:#fffaf0!important}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}.section-heading h2{font-size:1.12rem}.section-heading a{color:#35634a;text-decoration:none;font-size:.85rem;font-weight:650}.week-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.week-item{margin:0;background:#fffaf0}.offline-note{color:#718076}
+    @media(max-width:850px){.home-shortcuts{grid-template-columns:repeat(3,1fr)}.shortcut{min-height:135px}.week-list{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){body.home-page{padding:8px 8px 96px}.brand-bar{height:56px;padding:0 12px;border-radius:17px;gap:10px}.brand-mark{width:34px;height:34px;font-size:1.4rem}.brand-tagline{font-size:.75rem;padding-left:10px}.brand-settings{font-size:1.4rem}.hero-photo,.hero-photo-content{min-height:225px}.hero-photo-content{padding:18px;justify-content:flex-end}.hero-photo .hero-greeting{font-size:1.7rem}.hero-photo .hero-season{font-size:.85rem}.home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.shortcut{min-height:125px;padding:10px 8px;border-radius:15px}.shortcut>span{font-size:1.8rem}.shortcut strong{font-size:.83rem}.shortcut small{font-size:.67rem}.shortcut b{width:22px;height:22px;right:7px;bottom:7px}.home-feature-grid{grid-template-columns:1fr;gap:12px}.feature-body{height:220px}.feature-heading{height:49px;padding:0 13px}.feature-heading strong{font-size:1.05rem}.feature-heading em{font-size:.73rem}.weather-summary{grid-template-columns:1fr;gap:7px}.weather-chip{min-height:62px;padding:9px 12px}.week-list{grid-template-columns:1fr}.section-heading{margin-top:18px}}
+  </style>
+
+</head>
+<body class="home-page">
+  <header class="brand-bar">
+    <a class="brand" href="index.html" aria-label="Nature et Photo, accueil"><span class="brand-mark">◉</span><span>Nature &amp; Photo</span></a>
+    <span class="brand-tagline">Mon carnet naturaliste</span>
+    <a class="brand-settings" href="parametres.html" aria-label="Paramètres">⚙</a>
+  </header>
+
+  <section class="hero-photo" aria-label="Bienvenue dans votre carnet naturaliste">
     <div class="hero-photo-bg" id="heroPhotoBg"></div>
     <div class="hero-photo-content">
       <div class="hero-date" id="heroDate">—</div>
-      <div class="hero-greeting">Bonjour,<br>bonne sortie !</div>
-      <div class="hero-season" id="heroSeason">—</div>
-    </div>
-  </header>
-
-  <section class="weather-block" id="weatherBlock">
-    <div class="sun-card">
-      <div class="sun-title">SOLEIL · <span id="dayLength">—</span></div>
-      <div class="sun-times">
-        <div class="sun-time-item"><span class="sun-time-value" id="sunFirstLight">—</span><span class="sun-time-label">Première<br>lueur</span></div>
-        <div class="sun-time-item"><span class="sun-time-value" id="sunRise">—</span><span class="sun-time-label">Lever</span></div>
-        <div class="sun-time-item"><span class="sun-time-value" id="sunSet">—</span><span class="sun-time-label">Coucher</span></div>
-        <div class="sun-time-item"><span class="sun-time-value" id="sunLastLight">—</span><span class="sun-time-label">Dernière<br>lueur</span></div>
-      </div>
-      <div class="sun-bar" aria-hidden="true">
-        <div class="sun-bar-track">
-          <div class="sun-bar-night"></div>
-          <div class="sun-bar-dawn"></div>
-          <div class="sun-bar-day"></div>
-          <div class="sun-bar-dusk"></div>
-          <div class="sun-bar-night"></div>
-        </div>
-        <div class="sun-bar-now" id="sunBarNow"></div>
-      </div>
-    </div>
-
-    <div class="day-weather" id="dayWeather">
-      <div class="day-weather-title">Conditions de la journée</div>
-      <div class="day-weather-main" id="dayWeatherMain">Chargement…</div>
-      <div class="day-weather-grid">
-        <div class="dw-item"><span class="dw-label">Temp.</span><span class="dw-value" id="dayTemp">—</span></div>
-        <div class="dw-item"><span class="dw-label">Vent max</span><span class="dw-value" id="dayWind">—</span></div>
-        <div class="dw-item"><span class="dw-label">Pluie</span><span class="dw-value" id="dayRain">—</span></div>
-        <div class="dw-item"><span class="dw-label">Nuages</span><span class="dw-value" id="dayClouds">—</span></div>
-      </div>
-      <div class="day-weather-advice" id="dayAdvice"></div>
-    </div>
-
-    <div class="weather-mini-row">
-      <div class="weather-half">
-        <div class="weather-label">🌡️ Maintenant</div>
-        <div class="weather-value" id="weatherTemp">—</div>
-        <div class="weather-sub" id="weatherDesc">—</div>
-      </div>
-      <div class="weather-half">
-        <div class="weather-label">💨 Vent</div>
-        <div class="weather-value" id="weatherWind">—</div>
-        <div class="weather-sub" id="weatherWindDir">—</div>
-        <div class="weather-sub" id="weatherPlace"></div>
-      </div>
-      <div class="weather-half">
-        <div class="weather-label">🌙 Lune</div>
-        <div class="weather-value" id="moonPhase">—</div>
-        <div class="weather-sub" id="moonSub">—</div>
-      </div>
+      <div class="hero-greeting">Observer · Explorer · Photographier</div>
+      <div class="hero-season" id="heroSeason">Votre carnet de terrain, au fil des saisons</div>
     </div>
   </section>
 
-  <h2 class="section-title">🌿 Dans la nature cette semaine</h2>
-  <div class="week-list" id="weekList">
-    <div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Chargement des espèces actives…</div>
-  </div>
-  <a class="btn-week" href="activite.html">Voir ma semaine →</a>
+  <nav class="home-shortcuts" aria-label="Accès rapides">
+    <a class="shortcut" href="spots.html"><span>🗺️</span><strong>Carte</strong><small>Vos points et vos lieux</small><b>›</b></a>
+    <a class="shortcut" href="naturalist.html"><span>🐾</span><strong>Naturaliste</strong><small>Espèces et observations</small><b>›</b></a>
+    <a class="shortcut" href="phenologie.html"><span>🌱</span><strong>Phénologie</strong><small>Le calendrier de la nature</small><b>›</b></a>
+    <a class="shortcut" href="pieges.html"><span>📷</span><strong>Caméras</strong><small>Pièges photo et relevés</small><b>›</b></a>
+    <a class="shortcut" href="spots.html"><span>🔭</span><strong>Spots</strong><small>À découvrir ou travailler</small><b>›</b></a>
+    <a class="shortcut" href="journal.html"><span>📓</span><strong>Journal</strong><small>Mes notes et sorties</small><b>›</b></a>
+  </nav>
 
-  <h2 class="section-title">🧭 Mes outils</h2>
-  <div class="tools-grid">
-    <a class="tool-card" href="naturalist.html"><span class="tool-icon">🐾</span><span class="tool-name">Naturalist</span><span class="tool-desc">Faune, plantes, oiseaux</span></a>
-    <a class="tool-card" href="spots.html"><span class="tool-icon">⭐</span><span class="tool-name">Mes spots</span><span class="tool-desc">Affûts & coins secrets</span></a>
-    <a class="tool-card" href="suivis.html"><span class="tool-icon">🧵</span><span class="tool-name">Suivis</span><span class="tool-desc">Historique des lieux et étapes</span></a>
-    <a class="tool-card" href="journal.html"><span class="tool-icon">📓</span><span class="tool-name">Journal</span><span class="tool-desc">Sorties & notes</span></a>
-    <a class="tool-card" href="phenologie.html"><span class="tool-icon">🌱</span><span class="tool-name">Phénologie</span><span class="tool-desc">Repères saisonniers par espèce</span></a>
-    <a class="tool-card" href="calendrier.html"><span class="tool-icon">📅</span><span class="tool-name">Calendrier</span><span class="tool-desc">Mois par espèce</span></a>
-    <a class="tool-card" href="activite.html"><span class="tool-icon">🌿</span><span class="tool-name">En activité</span><span class="tool-desc">Espèces du moment</span></a>
-    <a class="tool-card" href="gpx.html"><span class="tool-icon">🥾</span><span class="tool-name">Traces GPS (GPX)</span><span class="tool-desc">Importer parcours et repères</span></a>
-    <a class="tool-card" href="vent.html"><span class="tool-icon">💨</span><span class="tool-name">Vent & Affût</span><span class="tool-desc">Direction & conseil</span></a>
-    <a class="tool-card" href="pieges.html"><span class="tool-icon">📷</span><span class="tool-name">Pièges photo</span><span class="tool-desc">Relevés & observations</span></a>
-    <a class="tool-card" href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/"><span class="tool-icon">🌤️</span><span class="tool-name">PhotoMétéo</span><span class="tool-desc">Lumière & créneau</span></a>
-    <a class="tool-card" href="parametres.html"><span class="tool-icon">⚙️</span><span class="tool-name">Paramètres</span><span class="tool-desc">Données & compte</span></a>
-    <a class="tool-card" href="tuto.html"><span class="tool-icon">📖</span><span class="tool-name">Tuto</span><span class="tool-desc">Guide & aide</span></a>
-  </div>
+  <section class="home-feature-grid">
+    <a class="feature-panel map-panel" href="spots.html">
+      <div class="feature-heading"><span>▱</span><strong>Ma carte</strong><em>Voir mes lieux&nbsp; ›</em></div>
+      <div class="feature-body map-preview"><div class="map-symbol">🗺️</div><div class="map-copy"><strong>Vos lieux de terrain</strong><span>Retrouvez les spots que vous avez enregistrés, leurs informations et leurs repères.</span><b>Ouvrir mes spots&nbsp; →</b></div></div>
+    </a>
+    <a class="feature-panel phenology-panel" href="phenologie.html">
+      <div class="feature-heading"><span>🌿</span><strong>Phénologie</strong><em>Voir le calendrier&nbsp; ›</em></div>
+      <div class="feature-body phenology-preview"><div class="phenology-photo"></div><div class="phenology-caption"><strong>Le rythme des saisons</strong><span id="phenologyMonth">Calendrier et stades par espèce</span><b>Consulter la phénologie&nbsp; →</b></div></div>
+    </a>
+  </section>
 
-  <p class="offline-note">📲 Ajoutez ce site à votre écran d'accueil pour l'utiliser même sans réseau.</p>
+  <section class="weather-summary" aria-label="Conditions météo">
+    <div class="weather-chip warning-chip"><span>⚠️</span><div><strong>Conditions du jour</strong><small id="dayWeatherMain">Chargement de la météo…</small></div><a href="vent.html" aria-label="Voir les conditions de vent">›</a></div>
+    <div class="weather-chip wind-chip"><span>💨</span><div><strong>Vent</strong><small id="weatherWind">—</small></div><a href="vent.html" aria-label="Voir vent et affût">›</a></div>
+    <div class="weather-chip photo-chip"><span>☀️</span><div><strong>Météo photo</strong><small id="dayAdvice">Conseils selon les conditions</small></div><a href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/" aria-label="Ouvrir PhotoMétéo">›</a></div>
+  </section>
+
+  <details class="weather-details">
+    <summary>Détails météo, soleil et lune</summary>
+    <section class="weather-block" id="weatherBlock">
+      <div class="sun-card"><div class="sun-title">SOLEIL · <span id="dayLength">—</span></div><div class="sun-times">
+        <div class="sun-time-item"><span class="sun-time-value" id="sunFirstLight">—</span><span class="sun-time-label">Première lueur</span></div><div class="sun-time-item"><span class="sun-time-value" id="sunRise">—</span><span class="sun-time-label">Lever</span></div><div class="sun-time-item"><span class="sun-time-value" id="sunSet">—</span><span class="sun-time-label">Coucher</span></div><div class="sun-time-item"><span class="sun-time-value" id="sunLastLight">—</span><span class="sun-time-label">Dernière lueur</span></div></div><div class="sun-bar"><div class="sun-bar-track"><div class="sun-bar-night"></div><div class="sun-bar-dawn"></div><div class="sun-bar-day"></div><div class="sun-bar-dusk"></div><div class="sun-bar-night"></div></div><div class="sun-bar-now" id="sunBarNow"></div></div></div>
+      <div class="day-weather"><div class="day-weather-title">Conditions de la journée</div><div class="day-weather-main" id="dayWeatherMainDetail">Données météo</div><div class="day-weather-grid"><div class="dw-item"><span class="dw-label">Temp.</span><span class="dw-value" id="dayTemp">—</span></div><div class="dw-item"><span class="dw-label">Vent max</span><span class="dw-value" id="dayWind">—</span></div><div class="dw-item"><span class="dw-label">Pluie</span><span class="dw-value" id="dayRain">—</span></div><div class="dw-item"><span class="dw-label">Nuages</span><span class="dw-value" id="dayClouds">—</span></div></div></div>
+      <div class="weather-mini-row"><div class="weather-half"><div class="weather-label">🌡️ Maintenant</div><div class="weather-value" id="weatherTemp">—</div><div class="weather-sub" id="weatherDesc">—</div></div><div class="weather-half"><div class="weather-label">💨 Vent</div><div class="weather-value" id="weatherWindDetail">—</div><div class="weather-sub" id="weatherWindDir">—</div><div class="weather-sub" id="weatherPlace"></div></div><div class="weather-half"><div class="weather-label">🌙 Lune</div><div class="weather-value" id="moonPhase">—</div><div class="weather-sub" id="moonSub">—</div></div></div>
+    </section>
+  </details>
+
+  <section class="week-section"><div class="section-heading"><h2>Dans la nature cette semaine</h2><a href="activite.html">Voir tout&nbsp; ›</a></div><div class="week-list" id="weekList"><div class="week-item" style="justify-content:center">Chargement des espèces actives…</div></div></section>
+  <p class="offline-note">📲 Ajoutez Nature &amp; Photo à votre écran d’accueil pour l’utiliser même sans réseau.</p>
 
   <script src="shared.js"></script>
   <script src="photo-store.js"></script>
@@ -295,8 +274,9 @@
           cur.weather_code !== undefined ? weatherCodeToText(cur.weather_code) : "—";
         const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
         const wd = cur.wind_direction_10m !== undefined ? dirs[Math.round(cur.wind_direction_10m / 22.5) % 16] : "—";
-        document.getElementById("weatherWind").textContent =
+        document.getElementById("weatherWindDetail").textContent =
           cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m} km/h` : "—";
+        document.getElementById("weatherWind").textContent = cur.wind_speed_10m !== undefined ? `${cur.wind_speed_10m} km/h` : "Vent indisponible";
         document.getElementById("weatherWindDir").textContent = `Vent du ${wd}`;
         document.getElementById("weatherPlace").textContent = cur.wind_direction_10m !== undefined
           ? `Placez-vous côté ${dirs[Math.round((cur.wind_direction_10m + 180) % 360 / 22.5) % 16]} du sujet` : "";
@@ -322,6 +302,7 @@
         const rain = daily.precipitation_sum?.[0];
         const windMax = daily.wind_speed_10m_max?.[0];
 
+        document.getElementById("dayWeatherMainDetail").textContent = weatherCodeToText(code);
         document.getElementById("dayWeatherMain").textContent = weatherCodeToText(code);
         document.getElementById("dayTemp").textContent =
           (tMin !== undefined && tMax !== undefined) ? `${Math.round(tMin)}° / ${Math.round(tMax)}°` : "—";
@@ -334,6 +315,7 @@
 
         document.getElementById("dayAdvice").textContent =
           adviceForConditions({ code, wind: windMax || cur.wind_speed_10m || 0 });
+
       } catch (e) {
         document.getElementById("weatherDesc").textContent = "Météo indisponible.";
         document.getElementById("dayWeatherMain").textContent = "Météo indisponible.";
