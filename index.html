@@ -8,7 +8,6 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     .hero-photo {
       position: relative;
@@ -176,6 +175,23 @@
     @media(max-width:850px){.home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}.shortcut{min-height:140px}}
     @media(max-width:600px){.home-shortcuts{gap:8px}.shortcut{min-height:132px}.shortcut>span{width:46px;height:46px;border-radius:14px;font-size:1.7rem}.shortcut small{max-width:100%}.map-overlay{font-size:.7rem}.phenology-months span{font-size:.48rem;padding:3px 0}.home-page .brand-tagline{font-size:.68rem}}
 
+
+    /* V4 — panneau Ma semaine à la place de la carte */
+    .week-preview{height:260px;padding:13px 14px 11px;background:linear-gradient(145deg,#f8f6ec,#e9eddf);display:flex;flex-direction:column;gap:8px}
+    .week-preview-intro{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#294a38}
+    .week-preview-kicker{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#718174;font-weight:750}
+    .week-preview-intro strong{font-family:Georgia,serif;font-size:.95rem;color:#315d42;white-space:nowrap}
+    .week-preview .week-list{display:grid;grid-template-columns:1fr;gap:7px;min-height:0;flex:1;overflow:hidden}
+    .week-preview .week-item{min-height:0;padding:7px 9px;gap:9px;border-radius:12px;box-shadow:0 2px 7px #20352c0c;border:1px solid #e8e4d8}
+    .week-preview .week-photo{width:43px;height:43px;border-radius:9px}
+    .week-preview .week-icon{font-size:1.45rem;width:43px;text-align:center}
+    .week-preview .week-name{font-size:.86rem;line-height:1.2}
+    .week-preview .week-desc{font-size:.7rem;margin-top:2px}
+    .week-preview .week-credit{display:none}
+    .week-preview .week-arrow{font-size:1.25rem}
+    .week-empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#68776b;font-size:.83rem;line-height:1.45;background:#fffdf6;border:1px dashed #cbd4c5;border-radius:13px;min-height:92px}
+    .week-preview-foot{font-size:.65rem;color:#7a877b;text-align:right;padding-top:2px;border-top:1px solid #dfe4d8}
+    @media(max-width:600px){.week-preview{height:220px;padding:10px}.week-preview-intro{align-items:center}.week-preview .week-item{padding:6px 8px}.week-preview .week-photo{width:38px;height:38px}.week-preview .week-icon{width:38px}}
   </style>
 
 </head>
@@ -205,9 +221,13 @@
   </nav>
 
   <section class="home-feature-grid">
-    <a class="feature-panel map-panel" href="spots.html">
-      <div class="feature-heading"><span>▱</span><strong>Ma carte</strong><em>Voir mes lieux&nbsp; ›</em></div>
-      <div class="feature-body map-preview"><div id="homeMap" aria-label="Aperçu de vos spots enregistrés"></div><div class="map-overlay"><span>📍 <strong id="homeSpotCount">0 spot</strong> enregistré</span><span id="homeMapHint">Vos lieux apparaîtront ici</span></div></div>
+    <a class="feature-panel week-panel" href="activite.html">
+      <div class="feature-heading"><span>🗓️</span><strong>Ma semaine</strong><em>Voir les espèces&nbsp; ›</em></div>
+      <div class="feature-body week-preview">
+        <div class="week-preview-intro"><span class="week-preview-kicker">À observer en ce moment</span><strong id="weekPeriod">Cette semaine</strong></div>
+        <div class="week-list" id="weekList"><div class="week-empty">Recherche des espèces actives autour de vous…</div></div>
+        <div class="week-preview-foot">Selon les observations locales · iNaturalist</div>
+      </div>
     </a>
     <a class="feature-panel phenology-panel" href="phenologie.html">
       <div class="feature-heading"><span>🌿</span><strong>Phénologie</strong><em>Voir le calendrier&nbsp; ›</em></div>
@@ -231,10 +251,8 @@
     </section>
   </details>
 
-  <section class="week-section"><div class="section-heading"><h2>Dans la nature cette semaine</h2><a href="activite.html">Voir tout&nbsp; ›</a></div><div class="week-list" id="weekList"><div class="week-item" style="justify-content:center">Chargement des espèces actives…</div></div></section>
   <p class="offline-note">📲 Ajoutez Nature &amp; Photo à votre écran d’accueil pour l’utiliser même sans réseau.</p>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="shared.js"></script>
   <script src="phenologie-data.js"></script>
   <script src="photo-store.js"></script>
@@ -253,25 +271,13 @@
       document.getElementById("phenologyMonth").textContent = pick.length ? pick.map(x => x.name).join(" · ") : "Consultez le calendrier naturaliste";
       document.getElementById("phenologyMonths").innerHTML = monthNames.map((m, i) => `<span class="${i + 1 === month ? 'current' : ''}">${m}</span>`).join("");
 
-      const spots = (window.SHARED && typeof SHARED.getSpots === "function") ? SHARED.getSpots() : [];
-      const count = document.getElementById("homeSpotCount");
-      count.textContent = `${spots.length} ${spots.length > 1 ? 'spots' : 'spot'}`;
-      document.getElementById("homeMapHint").textContent = spots.length ? "Vos points enregistrés" : "Ajoutez un lieu pour le voir ici";
-      const mapEl = document.getElementById("homeMap");
-      if (!window.L || !mapEl) return;
-      const valid = spots.filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)));
-      const map = L.map(mapEl, { zoomControl: false, scrollWheelZoom: false, dragging: true }).setView([46.6, 2.4], 5);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
-      L.DomEvent.disableClickPropagation(mapEl);
-      if (valid.length) {
-        const bounds = [];
-        valid.forEach(spot => {
-          const point = [Number(spot.lat), Number(spot.lng)]; bounds.push(point);
-          L.marker(point).addTo(map).bindPopup(SHARED.escapeHtml(spot.name || "Sans nom"));
-        });
-        if (valid.length === 1) map.setView(bounds[0], 10); else map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11 });
-      }
-      setTimeout(() => map.invalidateSize(), 180);
+      const now = new Date();
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const fmt = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+      document.getElementById("weekPeriod").textContent = `${fmt(monday)} – ${fmt(sunday)}`;
     })();
 
     (function initHeader() {
@@ -448,7 +454,10 @@
       const weekList = document.getElementById("weekList");
       try {
         const coords = await getCoords();
-        if (!coords) return;
+        if (!coords) {
+          weekList.innerHTML = '<div class="week-empty">Activez la localisation pour découvrir les espèces observées près de vous.</div>';
+          return;
+        }
         const { latitude, longitude } = coords;
         const month = new Date().getMonth() + 1;
         const params = new URLSearchParams({
@@ -462,7 +471,7 @@
         const data = await res.json();
         const results = data.results || [];
         if (results.length === 0) {
-          weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Aucune espèce active dans ce secteur en ce moment.</div>';
+          weekList.innerHTML = '<div class="week-empty">Pas encore d’observation locale pour cette période.</div>';
           return;
         }
         weekList.innerHTML = "";
@@ -500,7 +509,7 @@
           weekList.appendChild(a);
         });
       } catch (e) {
-        weekList.innerHTML = '<div class="week-item" style="justify-content:center;color:#6a8a6a;font-size:0.9rem;">Espèces indisponibles pour le moment.</div>';
+        weekList.innerHTML = '<div class="week-empty">Les observations locales sont momentanément indisponibles.</div>';
       }
     })();
 
