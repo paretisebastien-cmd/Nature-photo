@@ -11,6 +11,50 @@
         "&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/" + fmt,
         { maxZoom: 19, maxNativeZoom: 18, attribution: "© IGN" });
     };
+    // Boussole commune : chaque carte Leaflet peut suivre le cap du téléphone.
+    var compassState = { enabled: false, heading: 0, listening: false, maps: [] };
+    function applyHeading() {
+      compassState.maps.forEach(function (map) {
+        if (!map || !map.getContainer || !map.getContainer().isConnected) return;
+        ["tilePane", "overlayPane", "shadowPane", "markerPane"].forEach(function (name) {
+          var pane = map.getPane(name);
+          if (pane) {
+            pane.style.transformOrigin = "50% 50%";
+            pane.style.transform = compassState.enabled ? "rotate(" + (-compassState.heading) + "deg)" : "";
+            pane.style.transition = "transform .12s linear";
+          }
+        });
+        var btn = map._compassButton;
+        if (btn) {
+          btn.textContent = compassState.enabled ? "🧭 Boussole active" : "🧭 Activer la boussole";
+          btn.setAttribute("aria-pressed", compassState.enabled ? "true" : "false");
+        }
+      });
+    }
+    function onOrientation(e) {
+      var h = null;
+      if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+      else if (typeof e.alpha === "number") h = (360 - e.alpha + (screen.orientation && screen.orientation.angle || 0)) % 360;
+      if (h === null || !isFinite(h)) return;
+      compassState.heading = h;
+      applyHeading();
+    }
+    function enableCompass() {
+      var permission = Promise.resolve("granted");
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
+        try { permission = DeviceOrientationEvent.requestPermission(); } catch (e) { permission = Promise.resolve("denied"); }
+      }
+      permission.then(function (result) {
+        if (result !== "granted") { alert("Autorisez l’accès aux mouvements/orientations dans votre navigateur pour utiliser la boussole."); return; }
+        if (!compassState.listening) {
+          window.addEventListener("deviceorientation", onOrientation, true);
+          window.addEventListener("deviceorientationabsolute", onOrientation, true);
+          compassState.listening = true;
+        }
+        compassState.enabled = true;
+        applyHeading();
+      }).catch(function () { alert("La boussole n’est pas accessible. Vérifiez les autorisations du navigateur et utilisez une page HTTPS."); });
+    }
     L.Map.addInitHook(function () {
       var map = this, ctl = L.control.layers({ "Carte IGN": ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "png"),
         "Satellite": ign("ORTHOIMAGERY.ORTHOPHOTOS", "jpeg") }).addTo(map);
@@ -18,6 +62,26 @@
         if (e.layer instanceof L.TileLayer && /openstreetmap/.test(e.layer._url)) ctl.addBaseLayer(e.layer, "Plan OSM");
         else map.once("layeradd", add);
       });
+      compassState.maps.push(map);
+      var CompassControl = L.Control.extend({
+        options: { position: "topleft" },
+        onAdd: function () {
+          var box = L.DomUtil.create("div", "leaflet-bar leaflet-compass-control");
+          var button = L.DomUtil.create("button", "", box);
+          button.type = "button"; button.textContent = "🧭 Activer la boussole";
+          button.setAttribute("aria-label", "Activer ou désactiver l’orientation de la carte avec la boussole du téléphone");
+          button.style.cssText = "padding:7px 9px;border:0;background:#fff;color:#245b35;font-weight:700;white-space:nowrap;font-size:12px;cursor:pointer";
+          map._compassButton = button;
+          L.DomEvent.disableClickPropagation(box);
+          L.DomEvent.on(button, "click", function () {
+            if (compassState.enabled) { compassState.enabled = false; applyHeading(); }
+            else enableCompass();
+          });
+          return box;
+        }
+      });
+      new CompassControl().addTo(map);
+      map.on("unload", function () { compassState.maps = compassState.maps.filter(function (m) { return m !== map; }); });
     });
   }
 
