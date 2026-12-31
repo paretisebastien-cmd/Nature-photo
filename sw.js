@@ -1,5 +1,5 @@
 // sw.js — service worker pour Nature & Photo
-const CACHE_NAME = "nature-photo-v34-gpx";
+const CACHE_NAME = "nature-photo-v-next";
 
 const MAP_CACHE = "nature-photo-cartes";
 const CORE_ASSETS = [
