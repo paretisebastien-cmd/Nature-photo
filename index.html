@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     .hero-photo {
       position: relative;
@@ -192,6 +193,50 @@
     .week-empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#68776b;font-size:.83rem;line-height:1.45;background:#fffdf6;border:1px dashed #cbd4c5;border-radius:13px;min-height:92px}
     .week-preview-foot{font-size:.65rem;color:#7a877b;text-align:right;padding-top:2px;border-top:1px solid #dfe4d8}
     @media(max-width:600px){.week-preview{height:220px;padding:10px}.week-preview-intro{align-items:center}.week-preview .week-item{padding:6px 8px}.week-preview .week-photo{width:38px;height:38px}.week-preview .week-icon{width:38px}}
+
+    /* V5 — composition plus proche de la maquette, avec la carte en pied de page */
+    .home-page{max-width:1280px;padding:12px 14px 108px;background:linear-gradient(180deg,#f3f0e5 0%,#ebe8da 100%)}
+    .brand-bar{height:72px;border-radius:25px;padding:0 25px;box-shadow:0 8px 25px #123d3024}
+    .brand-mark{width:48px;height:48px;font-size:2rem}
+    .hero-photo{min-height:300px;border-radius:26px;margin-bottom:18px}
+    .hero-photo-content{min-height:300px;padding:38px 42px}
+    .hero-photo .hero-greeting{font-size:clamp(2rem,4vw,3.35rem);max-width:680px}
+    .hero-photo .hero-season{font-size:1.08rem;letter-spacing:.01em}
+    .home-shortcuts{gap:11px;margin-bottom:20px}
+    .shortcut{min-height:164px;padding:16px 14px 14px;border-radius:21px;background:linear-gradient(155deg,#fffdf7,#f7f1e5);box-shadow:0 7px 19px #263e2e12}
+    .shortcut>span{width:64px;height:64px;border-radius:20px;background:linear-gradient(145deg,#edf2df,#e3ead6);font-size:2.35rem;margin-bottom:7px}
+    .shortcut strong{font-size:1.12rem}
+    .shortcut small{font-size:.82rem;max-width:95%}
+    .home-feature-grid{gap:18px;margin-bottom:18px}
+    .feature-panel{border-radius:24px;box-shadow:0 8px 24px #1e3d2c19}
+    .feature-heading{height:58px;padding:0 20px}
+    .feature-heading strong{font-size:1.25rem}
+    .week-preview{height:280px;padding:15px 16px 12px;background:linear-gradient(145deg,#f8f6ec,#e7ecdf)}
+    .week-preview .week-list{gap:8px}
+    .week-preview .week-item{min-height:0;padding:9px 11px;border-radius:14px;background:#fffdf7;box-shadow:0 3px 9px #20352c0d}
+    .week-preview .week-photo,.week-preview .week-icon{width:49px;height:49px;border-radius:12px}
+    .week-preview .week-icon{display:grid;place-items:center;background:#edf2df}
+    .week-preview .week-name{font-size:.94rem}
+    .week-preview .week-desc{font-size:.74rem;color:#68756b}
+    .phenology-preview{height:280px}
+    .phenology-photo{height:62%;background-position:center 42%}
+    .phenology-caption{padding:14px 18px 15px}
+    .phenology-caption strong{font-size:1.12rem}
+    .phenology-months{gap:4px;margin:11px 0 7px}
+    .phenology-months span{font-size:.62rem;padding:5px 0}
+    .weather-summary{gap:12px;margin:0 0 16px}
+    .weather-chip{min-height:82px;border-radius:19px;padding:13px 17px;background:linear-gradient(145deg,#fffdf7,#f8f1e5)}
+    .home-map-section{position:relative;margin:18px 0 22px;overflow:hidden;border:1px solid #ded9ca;border-radius:24px;background:#fffaf0;box-shadow:0 8px 24px #1e3d2c18}
+    .home-map-heading{height:58px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(100deg,#123d30,#20533e);color:#fff;text-decoration:none}
+    .home-map-title{font-size:1.24rem;font-weight:800;display:flex;align-items:center;gap:12px}
+    .home-map-title span{font-size:1.8rem}
+    .home-map-heading>span:last-child{font-size:.88rem;color:#e5eee7}
+    #homeMap{position:relative;inset:auto;z-index:0;height:340px;width:100%;background:#dce7d0}
+    .home-map-foot{height:48px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;color:#506657;font-size:.82rem}
+    .home-map-foot a{color:#315d42;text-decoration:none;font-weight:750}
+    .week-empty{background:#fffdf7}
+    @media(max-width:850px){.hero-photo,.hero-photo-content{min-height:260px}.home-feature-grid{gap:12px}}
+    @media(max-width:600px){.home-page{padding:8px 8px 100px}.brand-bar{height:58px;padding:0 12px}.brand-mark{width:36px;height:36px}.hero-photo,.hero-photo-content{min-height:225px}.hero-photo-content{padding:19px}.home-shortcuts{gap:8px}.shortcut{min-height:132px;padding:10px 8px}.shortcut>span{width:48px;height:48px;font-size:1.75rem;margin-bottom:3px}.shortcut strong{font-size:.86rem}.shortcut small{font-size:.68rem}.home-feature-grid{grid-template-columns:1fr;gap:12px}.week-preview,.phenology-preview{height:250px}.weather-summary{grid-template-columns:1fr;gap:8px}#homeMap{height:280px}.home-map-heading{height:52px;padding:0 13px}.home-map-title{font-size:1.08rem}.home-map-heading>span:last-child{font-size:.73rem}.home-map-foot{padding:0 12px;font-size:.73rem}}
   </style>
 
 </head>
@@ -251,6 +296,12 @@
     </section>
   </details>
 
+  <section class="home-map-section" aria-label="Carte de mes spots">
+    <a class="home-map-heading" href="spots.html"><span class="home-map-title"><span>⌖</span> Ma carte</span><span>Voir tous mes spots&nbsp; ›</span></a>
+    <div id="homeMap" role="img" aria-label="Carte de vos spots enregistrés"></div>
+    <div class="home-map-foot"><span>📍 <strong id="homeSpotCount">0 spot</strong> enregistré</span><a href="spots.html">Gérer mes lieux&nbsp; →</a></div>
+  </section>
+
   <p class="offline-note">📲 Ajoutez Nature &amp; Photo à votre écran d’accueil pour l’utiliser même sans réseau.</p>
 
   <script src="shared.js"></script>
@@ -258,6 +309,7 @@
   <script src="photo-store.js"></script>
   <script src="supabase-config.js"></script>
   <script src="supabase-sync.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
 
     (function initHomePreviews() {
@@ -452,65 +504,72 @@
 
     (async function initWeekSpecies() {
       const weekList = document.getElementById("weekList");
-      try {
-        const coords = await getCoords();
-        if (!coords) {
-          weekList.innerHTML = '<div class="week-empty">Activez la localisation pour découvrir les espèces observées près de vous.</div>';
-          return;
-        }
-        const { latitude, longitude } = coords;
-        const month = new Date().getMonth() + 1;
-        const params = new URLSearchParams({
-          lat: latitude.toFixed(4), lng: longitude.toFixed(4),
-          radius: 25, month: month,
-          per_page: 3, order_by: "observations_count",
-          locale: "fr", quality_grade: "research"
-        });
-        const res = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?${params.toString()}`);
-        if (!res.ok) throw new Error("iNaturalist indisponible");
-        const data = await res.json();
-        const results = data.results || [];
-        if (results.length === 0) {
-          weekList.innerHTML = '<div class="week-empty">Pas encore d’observation locale pour cette période.</div>';
+      const month = new Date().getMonth() + 1;
+      const fallbackSpecies = ((window.PHENOLOGY_DATA && window.PHENOLOGY_DATA.species) || [])
+        .filter(x => Array.isArray(x.months) && x.months.includes(month)).slice(0, 3);
+      function renderFallback(message) {
+        if (!fallbackSpecies.length) {
+          weekList.innerHTML = `<div class="week-empty">${message || "Les espèces du moment seront affichées ici dès que les données seront disponibles."}</div>`;
           return;
         }
         weekList.innerHTML = "";
-        results.slice(0, 3).forEach((item) => {
-          const taxon = item.taxon;
-          const name = taxon.preferred_common_name || taxon.name || "Espèce";
-          const count = item.count || 0;
-          const icon = taxon.iconic_taxon_name === "Aves" ? "🐦"
-            : taxon.iconic_taxon_name === "Mammalia" ? "🦌"
-            : taxon.iconic_taxon_name === "Plantae" ? "🌿"
-            : taxon.iconic_taxon_name === "Insecta" ? "🦋"
-            : "🌱";
-          const desc = `${count} observation(s) ce mois-ci`;
-          const photo = taxon.default_photo;
-          const photoUrl = photo && photo.square_url;
-          const credit = photoUrl ? photo.attribution || "" : "";
+        fallbackSpecies.forEach((sp, i) => {
           const a = document.createElement("a");
           a.className = "week-item";
-          a.href = `naturalist.html?taxon=${taxon.id}&lat=${latitude.toFixed(4)}&lng=${longitude.toFixed(4)}`;
-          a.innerHTML = `
-            ${photoUrl ? '<img class="week-photo" alt="" />' : `<span class="week-icon">${icon}</span>`}
-            <div class="week-info">
-              <div class="week-name">${SHARED.escapeHtml(name)}</div>
-              <div class="week-desc">${SHARED.escapeHtml(desc)}</div>
-              <div class="week-credit">${SHARED.escapeHtml(credit)}</div>
-            </div>
-            <span class="week-arrow">›</span>
-          `;
-          const img = a.querySelector("img");
-          if (img) {
-            img.alt = name;
-            img.onerror = () => { img.outerHTML = `<span class="week-icon">${icon}</span>`; };
-            img.src = photoUrl;
-          }
+          a.href = "phenologie.html";
+          const icon = ["🌱", "🦋", "🐦"][i] || "🌿";
+          a.innerHTML = `<span class="week-icon">${icon}</span><div class="week-info"><div class="week-name">${SHARED.escapeHtml(sp.name || "Espèce de saison")}</div><div class="week-desc">Repère de saison · calendrier naturaliste</div></div><span class="week-arrow">›</span>`;
           weekList.appendChild(a);
         });
-      } catch (e) {
-        weekList.innerHTML = '<div class="week-empty">Les observations locales sont momentanément indisponibles.</div>';
       }
+      try {
+        let coords = await getCoords();
+        if (!coords) {
+          const saved = SHARED.getSpots().find(x => Number.isFinite(Number(x.lat)) && Number.isFinite(Number(x.lng)));
+          if (saved) coords = { latitude: Number(saved.lat), longitude: Number(saved.lng) };
+        }
+        if (!coords) { renderFallback("Localisation non disponible : voici les repères du calendrier de saison."); return; }
+        const params = new URLSearchParams({lat: coords.latitude.toFixed(4), lng: coords.longitude.toFixed(4), radius: 25, per_page: 3, order_by: "observations_count", locale: "fr", quality_grade: "research"});
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 9000);
+        let res;
+        try { res = await fetch(`https://api.inaturalist.org/v1/observations/species_counts?${params}`, {signal: controller.signal}); }
+        finally { clearTimeout(timeout); }
+        if (!res.ok) throw new Error("iNaturalist indisponible");
+        const data = await res.json();
+        const results = (data.results || []).filter(x => x && x.taxon).slice(0, 3);
+        if (!results.length) { renderFallback("Pas d’observation locale récente : voici les repères de saison."); return; }
+        weekList.innerHTML = "";
+        results.forEach(item => {
+          const taxon = item.taxon, name = taxon.preferred_common_name || taxon.name || "Espèce";
+          const icon = taxon.iconic_taxon_name === "Aves" ? "🐦" : taxon.iconic_taxon_name === "Mammalia" ? "🦌" : taxon.iconic_taxon_name === "Plantae" ? "🌿" : taxon.iconic_taxon_name === "Insecta" ? "🦋" : "🌱";
+          const a = document.createElement("a"); a.className = "week-item";
+          a.href = `naturalist.html?taxon=${encodeURIComponent(taxon.id)}&lat=${coords.latitude.toFixed(4)}&lng=${coords.longitude.toFixed(4)}`;
+          const photo = taxon.default_photo && taxon.default_photo.square_url;
+          a.innerHTML = `${photo ? '<img class="week-photo" alt="" />' : `<span class="week-icon">${icon}</span>`}<div class="week-info"><div class="week-name">${SHARED.escapeHtml(name)}</div><div class="week-desc">${Number(item.count || 0)} observation(s) locale(s)</div></div><span class="week-arrow">›</span>`;
+          const img = a.querySelector("img"); if (img) { img.alt = name; img.src = photo; img.onerror = () => { img.outerHTML = `<span class="week-icon">${icon}</span>`; }; }
+          weekList.appendChild(a);
+        });
+      } catch (e) { renderFallback("Observations en ligne indisponibles : voici les repères de saison."); }
+    })();
+
+    (function initHomeMap() {
+      const el = document.getElementById("homeMap");
+      if (!el || !window.L) return;
+      const spots = SHARED.getSpots().filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)));
+      document.getElementById("homeSpotCount").textContent = `${spots.length} spot${spots.length > 1 ? "s" : ""}`;
+      const first = spots[0];
+      const center = first ? [Number(first.lat), Number(first.lng)] : [46.95, 3.2];
+      const map = L.map(el, {scrollWheelZoom:false}).setView(center, first ? 10 : 6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+      const bounds = [];
+      spots.forEach(spot => {
+        const point = [Number(spot.lat), Number(spot.lng)]; bounds.push(point);
+        L.marker(point).addTo(map).bindPopup(SHARED.escapeHtml(spot.name || "Mon spot"));
+      });
+      if (bounds.length > 1) map.fitBounds(bounds, {padding:[28,28], maxZoom:12});
+      if (!spots.length) L.control.scale({imperial:false}).addTo(map);
+      setTimeout(() => map.invalidateSize(), 250);
     })();
 
     if ("serviceWorker" in navigator) {

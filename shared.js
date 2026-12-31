@@ -676,7 +676,9 @@ const SHARED = {
   }
   function build() {
     const list = document.getElementById("weekList");
-    if (!list || !navigator.geolocation) return;
+    // L’accueil possède désormais son propre panneau « Ma semaine » ;
+    // ne pas injecter une seconde section météo dans ce panneau.
+    if (!list || list.closest(".week-preview") || !navigator.geolocation) return;
     const title = list.previousElementSibling;
     const box = document.createElement("section");
     box.innerHTML = `<h2 class="section-title">📸 La semaine pour la photo</h2>
