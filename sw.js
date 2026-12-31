@@ -1,6 +1,7 @@
 // sw.js — service worker pour Nature & Photo
-const CACHE_NAME = "nature-photo-v31";
+const CACHE_NAME = "nature-photo-v32";
 
+const MAP_CACHE = "nature-photo-cartes";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -21,7 +22,10 @@ const CORE_ASSETS = [
   "./photo-store.js",
   "./supabase-config.js",
   "./supabase-sync.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./terrain.js",
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,7 +43,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_NAME && k !== MAP_CACHE).map((k) => caches.delete(k))
       )
     )
   );
@@ -52,14 +56,28 @@ self.addEventListener("fetch", (event) => {
 
   if (req.method !== "GET") return;
 
+  // Tuiles déjà regardées : gardées pour le hors ligne (1500 au plus)
+  if (url.hostname.endsWith("tile.openstreetmap.org") || url.hostname === "data.geopf.fr" || url.hostname === "unpkg.com") {
+    event.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        event.waitUntil(caches.open(MAP_CACHE).then(async (c) => {
+          await c.put(req, copy);
+          const keys = await c.keys();
+          await Promise.all(keys.slice(0, Math.max(0, keys.length - 1500)).map((k) => c.delete(k)));
+        }));
+      }
+      return res;
+    })));
+    return;
+  }
+
   const isExternalApi =
     url.hostname.includes("inaturalist.org") ||
     url.hostname.includes("gbif.org") ||
     url.hostname.includes("ebird.org") ||
     url.hostname.includes("open-meteo.com") ||
-    url.hostname.includes("api-adresse.data.gouv.fr") ||
-    url.hostname.includes("tile.openstreetmap.org") ||
-    url.hostname.includes("unpkg.com");
+    url.hostname.includes("api-adresse.data.gouv.fr");
 
   if (isExternalApi) {
     event.respondWith(

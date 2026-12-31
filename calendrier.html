@@ -605,7 +605,8 @@
     setStatus("Choisissez un lieu (GPS ou ville), un groupe ou une espèce, puis cliquez sur « 🔍 Valider ».");
   </script>
 
-  <script>
+  <script src="terrain.js"></script>
+<script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});

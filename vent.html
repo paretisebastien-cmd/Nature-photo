@@ -61,6 +61,8 @@
     .forecast-item .fi-arrow { display: inline-block; font-size: 1.1rem; margin-top: 4px; transition: transform 0.4s ease; }
     @media (prefers-reduced-motion: reduce) { .wind-arrow, .forecast-item .fi-arrow { transition: none; } }
   </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
   <h1>💨 Vent & Affût</h1>
@@ -349,7 +351,8 @@
     setStatus("Choisissez un lieu (GPS ou ville) puis cliquez sur « 🔍 Valider ».");
   </script>
 
-  <script>
+  <script src="terrain.js"></script>
+<script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
