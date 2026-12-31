@@ -26,8 +26,8 @@
 
     .wind-compass { position: relative; width: min(290px, 100%); aspect-ratio: 1; margin: 22px auto 16px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff 0%, #f6fbf7 62%, #e9f4eb 100%); border: 7px solid #f2f8f3; box-sizing: border-box; box-shadow: 0 0 0 2px #87bc86, 0 12px 28px rgba(31,93,46,.13), inset 0 0 0 1px #d6e9d9; }
     .wind-compass::before { content: ''; position: absolute; inset: 13%; border: 1px dashed #bed8c4; border-radius: 50%; }
-    .wind-compass::after { content: ''; position: absolute; inset: 24%; border-radius: 50%; background: conic-gradient(from 22.5deg, #d4ead9 0 45deg, transparent 45deg 90deg, #d4ead9 90deg 135deg, transparent 135deg 180deg, #d4ead9 180deg 225deg, transparent 225deg 270deg, #d4ead9 270deg 315deg, transparent 315deg); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: .85; pointer-events: none; }
-    .compass-label { position: absolute; font-size: .82rem; font-weight: 800; color: #275b37; z-index: 3; line-height: 1; }
+    .wind-compass::after { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: conic-gradient(from calc(var(--wind-from, 0deg) - 90deg), rgba(190,48,48,.38) 0deg 180deg, rgba(38,132,65,.38) 180deg 360deg); border: 1px solid rgba(45,90,55,.18); pointer-events: none; z-index: 1; }
+    .compass-label { position: absolute; font-size: .82rem; font-weight: 800; color: #275b37; z-index: 4; line-height: 1; }
     .compass-label.n { top: 5%; left: 50%; transform: translateX(-50%); }
     .compass-label.s { bottom: 5%; left: 50%; transform: translateX(-50%); }
     .compass-label.e { right: 5%; top: 50%; transform: translateY(-50%); }
@@ -36,20 +36,19 @@
     .compass-label.se { bottom: 17%; right: 17%; }
     .compass-label.so { bottom: 17%; left: 17%; }
     .compass-label.no { top: 17%; left: 17%; }
-    .wind-arrow { position: absolute; inset: 0; z-index: 4; transform: rotate(0deg); transition: transform .65s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
-    .wind-arrow::before { content: ''; position: absolute; left: calc(50% - 5px); top: 19%; width: 10px; height: 31%; border-radius: 7px; background: linear-gradient(90deg,#174c29,#49b14a); box-shadow: 0 2px 6px rgba(10,70,30,.2); }
-    .wind-arrow::after { content: ''; position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #267c35; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); }
-    .wind-sector { position:absolute; inset:0; z-index:2; pointer-events:none; }
-    .wind-sector::before { content:""; position:absolute; left:50%; top:50%; width:43%; height:43%;
-      transform-origin:0 0; clip-path:polygon(0 0,100% -10%,100% 10%);
-      border-radius:4px; }
-    .wind-sector.avoid::before { background:rgba(190,48,48,.25); transform:rotate(var(--avoid-angle)) skewY(-0deg); }
-    .wind-sector.safe::before { background:rgba(38,132,65,.27); transform:rotate(var(--safe-angle)) skewY(-0deg); }
-    .wind-sector-label { position:absolute; z-index:6; font-size:.72rem; font-weight:800; padding:4px 7px; border-radius:8px; }
-    .wind-sector-label.avoid { top:27%; left:50%; transform:translateX(-50%); color:#8b1a1a; background:#fde8e8; }
-    .wind-sector-label.safe { bottom:25%; left:50%; transform:translateX(-50%); color:#1e6b35; background:#e4f5e8; }
+    .wind-arrow { position: absolute; inset: 0; z-index: 5; transform: rotate(0deg); transition: transform .65s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+    .wind-arrow::before { content: ''; position: absolute; left: calc(50% - 4px); top: 20%; width: 8px; height: 30%; border-radius: 7px; background: linear-gradient(90deg,#174c29,#49b14a); box-shadow: 0 2px 6px rgba(10,70,30,.2); }
+    .wind-arrow::after { content: ''; position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-bottom: 23px solid #267c35; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); }
+    .wind-sector { display:none; }
+    .wind-sector-label { position:absolute; z-index:6; font-size:.68rem; font-weight:800; padding:4px 6px; border-radius:8px; white-space:nowrap; pointer-events:none; transform:translate(-50%,-50%); }
+    .wind-sector-label.avoid { color:#8b1a1a; background:#fde8e8; border:1px solid #e8bcbc; }
+    .wind-sector-label.safe { color:#1e6b35; background:#e4f5e8; border:1px solid #b9dfc2; }
+    .timeline-panel { margin: 14px 0 16px; padding: 12px 14px; border: 1px solid #d6e6d8; border-radius: 12px; background: #f7fbf7; box-sizing: border-box; }
+    .timeline-panel h2 { margin: 0 0 8px; font-size: 1rem; }
     .wind-timeline { display:grid; gap:10px; margin-top:12px; }
-    .wind-timeline input[type=range] { width:100%; accent-color:#28743d; }
+    .wind-timeline input[type=range] { width:100%; height:12px; margin:8px 0; appearance:none; border-radius:999px; background:linear-gradient(to right,#28743d 0 var(--progress,0%),#dce9dd var(--progress,0%) 100%); accent-color:#28743d; cursor:pointer; }
+    .wind-timeline input[type=range]::-webkit-slider-thumb { appearance:none; width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid #28743d; box-shadow:0 1px 5px #0003; }
+    .wind-timeline input[type=range]::-moz-range-thumb { width:15px; height:15px; border-radius:50%; background:#fff; border:3px solid #28743d; box-shadow:0 1px 5px #0003; }
     .wind-hours { display:grid; grid-template-columns:repeat(24,minmax(18px,1fr)); gap:3px; overflow-x:auto; padding-bottom:5px; }
     .wind-hour { min-width:18px; height:42px; border-radius:5px; background:#d9eadc; position:relative; }
     .wind-hour span { position:absolute; bottom:3px; left:0; right:0; text-align:center; font-size:9px; color:#244b2c; }
@@ -109,30 +108,28 @@
       <span class="compass-label e">E</span><span class="compass-label se">SE</span>
       <span class="compass-label s">S</span><span class="compass-label so">SO</span>
       <span class="compass-label o">O</span><span class="compass-label no">NO</span>
-      <div class="wind-sector avoid" id="avoidSector"></div><div class="wind-sector safe" id="safeSector"></div><div class="wind-arrow" id="windArrow"></div><span class="wind-sector-label avoid">⛔ À éviter</span><span class="wind-sector-label safe">📷 Affût conseillé</span>
+      <div class="wind-arrow" id="windArrow"></div><span class="wind-sector-label avoid" id="avoidLabel">⛔ À éviter</span><span class="wind-sector-label safe" id="safeLabel">✓ Affût</span>
       <div class="wind-center" aria-hidden="true">🦊</div>
-      <div class="wind-camera" id="windCamera" aria-hidden="true">📷</div>
+    </div>
+    <div id="timelineCard" class="timeline-panel" style="display:none;">
+      <h2>🕒 Évolution du vent sur 24 h</h2>
+      <div class="wind-timeline">
+        <div class="wind-selected"><span id="timelineTime">—</span><span id="timelineValue">—</span></div>
+        <input id="windHourSlider" type="range" min="0" max="23" value="0" step="1" aria-label="Choisir l'heure du vent">
+        <div class="wind-hours" id="windHours"></div>
+        <small>Faites glisser le curseur ou touchez une heure pour actualiser les zones « à éviter » et « affût conseillé ».</small>
+      </div>
     </div>
     <p class="wind-hint">
-      La flèche pointe vers <em>l'origine</em> du vent (comme une girouette).<br>
-      Votre odeur, elle, part dans la direction <em>opposée</em>.<br>
-      🦊 = le sujet · 📷 = où vous placer.
+      La zone rouge indique le côté d'où vient le vent : votre odeur serait portée vers le sujet.<br>
+      La zone verte indique le côté sous le vent : placez-vous de ce côté.<br>
+      🦊 = votre point / le sujet · la flèche indique la provenance du vent.
     </p>
     <div class="wind-info">
       <div class="wind-speed" id="windSpeed">— km/h</div>
       <div class="wind-dir" id="windDir">—</div>
     </div>
     <div class="advice" id="advice"></div>
-  </div>
-
-  <div class="card" id="timelineCard" style="display:none;">
-    <h2>🕒 Évolution du vent sur 24 h</h2>
-    <div class="wind-timeline">
-      <div class="wind-selected"><span id="timelineTime">—</span><span id="timelineValue">—</span></div>
-      <input id="windHourSlider" type="range" min="0" max="23" value="0" step="1" aria-label="Choisir l'heure du vent">
-      <div class="wind-hours" id="windHours"></div>
-      <small>Faites glisser le curseur ou touchez une heure pour actualiser les zones « à éviter » et « affût conseillé ».</small>
-    </div>
   </div>
 
   <div class="card" id="forecastCard" style="display:none;">
@@ -220,12 +217,6 @@
         const opposite = degToCompass((dir + 180) % 360);
         windDir.textContent = `Vent : ${compass} (${Math.round(dir)}°) · Placez-vous côté ${opposite}`;
         windArrow.style.transform = `rotate(${dir}deg)`;
-        // Appareil photo à l'opposé de l'origine du vent, par rapport au sujet
-        const camera = document.getElementById("windCamera");
-        const angle = (dir + 180) * Math.PI / 180;
-        camera.style.left = `${50 + 27 * Math.sin(angle)}%`;
-        camera.style.top = `${50 - 27 * Math.cos(angle)}%`;
-        camera.style.display = "flex";
         updateWindSectors(dir);
 
         const compassEl = document.getElementById("windCompass");
@@ -256,15 +247,18 @@
     }
 
     function updateWindSectors(direction) {
-      // La zone à éviter est au vent (d'où vient le vent) ; l'affût est sous le vent.
-      const avoid = document.getElementById("avoidSector");
-      const safe = document.getElementById("safeSector");
-      avoid.style.setProperty("--avoid-angle", direction + "deg");
-      safe.style.setProperty("--safe-angle", (direction + 180) + "deg");
-      const camera = document.getElementById("windCamera");
-      const angle = (direction + 180) * Math.PI / 180;
-      camera.style.left = `${50 + 27 * Math.sin(angle)}%`;
-      camera.style.top = `${50 - 27 * Math.cos(angle)}%`;
+      // Le rouge couvre le demi-cercle d'où vient le vent ; le vert le demi-cercle sous le vent.
+      const compassEl = document.getElementById("windCompass");
+      compassEl.style.setProperty("--wind-from", `${direction}deg`);
+      const placeLabel = (id, bearing) => {
+        const rad = bearing * Math.PI / 180;
+        const radius = 30;
+        const el = document.getElementById(id);
+        el.style.left = `${50 + radius * Math.sin(rad)}%`;
+        el.style.top = `${50 - radius * Math.cos(rad)}%`;
+      };
+      placeLabel("avoidLabel", direction);
+      placeLabel("safeLabel", (direction + 180) % 360);
     }
 
     function renderTimeline(data) {
@@ -292,6 +286,8 @@
       const item = hourlyWind[index];
       if (!item) return;
       windHourSlider.value = index;
+      const progress = hourlyWind.length > 1 ? (index / (hourlyWind.length - 1)) * 100 : 0;
+      windHourSlider.style.setProperty("--progress", `${progress}%`);
       const date = new Date(item.time);
       const hour = date.toLocaleTimeString("fr-FR", {hour:"2-digit",minute:"2-digit"});
       const from = degToCompass(item.dir);
