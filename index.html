@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='38' fill='%232d6a2d'/><text x='50%' y='58%' font-size='110' text-anchor='middle' dominant-baseline='middle'>🌿</text></svg>" />
   <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     .hero-photo {
       position: relative;
@@ -137,6 +138,44 @@
     .weather-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.weather-chip{min-height:76px;background:#fffaf0;border:1px solid #e5dfd1;border-radius:18px;display:flex;align-items:center;gap:12px;padding:12px 15px;box-shadow:0 4px 14px #1e3d2c10}.weather-chip>span{font-size:1.8rem}.weather-chip div{display:flex;flex-direction:column;min-width:0;flex:1}.weather-chip strong{font-size:.95rem}.weather-chip small{font-size:.78rem;color:#68756b;line-height:1.25}.weather-chip>a{color:#243d30;font-size:1.6rem;text-decoration:none}.weather-details{margin:0 0 20px}.weather-details summary{cursor:pointer;color:#4b6255;font-size:.88rem;font-weight:650;padding:7px 3px}.weather-details .weather-block{margin-top:8px}.weather-block{background:#fffaf0!important}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}.section-heading h2{font-size:1.12rem}.section-heading a{color:#35634a;text-decoration:none;font-size:.85rem;font-weight:650}.week-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.week-item{margin:0;background:#fffaf0}.offline-note{color:#718076}
     @media(max-width:850px){.home-shortcuts{grid-template-columns:repeat(3,1fr)}.shortcut{min-height:135px}.week-list{grid-template-columns:1fr 1fr}}
     @media(max-width:600px){body.home-page{padding:8px 8px 96px}.brand-bar{height:56px;padding:0 12px;border-radius:17px;gap:10px}.brand-mark{width:34px;height:34px;font-size:1.4rem}.brand-tagline{font-size:.75rem;padding-left:10px}.brand-settings{font-size:1.4rem}.hero-photo,.hero-photo-content{min-height:225px}.hero-photo-content{padding:18px;justify-content:flex-end}.hero-photo .hero-greeting{font-size:1.7rem}.hero-photo .hero-season{font-size:.85rem}.home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.shortcut{min-height:125px;padding:10px 8px;border-radius:15px}.shortcut>span{font-size:1.8rem}.shortcut strong{font-size:.83rem}.shortcut small{font-size:.67rem}.shortcut b{width:22px;height:22px;right:7px;bottom:7px}.home-feature-grid{grid-template-columns:1fr;gap:12px}.feature-body{height:220px}.feature-heading{height:49px;padding:0 13px}.feature-heading strong{font-size:1.05rem}.feature-heading em{font-size:.73rem}.weather-summary{grid-template-columns:1fr;gap:7px}.weather-chip{min-height:62px;padding:9px 12px}.week-list{grid-template-columns:1fr}.section-heading{margin-top:18px}}
+    /* V3 — finition et aperçus réellement reliés aux données */
+    .home-page .brand-bar{position:relative;overflow:hidden;border:1px solid #ffffff18;background:linear-gradient(110deg,#103b2e,#174b39 65%,#20543d)}
+    .home-page .brand-mark{background:linear-gradient(145deg,#b7dc62,#6da83c);box-shadow:inset 0 1px 3px #ffffff80}
+    .home-page .brand-settings{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#ffffff16;font-size:1.45rem;transition:background .2s,transform .2s}
+    .home-page .brand-settings:hover{background:#ffffff2b;transform:rotate(25deg)}
+    .home-page .hero-photo{isolation:isolate}
+    .home-page .hero-photo:after{content:"";position:absolute;inset:0;border:1px solid #ffffff30;border-radius:inherit;pointer-events:none}
+    .home-page .hero-photo-content{align-items:flex-end}
+    .home-page .hero-photo .hero-greeting{font-family:Georgia,serif;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+    .home-shortcuts{gap:12px}
+    .shortcut{min-height:158px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    .shortcut:hover{transform:translateY(-4px);border-color:#9bb89a;box-shadow:0 12px 25px #20352c20}
+    .shortcut>span{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#edf1df;font-size:2rem}
+    .shortcut strong{font-size:1.04rem;letter-spacing:-.02em}
+    .shortcut small{font-size:.78rem;line-height:1.35}
+    .feature-panel{transition:transform .2s ease,box-shadow .2s ease}
+    .feature-panel:hover{transform:translateY(-3px);box-shadow:0 13px 28px #1e3d2c22}
+    .feature-heading{background:linear-gradient(100deg,#123d30,#20533e)}
+    .feature-body.map-preview{display:block;padding:0;background:#dce7d0}
+    #homeMap{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+    .map-overlay{position:absolute;z-index:450;left:13px;right:13px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#fffdf0ed;color:#284637;box-shadow:0 3px 12px #20352c20;font-size:.78rem;backdrop-filter:blur(8px)}
+    .map-overlay span:last-child{color:#66766a;text-align:right}
+    .leaflet-control-attribution{font-size:8px!important}
+    .phenology-photo{height:61%;background-position:center 42%;}
+    .phenology-caption{padding:12px 16px 13px}
+    .phenology-caption strong{font-size:1.04rem;color:#20352c}
+    .phenology-caption>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.2em}
+    .phenology-months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:9px 0 5px}
+    .phenology-months span{font-size:.57rem;text-align:center;padding:4px 0;border-radius:5px;background:#e8eadc;color:#718076}
+    .phenology-months span.current{background:#39745b;color:#fff;font-weight:800;box-shadow:0 2px 6px #39745b40}
+    .weather-chip{transition:transform .18s ease,box-shadow .18s ease}
+    .weather-chip:hover{transform:translateY(-2px);box-shadow:0 8px 18px #1e3d2c18}
+    .home-page .bottom-nav{background:linear-gradient(105deg,#123d30,#1b4c39)!important;border:0!important;border-radius:18px 18px 0 0;box-shadow:0 -5px 22px #123d3025!important}
+    .home-page .bottom-nav a{color:#d9e6db!important}
+    .home-page .bottom-nav a.active{color:#d5ee67!important;background:#ffffff13!important;border-radius:12px}
+    @media(max-width:850px){.home-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}.shortcut{min-height:140px}}
+    @media(max-width:600px){.home-shortcuts{gap:8px}.shortcut{min-height:132px}.shortcut>span{width:46px;height:46px;border-radius:14px;font-size:1.7rem}.shortcut small{max-width:100%}.map-overlay{font-size:.7rem}.phenology-months span{font-size:.48rem;padding:3px 0}.home-page .brand-tagline{font-size:.68rem}}
+
   </style>
 
 </head>
@@ -168,11 +207,11 @@
   <section class="home-feature-grid">
     <a class="feature-panel map-panel" href="spots.html">
       <div class="feature-heading"><span>▱</span><strong>Ma carte</strong><em>Voir mes lieux&nbsp; ›</em></div>
-      <div class="feature-body map-preview"><div class="map-symbol">🗺️</div><div class="map-copy"><strong>Vos lieux de terrain</strong><span>Retrouvez les spots que vous avez enregistrés, leurs informations et leurs repères.</span><b>Ouvrir mes spots&nbsp; →</b></div></div>
+      <div class="feature-body map-preview"><div id="homeMap" aria-label="Aperçu de vos spots enregistrés"></div><div class="map-overlay"><span>📍 <strong id="homeSpotCount">0 spot</strong> enregistré</span><span id="homeMapHint">Vos lieux apparaîtront ici</span></div></div>
     </a>
     <a class="feature-panel phenology-panel" href="phenologie.html">
       <div class="feature-heading"><span>🌿</span><strong>Phénologie</strong><em>Voir le calendrier&nbsp; ›</em></div>
-      <div class="feature-body phenology-preview"><div class="phenology-photo"></div><div class="phenology-caption"><strong>Le rythme des saisons</strong><span id="phenologyMonth">Calendrier et stades par espèce</span><b>Consulter la phénologie&nbsp; →</b></div></div>
+      <div class="feature-body phenology-preview"><div class="phenology-photo"></div><div class="phenology-caption"><strong id="phenologyTitle">Le rythme des saisons</strong><span id="phenologyMonth">Calendrier et stades par espèce</span><div class="phenology-months" id="phenologyMonths" aria-label="Mois de l'année"></div><b>Consulter la phénologie&nbsp; →</b></div></div>
     </a>
   </section>
 
@@ -195,11 +234,45 @@
   <section class="week-section"><div class="section-heading"><h2>Dans la nature cette semaine</h2><a href="activite.html">Voir tout&nbsp; ›</a></div><div class="week-list" id="weekList"><div class="week-item" style="justify-content:center">Chargement des espèces actives…</div></div></section>
   <p class="offline-note">📲 Ajoutez Nature &amp; Photo à votre écran d’accueil pour l’utiliser même sans réseau.</p>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="shared.js"></script>
+  <script src="phenologie-data.js"></script>
   <script src="photo-store.js"></script>
   <script src="supabase-config.js"></script>
   <script src="supabase-sync.js"></script>
   <script>
+
+    (function initHomePreviews() {
+      const monthNames = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
+      const month = new Date().getMonth() + 1;
+      const species = (window.PHENOLOGY_DATA && window.PHENOLOGY_DATA.species) || [];
+      const active = species.filter(x => Array.isArray(x.months) && x.months.includes(month));
+      const peak = active.filter(x => Array.isArray(x.peak) && x.peak.includes(month));
+      const pick = (peak.length ? peak : active).slice(0, 3);
+      document.getElementById("phenologyTitle").textContent = pick.length ? `${pick.length} repères de saison à explorer` : "Le rythme des saisons";
+      document.getElementById("phenologyMonth").textContent = pick.length ? pick.map(x => x.name).join(" · ") : "Consultez le calendrier naturaliste";
+      document.getElementById("phenologyMonths").innerHTML = monthNames.map((m, i) => `<span class="${i + 1 === month ? 'current' : ''}">${m}</span>`).join("");
+
+      const spots = (window.SHARED && typeof SHARED.getSpots === "function") ? SHARED.getSpots() : [];
+      const count = document.getElementById("homeSpotCount");
+      count.textContent = `${spots.length} ${spots.length > 1 ? 'spots' : 'spot'}`;
+      document.getElementById("homeMapHint").textContent = spots.length ? "Vos points enregistrés" : "Ajoutez un lieu pour le voir ici";
+      const mapEl = document.getElementById("homeMap");
+      if (!window.L || !mapEl) return;
+      const valid = spots.filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)));
+      const map = L.map(mapEl, { zoomControl: false, scrollWheelZoom: false, dragging: true }).setView([46.6, 2.4], 5);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+      L.DomEvent.disableClickPropagation(mapEl);
+      if (valid.length) {
+        const bounds = [];
+        valid.forEach(spot => {
+          const point = [Number(spot.lat), Number(spot.lng)]; bounds.push(point);
+          L.marker(point).addTo(map).bindPopup(SHARED.escapeHtml(spot.name || "Sans nom"));
+        });
+        if (valid.length === 1) map.setView(bounds[0], 10); else map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11 });
+      }
+      setTimeout(() => map.invalidateSize(), 180);
+    })();
 
     (function initHeader() {
       const now = new Date();
