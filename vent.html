@@ -139,6 +139,13 @@
     <div class="advice" id="advice"></div>
   </div>
 
+  <div class="card" id="gpxTracksCard">
+    <h2>🥾 Traces GPS du carnet</h2>
+    <p class="wind-hint" style="text-align:left">Vos fichiers GPX importés sont conservés sur cet appareil.</p>
+    <div id="windGpxList" class="wind-hint" style="text-align:left">Aucune trace GPX enregistrée. <a href="gpx.html">Importer une trace</a>.</div>
+    <a class="btn-secondary" href="gpx.html">📂 Gérer mes traces GPX</a>
+  </div>
+
   <div class="card" id="forecastCard" style="display:none;">
     <h2>🔮 Prévisions de vent</h2>
     <div class="forecast-title">Pour préparer votre affût</div>
@@ -165,6 +172,10 @@
     const timelineTime = document.getElementById("timelineTime");
     const timelineValue = document.getElementById("timelineValue");
     let hourlyWind = [];
+    (function showLocalGpxTracks(){
+      const host=document.getElementById("windGpxList"); if(!host)return;
+      try{const tracks=JSON.parse(localStorage.getItem("nature_gpx_tracks_local_v1")||"[]");if(!tracks.length)return;host.innerHTML="";tracks.forEach(t=>{const row=document.createElement("p");row.style.margin="6px 0";const km=(t.points||[]).reduce((sum,p,i,a)=>{if(!i)return sum;const q=a[i-1],r=6371000,rad=v=>v*Math.PI/180,d1=(p.lat-q.lat)*Math.PI/180,d2=(p.lng-q.lng)*Math.PI/180,x=Math.sin(d1/2)**2+Math.cos(rad(q.lat))*Math.cos(rad(p.lat))*Math.sin(d2/2)**2;return sum+2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))},0)/1000;row.textContent="🥾 "+(t.name||"Trace GPS")+" · "+km.toFixed(2)+" km · "+((t.waypoints||[]).length)+" repère(s)";host.appendChild(row)})}catch(e){}
+    })();
     const locateBtn = document.getElementById("locateBtn");
     const validateBtn = document.getElementById("validateBtn");
     const placeInput = document.getElementById("placeInput");
