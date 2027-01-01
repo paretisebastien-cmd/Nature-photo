@@ -1,0 +1,12 @@
+INSTALLATION DE LA VIGILANCE METEO-FRANCE
+
+1. Publier l'ensemble du contenu de cette archive sur l'hebergement du site.
+2. Dans Supabase > Edge Functions > meteo-vigilance > Details/Settings, desactiver Verify JWT (la fonction ne renvoie que des informations publiques de vigilance). La cle publishable reste envoyee dans l'en-tete apikey.
+3. Verifier que le secret METEOFRANCE_API_KEY existe toujours dans les secrets de la fonction.
+4. Ouvrir le site en HTTPS et autoriser la geolocalisation du navigateur.
+5. Recharger completement la page. Le panneau Conditions du jour indique maintenant le statut de chargement ou le motif precis si la recuperation echoue.
+
+Test direct de la fonction :
+GET https://xnlsfblntmwbueeqppys.supabase.co/functions/v1/meteo-vigilance?department=89
+
+Ne jamais publier la valeur de METEOFRANCE_API_KEY dans le code du site.

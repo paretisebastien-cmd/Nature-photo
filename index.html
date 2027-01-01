@@ -281,7 +281,7 @@
   </section>
 
   <section class="weather-summary" aria-label="Conditions météo">
-    <div class="weather-chip warning-chip"><span>⚠️</span><div><strong>Conditions du jour</strong><small id="dayWeatherMain">Chargement de la météo…</small><small id="meteoVigilance" class="vigilance-line">Attention : localisation en cours…</small></div><a href="vent.html" aria-label="Voir les conditions de vent">›</a></div>
+    <div class="weather-chip warning-chip"><span>⚠️</span><div><strong>Conditions du jour</strong><small id="dayWeatherMain">Chargement de la météo…</small><small id="meteoVigilance" class="vigilance-line" role="status" aria-live="polite">Recherche de votre département…</small></div><a href="vent.html" aria-label="Voir les conditions de vent">›</a></div>
     <div class="weather-chip wind-chip"><span>💨</span><div><strong>Vent</strong><small id="weatherWind">—</small></div><a href="vent.html" aria-label="Voir vent et affût">›</a></div>
     <div class="weather-chip photo-chip"><span>☀️</span><div><strong>Météo photo</strong><small id="dayAdvice">Conseils selon les conditions</small></div><a href="https://paretisebastien-cmd.github.io/meteo-photographe-v2/" aria-label="Ouvrir PhotoMétéo">›</a></div>
   </section>
@@ -385,20 +385,29 @@
       const target = document.getElementById("meteoVigilance");
       if (!target) return;
       const config = window.SUPABASE_CONFIG || {};
-      if (!config.URL || !config.ANON_KEY) {
-        target.textContent = "Attention : informations momentanément indisponibles.";
+      const show = (message, level = "") => {
+        target.dataset.level = level;
+        target.textContent = message;
+      };
+      if (!coords || !Number.isFinite(Number(coords.latitude)) || !Number.isFinite(Number(coords.longitude))) {
+        show("⚠️ Autorisez la localisation pour afficher les conditions de votre département.");
         return;
       }
+      if (!config.URL || !config.ANON_KEY) {
+        show("⚠️ Configuration Supabase manquante.");
+        return;
+      }
+      show("Récupération de la vigilance officielle…");
       try {
-        // Le code départemental est déduit du code postal retourné par la BAN.
-        const geoUrl = `https://api-adresse.data.gouv.fr/reverse/?lon=${coords.longitude}&lat=${coords.latitude}&limit=1`;
-        const geoResponse = await fetch(geoUrl);
-        if (!geoResponse.ok) throw new Error("Géolocalisation du département indisponible");
+        const geoUrl = `https://api-adresse.data.gouv.fr/reverse/?lon=${encodeURIComponent(coords.longitude)}&lat=${encodeURIComponent(coords.latitude)}&limit=1`;
+        const geoResponse = await fetch(geoUrl, { cache: "no-store" });
+        if (!geoResponse.ok) throw new Error(`Géolocalisation impossible (HTTP ${geoResponse.status})`);
         const geoData = await geoResponse.json();
-        const postcode = geoData.features?.[0]?.properties?.postcode || "";
+        const props = geoData.features?.[0]?.properties || {};
+        const postcode = String(props.postcode || "");
         let department = postcode.slice(0, 2);
         if (postcode.startsWith("20")) {
-          const citycode = geoData.features?.[0]?.properties?.citycode || "";
+          const citycode = String(props.citycode || "");
           department = citycode.startsWith("2A") ? "2A" : citycode.startsWith("2B") ? "2B" : "20";
         }
         if (!department) throw new Error("Département introuvable pour cette position");
@@ -406,34 +415,37 @@
         const endpoint = `${config.URL.replace(/\/$/, "")}/functions/v1/meteo-vigilance?department=${encodeURIComponent(department)}`;
         const response = await fetch(endpoint, {
           method: "GET",
+          cache: "no-store",
           headers: { "apikey": config.ANON_KEY, "Accept": "application/json" }
         });
-        const payload = await response.json();
+        const raw = await response.text();
+        let payload;
+        try { payload = JSON.parse(raw); }
+        catch { throw new Error(`Réponse Supabase illisible (HTTP ${response.status})`); }
         if (!response.ok || !payload.success) {
           const detail = payload.details || payload.error || `HTTP ${response.status}`;
-          throw new Error(detail);
+          throw new Error(`Service météo : ${detail}`);
         }
 
-        const current = (payload.result || []).find(item => item.department === department) || (payload.result || [])[0];
-        const level = Number(current?.departmentColor ?? 1);
+        const current = (payload.result || []).find(item => String(item.department) === String(department)) || (payload.result || [])[0];
+        if (!current) throw new Error(`Aucune donnée reçue pour le département ${department}`);
+        const level = Number(current.departmentColor ?? 1);
         const levels = { 1: "verte", 2: "jaune", 3: "orange", 4: "rouge" };
         const names = {
           "1": "Vent violent", "2": "Pluie-inondation", "3": "Orages",
           "4": "Crues", "5": "Neige-verglas", "6": "Canicule",
           "7": "Grand froid", "8": "Avalanches", "9": "Vagues-submersion"
         };
-        const active = (current?.phenomena || [])
+        const active = (current.phenomena || [])
           .filter(item => Number(item.color) >= 2)
           .map(item => names[String(item.id)] || `Phénomène ${item.id}`);
         const levelText = levels[level] || "inconnue";
-        target.dataset.level = String(level);
-        target.textContent = active.length
-          ? `⚠️ ATTENTION · niveau ${levelText} · ${active.join(", ")}`
-          : `Attention · niveau ${levelText} · aucun phénomène signalé`;
+        show(active.length
+          ? `⚠️ ATTENTION · ${levelText.toUpperCase()} · ${active.join(", ")}`
+          : `✓ Aucune alerte en cours · niveau ${levelText}`, String(level));
         target.title = `Météo-France · département ${department} · mise à jour ${payload.updateTime || "non précisée"}`;
       } catch (error) {
-        target.dataset.level = "";
-        target.textContent = "Attention : données météo momentanément indisponibles.";
+        show(`⚠️ Vigilance non chargée : ${error instanceof Error ? error.message : "erreur inconnue"}`);
         console.warn("Vigilance Météo-France :", error);
       }
     }
@@ -442,6 +454,7 @@
       const coords = await getCoords();
       if (!coords) {
         document.getElementById("weatherDesc").textContent = "Localisation indisponible.";
+        initMeteoFranceVigilance(null);
         return;
       }
       const { latitude, longitude } = coords;
