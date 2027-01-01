@@ -1,0 +1,12 @@
+INTÉGRATION VIGILANCE MÉTÉO-FRANCE
+
+La page d'accueil index.html appelle désormais la fonction Supabase :
+https://xnlsfblntmwbueeqppys.supabase.co/functions/v1/meteo-vigilance?department=XX
+
+Le code départemental est déterminé depuis les coordonnées GPS par l'API Adresse de data.gouv.fr.
+La clé Météo-France reste uniquement dans le secret Supabase METEOFRANCE_API_KEY ; elle n'est pas ajoutée au site.
+
+IMPORTANT — autorisation de la fonction :
+Le navigateur envoie la clé publishable Supabase dans l'en-tête apikey. Si l'appel de la fonction renvoie 401/Invalid JWT, régler la vérification JWT de la fonction meteo-vigilance sur OFF dans Supabase (la fonction ne sert ici qu'à relayer des données publiques de vigilance et ne doit jamais exposer le secret Météo-France). Ne jamais mettre METEOFRANCE_API_KEY dans un fichier JavaScript public.
+
+Le niveau et les phénomènes sont affichés à partir du premier créneau retourné par l'API, et la réponse est actualisée à chaque chargement de la page.
