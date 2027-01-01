@@ -371,7 +371,7 @@
 
     function adviceForConditions({ code, wind }) {
       if (code >= 95) return "⛈️ Orage prévu : évitez les crêtes et les lisières exposées.";
-      if (code >= 71 && code <= 86) return "❄️ Neige : lumière douce idéale, mais pensez aux accès.";
+      if ([71, 73, 75, 77, 85, 86].includes(Number(code))) return "❄️ Neige : lumière douce idéale, mais pensez aux accès.";
       if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "🌧️ Pluie : protégez le matériel et privilégiez un affût abrité.";
       if (wind >= 35) return "💨 Vent fort : affût sous le vent, évitez les branches hautes.";
       if (wind >= 20) return "🌬️ Vent soutenu : placez l'affût sous le vent.";
