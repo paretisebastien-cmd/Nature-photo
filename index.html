@@ -251,7 +251,7 @@
     <div class="hero-photo-bg" id="heroPhotoBg"></div>
     <div class="hero-photo-content">
       <div class="hero-date" id="heroDate">—</div>
-      <div class="hero-greeting">Observer · Explorer · Photographier</div>
+      <div class="hero-greeting" id="heroLocation">📍 Localisation en attente…</div>
       <div class="hero-season" id="heroSeason">Votre carnet de terrain, au fil des saisons</div>
     </div>
   </section>
@@ -263,6 +263,9 @@
     <a class="shortcut" href="pieges.html"><span>📷</span><strong>Caméras</strong><small>Pièges photo et relevés</small><b>›</b></a>
     <a class="shortcut" href="spots.html"><span>🔭</span><strong>Spots</strong><small>À découvrir ou travailler</small><b>›</b></a>
     <a class="shortcut" href="journal.html"><span>📓</span><strong>Journal</strong><small>Mes notes et sorties</small><b>›</b></a>
+    <a class="shortcut" href="gpx.html"><span>🥾</span><strong>Traces GPX</strong><small>Créer et charger des parcours</small><b>›</b></a>
+    <a class="shortcut" href="calendrier.html"><span>📅</span><strong>Calendrier</strong><small>Activité des espèces observées</small><b>›</b></a>
+    <a class="shortcut" href="suivis.html"><span>🧭</span><strong>Suivis terrain</strong><small>Mes suivis naturalistes</small><b>›</b></a>
   </nav>
 
   <section class="home-feature-grid">
@@ -342,7 +345,26 @@
       else if (m >= 5 && m <= 7) season = "Été";
       else if (m >= 8 && m <= 10) season = "Automne";
       document.getElementById("heroSeason").textContent = season + " aujourd'hui";
+      updateHeroLocation();
     })();
+
+    async function updateHeroLocation() {
+      const target = document.getElementById("heroLocation");
+      if (!target) return;
+      if (!navigator.geolocation) { target.textContent = "📍 Géolocalisation indisponible"; return; }
+      navigator.geolocation.getCurrentPosition(async position => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=10&accept-language=fr`;
+          const response = await fetch(url, { headers: { "Accept": "application/json" } });
+          if (!response.ok) throw new Error("Géocodage indisponible");
+          const data = await response.json();
+          const a = data.address || {};
+          const city = a.city || a.town || a.village || a.municipality || a.hamlet || a.county;
+          target.textContent = city ? `📍 ${city}` : "📍 Position détectée";
+        } catch (_) { target.textContent = "📍 Position détectée"; }
+      }, () => { target.textContent = "📍 Autorisez la localisation"; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }
 
     async function getCoords() {
       const urlCoords = SHARED.getUrlCoords();
