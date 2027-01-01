@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte — Nature &amp; Photo</title>
+  <meta name="theme-color" content="#123d30">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body{margin:0;background:#f7f5ed;color:#193b2d}.page{max-width:1100px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.top a{color:#24553c;text-decoration:none;font-weight:700}.panel{background:#fffaf0;border:1px solid #e5dfd1;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px #1e3d2c17}.heading{padding:16px 18px;background:linear-gradient(100deg,#123d30,#20533e);color:white}.heading h1{font-size:1.35rem;margin:0 0 4px}.heading p{margin:0;color:#e5eee7;font-size:.9rem}#map{height:min(68vh,680px);min-height:360px;background:#dce7d0}.foot{padding:13px 16px;color:#526b59;font-size:.9rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.foot a{color:#24553c;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top"><a href="index.html">← Accueil</a><a href="spots.html">Gérer mes spots →</a></div>
+    <section class="panel">
+      <header class="heading"><h1>🗺️ Ma carte</h1><p>Visualise tous tes lieux et spots enregistrés.</p></header>
+      <div id="map" role="application" aria-label="Carte géographique de mes spots"></div>
+      <div class="foot"><span id="count">Chargement des lieux…</span><a href="spots.html">Ajouter ou modifier des spots →</a></div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="shared.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-sync.js"></script>
+  <script>
+    (function(){
+      const spots=(window.SHARED?.getSpots?.()||[]).filter(s=>Number.isFinite(Number(s.lat))&&Number.isFinite(Number(s.lng)));
+      document.getElementById('count').textContent=`${spots.length} spot${spots.length>1?'s':''} géolocalisé${spots.length>1?'s':''}`;
+      const first=spots[0], center=first?[Number(first.lat),Number(first.lng)]:[46.95,3.2];
+      const map=L.map('map',{scrollWheelZoom:true}).setView(center,first?10:6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      const bounds=[];
+      spots.forEach(spot=>{const p=[Number(spot.lat),Number(spot.lng)];bounds.push(p);L.marker(p).addTo(map).bindPopup((window.SHARED?.escapeHtml?.(spot.name||'Mon spot'))||'Mon spot');});
+      if(bounds.length>1)map.fitBounds(bounds,{padding:[28,28],maxZoom:13});
+      L.control.scale({imperial:false}).addTo(map);
+      setTimeout(()=>map.invalidateSize(),200);
+    })();
+    if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  </script>
+</body>
+</html>
